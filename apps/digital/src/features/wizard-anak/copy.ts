@@ -110,10 +110,17 @@ export const COPY = {
 
   nilai: {
     judul: 'Nilai apa yang ingin kalian tanam?',
-    sub: 'Pilih sampai tiga. Yang pertama jadi fokus pekan ini.',
+    sub: 'Pilih beberapa dulu, sampai tiga. Yang pertama jadi fokus pekan ini.',
     maks: 'Sudah tiga. Lepas salah satu untuk mengganti.',
-    catatan: 'Nilai lain bisa ditanam kapan saja dari Bekal dan Perjalanan.',
+    catatan: 'Yang kamu pilih langsung ditanam di Kebiasaan Baik. Nanti bisa diganti atau ditambah seiring waktu.',
     fokus: 'fokus pekan ini',
+  },
+
+  // Phase 38 — onboarding ringkas: pertanyaan ketiga.
+  butuh: {
+    judul: 'Apa yang paling ingin dibantu sekarang?',
+    sub: 'Boleh pilih lebih dari satu. Rekah mengenalkan fitur yang sesuai lebih dulu.',
+    catatan: 'Fitur lain tetap ada dan bisa dipakai kapan saja.',
   },
 
   siap: {
@@ -128,6 +135,8 @@ export const COPY = {
     alergi: 'Masuk ke kartu pengasuh di Profil Anak.',
     lembarJudul: (nama: string) => `${nama} aktif`,
     lembar: 'Ada di Kelola, Kehidupan Keluarga.',
+    butuhJudul: 'Yang dikenalkan lebih dulu',
+    butuh: (daftar: string) => `${daftar}. Perkenalannya menunggu di Beranda.`,
     catatan: 'Semua isian bisa diubah dari Profil Anak.',
     cta: 'Masuk ke Beranda',
   },

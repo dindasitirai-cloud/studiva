@@ -10,7 +10,8 @@ import BookGrid from './BookGrid';
 import BookCarousel from './BookCarousel';
 import BookReader from './BookReader';
 import { usiaDalamBulan } from '../../../types/anak';
-import { BEKAL_DOMAIN_TOKENS, SEMUA_ICON_PATHS, DOMAIN_CODE_LABEL } from './bekalDomainTokens';
+import { BEKAL_DOMAIN_TOKENS, DOMAIN_CODE_LABEL } from './bekalDomainTokens';
+import PilihDomain from '../../../components/PilihDomain';
 import BotanicalStem from '../../../components/BotanicalStem';
 import FilterSubUsia, { resolveSubUsia, SUB_USIA_TO_AGE_KEY } from '../../../components/FilterSubUsia';
 import type { IdSubUsia } from '../../../components/FilterSubUsia';
@@ -117,7 +118,11 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
   const [selectedAge, setSelectedAge]     = useState<AgeKey>(() =>
     defaultAgeMonths != null ? childAgeToAgeKey(defaultAgeMonths) : '0-3m'
   );
-  const [selectedDomain, setSelectedDomain] = useState<DomainCode | typeof ALL_DOMAIN>(ALL_DOMAIN);
+  // Phase 38: domain boleh lebih dari satu; kosong = semua domain.
+  const [domainDipilih, setDomainDipilih] = useState<DomainCode[]>([]);
+  // BookGrid masih memakai bentuk tunggal: satu domain terpilih → domain itu, selain itu → semua.
+  const selectedDomain: DomainCode | typeof ALL_DOMAIN = domainDipilih.length === 1 ? domainDipilih[0] : ALL_DOMAIN;
+  const setSelectedDomain = (d: DomainCode | typeof ALL_DOMAIN) => setDomainDipilih(d === ALL_DOMAIN ? [] : [d]);
   const [q, setQ]                         = useState('');
 
   const usiaAnakAktif = anakAktif ? usiaDalamBulan(anakAktif.tanggalLahir) : null;
@@ -202,7 +207,7 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
   const filteredCards = useMemo(() => {
     const qLow = q.trim().toLowerCase();
     return allCards.filter(c => {
-      const domainMatch = selectedDomain === ALL_DOMAIN || c.domain === selectedDomain;
+      const domainMatch = domainDipilih.length === 0 || domainDipilih.includes(c.domain);
       const qMatch = !qLow || c.title.toLowerCase().includes(qLow)
         || (DOMAIN_CODE_LABEL[c.domain] ?? '').toLowerCase().includes(qLow)
         || c.ageKey.toLowerCase().includes(qLow);
@@ -215,7 +220,7 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
         : activeAgeKeys.has(c.ageKey);
       return ageMatch && domainMatch && qMatch;
     });
-  }, [allCards, activeAgeKeys, selectedDomain, viewTab, isRead, isBookmarked, q, isYearOneGallery, subUsiaGallery]);
+  }, [allCards, activeAgeKeys, domainDipilih, viewTab, isRead, isBookmarked, q, isYearOneGallery, subUsiaGallery]);
 
   // Update audio playlist
   useEffect(() => {
@@ -365,7 +370,7 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
       )}
 
       {/* Status pills */}
-      <div style={{ display:'flex', gap:14, marginTop:28, flexWrap:'wrap' }}>
+      <div className="kg-status-baris" style={{ display:'flex', gap:14, marginTop:28, flexWrap:'wrap' }}>
         {([
           { id:'semua'    as ViewTab, label:'Semua Buku',    count: semuaCount },
           { id:'dibaca'   as ViewTab, label:'Sudah Dibaca',  count: readCount  },
@@ -376,6 +381,8 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
             <button
               key={tab.id}
               type="button"
+              className="kg-status"
+              title={tab.label}
               onClick={() => setViewTab(tab.id)}
               style={{
                 display:'inline-flex', alignItems:'center', gap:8,
@@ -389,7 +396,15 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
                 transition:'all .2s ease',
               }}
             >
-              {tab.label}
+              {tab.id === 'disimpan' ? (
+                <>
+                  {/* Phase 38: "Disimpan" tampil sebagai simbol penanda buku */}
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill={active ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z" />
+                  </svg>
+                  <span className="sr-only">{tab.label}</span>
+                </>
+              ) : tab.label}
               <span style={{
                 borderRadius:999, padding:'2px 8px',
                 fontFamily:'Nunito', fontWeight:800, fontSize:12,
@@ -403,54 +418,13 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
         })}
       </div>
 
-      {/* Domain chips */}
-      <div style={{ display:'flex', flexWrap:'wrap', gap:12, marginTop:16 }}>
-        {/* Semua */}
-        <button
-          type="button"
-          onClick={() => setSelectedDomain(ALL_DOMAIN)}
-          style={{
-            display:'inline-flex', alignItems:'center', gap:7,
-            borderRadius:999, border:`1.5px solid ${selectedDomain === ALL_DOMAIN ? '#6E3B57' : '#F2E4D2'}`,
-            background: selectedDomain === ALL_DOMAIN ? '#6E3B57' : 'white',
-            color: selectedDomain === ALL_DOMAIN ? 'white' : '#6E3B57',
-            fontFamily:'Nunito', fontWeight:700, fontSize:14,
-            padding:'9px 18px', cursor:'pointer', transition:'all .2s ease',
-          }}
-        >
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            {SEMUA_ICON_PATHS.map((d, idx) => <path key={idx} d={d} />)}
-          </svg>
-          Semua
-        </button>
-
-        {DOMAIN_KEYS.map(code => {
-          const tok = BEKAL_DOMAIN_TOKENS[code];
-          const active = selectedDomain === code;
-          return (
-            <button
-              key={code}
-              type="button"
-              onClick={() => setSelectedDomain(code)}
-              style={{
-                display:'inline-flex', alignItems:'center', gap:7,
-                borderRadius:999,
-                border:`1.5px solid ${active ? tok.ink : tok.border}`,
-                background: active ? tok.ink : 'white',
-                color: active ? 'white' : '#6E3B57',
-                fontFamily:'Nunito', fontWeight:700, fontSize:14,
-                padding:'9px 18px', cursor:'pointer', transition:'all .2s ease',
-              }}
-            >
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none"
-                stroke={active ? 'white' : tok.ink}
-                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                {tok.iconPaths.map((d, idx) => <path key={idx} d={d} />)}
-              </svg>
-              {DOMAIN_CODE_LABEL[code]}
-            </button>
-          );
-        })}
+      {/* Filter domain — satu tombol, pilihan muncul di pop-up (boleh lebih dari satu) */}
+      <div style={{ marginTop:14 }}>
+        <PilihDomain
+          opsi={DOMAIN_KEYS.map(code => ({ id: code, label: DOMAIN_CODE_LABEL[code], warna: BEKAL_DOMAIN_TOKENS[code].ink }))}
+          dipilih={domainDipilih}
+          onUbah={ids => setDomainDipilih(ids as DomainCode[])}
+        />
       </div>
 
       {/* Filter sub tahap (hanya muncul untuk anak 0-1 tahun) */}

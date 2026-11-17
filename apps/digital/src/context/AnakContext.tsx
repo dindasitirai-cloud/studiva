@@ -118,6 +118,9 @@ export function AnakProvider({ children }: { children: React.ReactNode }) {
   const [idAktif, setIdAktif] = useState<string | null>(null);
   const [memuat, setMemuat] = useState(true);
   const [sedangTambahAnak, setSedangTambahAnak] = useState(false);
+  // Phase 38: "Ganti Profil" sengaja membuka layar pilih anak — jangan langsung dipilihkan lagi
+  // walau anaknya hanya satu.
+  const [pilihManual, setPilihManual] = useState(false);
 
   const muatUlang = useCallback(async () => {
     if (!supabaseUser) {
@@ -144,13 +147,13 @@ export function AnakProvider({ children }: { children: React.ReactNode }) {
 
   // Kalau hanya ada satu anak, tidak perlu menyuruh orang tua memilih.
   useEffect(() => {
-    if (!memuat && idAktif === null && daftarAnak.length === 1) {
+    if (!memuat && !pilihManual && idAktif === null && daftarAnak.length === 1) {
       setIdAktif(daftarAnak[0].id);
     }
-  }, [memuat, idAktif, daftarAnak]);
+  }, [memuat, idAktif, daftarAnak, pilihManual]);
 
-  const pilihAnak = useCallback((id: string) => setIdAktif(id), []);
-  const lepasAnakAktif = useCallback(() => setIdAktif(null), []);
+  const pilihAnak = useCallback((id: string) => { setPilihManual(false); setIdAktif(id); }, []);
+  const lepasAnakAktif = useCallback(() => { setPilihManual(true); setIdAktif(null); }, []);
   const mintaTambahAnak = useCallback(() => setSedangTambahAnak(true), []);
   const batalTambahAnak = useCallback(() => setSedangTambahAnak(false), []);
 
@@ -264,6 +267,11 @@ export function AnakProvider({ children }: { children: React.ReactNode }) {
   ]);
 
   return <AnakContext.Provider value={value}>{children}</AnakContext.Provider>;
+}
+
+/** Daftar anak akun ini, atau [] di luar AnakProvider (dipakai store yang dibagi antar-anak). */
+export function useDaftarAnakOpsional(): ProfilAnak[] {
+  return useContext(AnakContext)?.daftarAnak ?? [];
 }
 
 export function useAnak(): AnakContextValue {

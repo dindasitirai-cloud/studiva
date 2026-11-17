@@ -11,17 +11,17 @@
 // SEMUA copy DRAFT → tinjauan Psikolog Fitri Effendy.
 // =============================================================
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import RekomendasiRekah from './RekomendasiRekah';
+import { useNavigate } from 'react-router-dom';
+import { LABEL_PERAN } from '../../types/anak';
 import { Baby, Users2, Home, Plus, Sparkles, X, ChevronDown, Pencil, Leaf, Trash2, Heart, CheckCircle2, Check, Utensils, Shield } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { NilaiAkar } from '../akar-keluarga/content';
 import { useChildProfile } from '../beranda-usia/useChildProfile';
-import { bandDariUsia, teksUsia } from '../akar-keluarga/bandUsia';
+import { teksUsia } from '../akar-keluarga/bandUsia';
 import { useAnak } from '../../context/AnakContext';
 import { useInboxStore } from './inboxData';
 import {
-  useKehidupanStore, usePeristiwaStore, ringkasanPeta,
+  useKehidupanStore, usePeristiwaStore,
   BIDANG, SEJAK_LABEL, STATUS_LABEL, COPY_TAG, TAG_PER_BIDANG,
   JENIS_LABEL,
   jadwalImunisasi, useImunisasiStore, selisihHari, SLOT_LABEL,
@@ -30,7 +30,7 @@ import {
   tagsDariPeta, langkahHariIni, QUICK_KONTEKS,
 } from './kehidupanData';
 import type {
-  KonteksKehidupan, BidangKehidupan, SejakKapan, TagPenyesuaian, StatusKonteks, BidangPeta,
+  KonteksKehidupan, BidangKehidupan, SejakKapan, TagPenyesuaian, StatusKonteks,
   Peristiwa, JenisPeristiwa, ImunisasiItem, ImunisasiJadwal, SlotHari,
   PetaPertanyaan, KFItem, NifasStore, NifasJadwal, PiringStore,
 } from './kehidupanData';
@@ -199,25 +199,6 @@ const inp: React.CSSProperties = { width: '100%', border: `1px solid ${GARIS}`, 
 // ─── Peta bidang (accordion) — 3C-b ──────────────────────────────────────────
 
 const miniLink: React.CSSProperties = { flexShrink: 0, background: 'none', border: 'none', color: '#C6407F', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11.5, cursor: 'pointer', padding: 0, display: 'inline-flex', alignItems: 'center', gap: 4 };
-
-function Bidang({ label, sub, Ikon, tile, ink, open, onToggle, children }: {
-  label: string; sub: string; Ikon: LucideIcon; tile: string; ink: string;
-  open: boolean; onToggle: () => void; children: React.ReactNode;
-}) {
-  return (
-    <div style={{ border: `1px solid ${GARIS}`, borderRadius: 14, overflow: 'hidden', background: '#fff', marginBottom: 12 }}>
-      <button type="button" onClick={onToggle} style={{ display: 'flex', alignItems: 'center', gap: 13, padding: '14px 16px', width: '100%', textAlign: 'left', background: 'none', border: 'none', cursor: 'pointer' }}>
-        <span style={{ width: 38, height: 38, flexShrink: 0, borderRadius: '70% 70% 70% 6px', background: tile, color: ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ikon size={19} strokeWidth={2} /></span>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: 'block', fontFamily: 'Fredoka, sans-serif', fontWeight: 600, fontSize: 15, color: PLUM }}>{label}</span>
-          <span style={{ display: 'block', fontFamily: 'Nunito, sans-serif', fontSize: 12.5, color: KABUT }}>{sub}</span>
-        </span>
-        <ChevronDown size={20} strokeWidth={2} color={KABUT} style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .25s' }} />
-      </button>
-      {open && <div style={{ padding: '2px 16px 16px' }}>{children}</div>}
-    </div>
-  );
-}
 
 const badgeBaru: React.CSSProperties = { fontWeight: 800, fontSize: 8.5, letterSpacing: '.3px', textTransform: 'uppercase', color: '#2F7D57', background: '#E6F4EC', borderRadius: 5, padding: '1px 6px', marginLeft: 6 };
 const badgeOpt: React.CSSProperties = { fontWeight: 800, fontSize: 8.5, letterSpacing: '.3px', textTransform: 'uppercase', color: '#8A6A2A', background: '#FBF0D6', borderRadius: 5, padding: '1px 6px', marginLeft: 6 };
@@ -534,17 +515,17 @@ const fldT: React.CSSProperties = { fontFamily: 'Nunito, sans-serif', fontWeight
 const fldI: React.CSSProperties = { border: `1px solid ${GARIS}`, borderRadius: 9, padding: '7px 9px', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 12.5, color: PLUM, outline: 'none', background: '#fff' };
 
 
-// ─── Yang akan datang: timeline (design handoff) + tambah peristiwa ───────────
+// ─── Agenda keluarga + imunisasi (timeline) + tambah agenda ───────────────────
 function TambahPeristiwaForm({ onAdd, onBatal }: { onAdd: (judul: string, tanggal: string, jenis: JenisPeristiwa, opts: { waktu?: string; slot?: SlotHari }) => void; onBatal: () => void }) {
   const [judul, setJudul] = useState('');
   const [tanggal, setTanggal] = useState('');
-  const [jenis, setJenis] = useState<JenisPeristiwa>('kesehatan');
+  const [jenis, setJenis] = useState<JenisPeristiwa>('keluarga');
   const [waktu, setWaktu] = useState('');
   const [slot, setSlot] = useState<SlotHari>('pagi');
   const simpan = () => { if (!judul.trim() || !tanggal) return; onAdd(judul, tanggal, jenis, { waktu: waktu || undefined, slot }); };
   return (
     <div style={{ border: `1px solid ${GARIS}`, borderRadius: 16, padding: '14px 16px', background: '#FFFAF5', display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <input autoFocus value={judul} onChange={e => setJudul(e.target.value)} placeholder="mis. kontrol tumbuh kembang"
+      <input autoFocus value={judul} onChange={e => setJudul(e.target.value)} placeholder="Nama agenda, mis. acara keluarga" aria-label="Nama agenda"
         style={{ border: `1px solid ${GARIS}`, borderRadius: 10, padding: '8px 10px', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13, color: PLUM, outline: 'none' }} />
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <label style={fldL}><span style={fldT}>Tanggal</span><input type="date" value={tanggal} onChange={e => setTanggal(e.target.value)} style={fldI} /></label>
@@ -552,7 +533,7 @@ function TambahPeristiwaForm({ onAdd, onBatal }: { onAdd: (judul: string, tangga
         <label style={fldL}><span style={fldT}>Waktu</span><select value={slot} onChange={e => setSlot(e.target.value as SlotHari)} style={fldI}><option value="pagi">Pagi</option><option value="siang">Siang</option><option value="malam">Malam</option></select></label>
       </div>
       <Seg value={jenis} onPick={setJenis} options={(Object.keys(JENIS_LABEL) as JenisPeristiwa[]).map(j => [j, JENIS_LABEL[j]] as const)} />
-      <p style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 11, color: KABUT, margin: 0 }}>Tanggal &amp; waktu akan otomatis masuk ke Irama Keseharian.</p>
+      <p style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 11, color: KABUT, margin: 0 }}>Agenda ini otomatis masuk ke Irama Keseharian.</p>
       <div style={{ display: 'flex', gap: 8 }}>
         <button type="button" onClick={simpan} style={{ background: PINK_TUA, color: '#fff', border: 'none', borderRadius: 10, padding: '8px 14px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, cursor: 'pointer' }}>Simpan</button>
         <button type="button" onClick={onBatal} style={{ background: 'none', border: `1px solid ${GARIS}`, color: '#8A5A74', borderRadius: 10, padding: '8px 14px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, cursor: 'pointer' }}>Batal</button>
@@ -585,9 +566,8 @@ function KartuMendatang({ imList, jadwalImun, onKonfirmasiImun, peristiwa, onHap
       name: p.judul, sub: `${JENIS_LABEL[p.jenis]}${p.waktu ? ' · ' + p.waktu : ''}`,
       soft: '#FDE9F2', ink: '#D2559A', done: !!p.slot, doneLabel: 'Di Irama', canConfirm: false, onHapus: () => onHapusPeristiwa(p.id) };
   });
-  const inline = [...evPeri, ...evImun.filter(e => !e.nanti)].sort((a, b) => a.tgl.localeCompare(b.tgl));
   const nanti = evImun.filter(e => e.nanti).sort((a, b) => a.tgl.localeCompare(b.tgl));
-  const kosong = inline.length === 0 && nanti.length === 0;
+  const kosong = evPeri.length === 0 && evImun.length === 0;
   const Baris = (e: EvMendatang, last: boolean) => (
     <div key={e.id} style={{ display: 'flex', gap: 14, alignItems: 'stretch' }}>
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0, width: 52 }}>
@@ -610,62 +590,158 @@ function KartuMendatang({ imList, jadwalImun, onKonfirmasiImun, peristiwa, onHap
       </div>
     </div>
   );
+  // Phase 38: agenda buatan caregiver tampil lebih dulu; imunisasi jadi kelompok terpisah di bawahnya,
+  // supaya kartu ini terbaca sebagai tempat menjadwalkan agenda keluarga, bukan daftar vaksin.
+  const agenda = [...evPeri].sort((x, y) => x.tgl.localeCompare(y.tgl));
+  const imunDekat = evImun.filter(e => !e.nanti).sort((x, y) => x.tgl.localeCompare(y.tgl));
+  const labelKelompok: React.CSSProperties = { fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11.5, letterSpacing: '1.2px', textTransform: 'uppercase', color: '#B48DA3' };
   return (
-    <section style={{ background: '#fff', borderRadius: 28, border: '1.5px solid #F6E6EE', padding: '22px 24px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 21, color: PLUM, margin: 0 }}>Yang akan datang</h2>
-        <button type="button" onClick={() => setTambahBuka(o => !o)} aria-label="Tambah peristiwa" style={{ width: 34, height: 34, borderRadius: '50%', background: '#FFF4F9', border: 'none', cursor: 'pointer', display: 'grid', placeItems: 'center' }}><Plus size={14} strokeWidth={3} color="#D2559A" style={{ transform: tambahBuka ? 'rotate(45deg)' : 'none', transition: 'transform .2s' }} /></button>
-      </div>
+    <div>
+      <button type="button" onClick={() => setTambahBuka(o => !o)} aria-expanded={tambahBuka}
+        style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', minHeight: 40, background: tambahBuka ? '#fff' : PINK_TUA, color: tambahBuka ? '#8A5A74' : '#fff', border: tambahBuka ? `1.5px solid ${GARIS}` : 'none', borderRadius: 999, padding: '8px 16px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>
+        <Plus size={14} strokeWidth={3} style={{ transform: tambahBuka ? 'rotate(45deg)' : 'none', transition: 'transform .2s' }} /> {tambahBuka ? 'Batal' : 'Tambah agenda'}
+      </button>
       {tambahBuka && <div style={{ marginTop: 14 }}><TambahPeristiwaForm onAdd={(j, t, jn, o) => { onTambahPeristiwa(j, t, jn, o); setTambahBuka(false); }} onBatal={() => setTambahBuka(false)} /></div>}
-      {kosong && !tambahBuka ? (
-        <div style={{ background: '#FFFAF5', border: `1px dashed ${GARIS}`, borderRadius: 20, padding: 20, textAlign: 'center', fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 13, color: '#8A5A74', marginTop: 14 }}>Belum ada peristiwa. Tambah kontrol, mudik, atau tamu yang mengubah ritme.</div>
+
+      {/* Agenda buatan caregiver */}
+      <div style={{ ...labelKelompok, marginTop: 16 }}>Agendamu</div>
+      {agenda.length === 0 ? (
+        <div style={{ background: '#FFFAF5', border: `1px dashed ${GARIS}`, borderRadius: 20, padding: '16px 18px', textAlign: 'center', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13, color: '#8A5A74', marginTop: 10 }}>Belum ada agenda. Misalnya kontrol dokter, acara keluarga, atau bepergian.</div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 14 }}>
-          {inline.map((e, idx) => Baris(e, idx === inline.length - 1 && (nanti.length === 0 || !bukaNanti)))}
-          {bukaNanti && nanti.map((e, idx) => Baris(e, idx === nanti.length - 1))}
-          {nanti.length > 0 && (
-            <button type="button" onClick={() => setBukaNanti(o => !o)} style={{ display: 'flex', alignItems: 'center', gap: 6, marginLeft: 66, background: 'none', border: 'none', padding: '2px 0', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13.5, color: '#7B5BB8', cursor: 'pointer' }}>
-              {nanti.length} jadwal imunisasi berikutnya
-              <ChevronDown size={14} strokeWidth={2.6} style={{ transform: bukaNanti ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
-            </button>
-          )}
+        <div style={{ display: 'flex', flexDirection: 'column', marginTop: 10 }}>
+          {agenda.map((e, idx) => Baris(e, idx === agenda.length - 1))}
         </div>
       )}
-      <div style={{ marginTop: 14, fontFamily: 'Nunito, sans-serif', fontSize: 12, fontWeight: 700, color: '#B48DA3' }}>Imunisasi dihitung dari Buku KIA.</div>
-    </section>
+
+      {/* Imunisasi — kelompok terpisah */}
+      {!kosong && (imunDekat.length > 0 || nanti.length > 0) && (
+        <div style={{ marginTop: 8, paddingTop: 16, borderTop: '1.5px dashed #F2E4EB' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }}>
+            <span style={labelKelompok}>Imunisasi</span>
+            <span style={{ fontFamily: 'Nunito, sans-serif', fontSize: 12, fontWeight: 700, color: '#B48DA3' }}>dari Buku KIA</span>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 10 }}>
+            {imunDekat.map((e, idx) => Baris(e, idx === imunDekat.length - 1 && !(bukaNanti && nanti.length > 0)))}
+            {bukaNanti && nanti.map((e, idx) => Baris(e, idx === nanti.length - 1))}
+            {nanti.length > 0 && (
+              <button type="button" onClick={() => setBukaNanti(o => !o)} aria-expanded={bukaNanti} style={{ display: 'flex', alignItems: 'center', gap: 6, alignSelf: 'flex-start', background: 'none', border: 'none', padding: '2px 0', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13.5, color: '#7B5BB8', cursor: 'pointer' }}>
+                {bukaNanti ? 'Sembunyikan jadwal berikutnya' : `${nanti.length} jadwal berikutnya`}
+                <ChevronDown size={14} strokeWidth={2.6} style={{ transform: bukaNanti ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Agenda keluarga + imunisasi — isi kategori "Agenda" di kartu Untuk Dikelola (Phase 38). */
+export function AgendaKeluarga({ idAnak }: { idAnak: string }) {
+  const { profile, usiaBulan } = useChildProfile();
+  const peristiwa = usePeristiwaStore(idAnak);
+  const imun = useImunisasiStore(idAnak);
+  const imList = jadwalImunisasi(profile.tanggalLahir, usiaBulan);
+  const konfirmasiImun = (key: string, v: ImunisasiJadwal) => {
+    imun.konfirmasi(key, v);
+    const it = imList.find(x => x.key === key);
+    if (v.slot) jadwalkanKeHari(idAnak, v.tgl, { slot: v.slot, kegKey: null, tipe: 'lainnya', teks: `Imunisasi — ${it?.label ?? ''}`.trim(), label: 'dari Buku KIA' });
+  };
+  return (
+    <KartuMendatang imList={imList} jadwalImun={imun.jadwal} onKonfirmasiImun={konfirmasiImun} peristiwa={peristiwa.items}
+      onHapusPeristiwa={id => peristiwa.hapus(id)}
+      onTambahPeristiwa={(j, t, jn, opts) => { peristiwa.tambah(j, t, jn, opts); if (opts.slot) jadwalkanKeHari(idAnak, t, { slot: opts.slot, kegKey: null, tipe: 'lainnya', teks: j, label: 'agenda keluarga' }); }}
+      hariIni={new Date()} />
   );
 }
 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
-function KartuPersiapanRumah({ items, stageLabel, onTambah, sudah }: { items: ItemPersiapan[]; stageLabel: string; onTambah: (judul: string) => void; sudah: (judul: string) => boolean }) {
-  const KAT: Record<KategoriPersiapan, { label: string; soft: string; ink: string }> = {
+// Persiapan rumah (Phase 38): daftar dari Rekah + yang ditambahkan sendiri. "Masukkan ke Reminder"
+// memindahkan item ke Reminder di Kelola dan mengeluarkannya dari daftar; tab Riwayat menyimpan
+// yang sudah dipindahkan. Daftar sendiri & riwayat disimpan di jawaban peta (r_*), jadi sama di semua anak.
+const PERSIAPAN_KUSTOM = 'r_persiapan_kustom';
+const PERSIAPAN_MASUK = 'r_persiapan_masuk';
+function KartuPersiapanRumah({ items, stageLabel, onTambah, sudah, kustom, masuk, onAturKustom, onAturMasuk }: {
+  items: ItemPersiapan[]; stageLabel: string; onTambah: (judul: string) => void; sudah: (judul: string) => boolean;
+  kustom?: string[]; masuk?: string[]; onAturKustom?: (v: string[]) => void; onAturMasuk?: (v: string[]) => void;
+}) {
+  const KAT: Record<KategoriPersiapan | 'sendiri', { label: string; soft: string; ink: string }> = {
     keamanan: { label: 'KEAMANAN', soft: '#FDE9F2', ink: '#C2447F' },
     penataan: { label: 'PENATAAN', soft: '#EAF3E7', ink: '#4E9C6E' },
     logistik: { label: 'LOGISTIK', soft: '#FFF6DC', ink: '#A66E12' },
+    sendiri: { label: 'TAMBAHANMU', soft: '#EFE9FB', ink: '#7A5CA6' },
   };
+  const [tab, setTab] = useState<'daftar' | 'riwayat'>('daftar');
+  const [teks, setTeks] = useState('');
+  const daftarKustom = kustom ?? [];
+  const daftarMasuk = masuk ?? [];
+  const semua: { judul: string; kat: KategoriPersiapan | 'sendiri' }[] = [
+    ...items.map(it => ({ judul: it.judul, kat: it.kategori as KategoriPersiapan | 'sendiri' })),
+    ...daftarKustom.filter(j => !items.some(it => it.judul === j)).map(j => ({ judul: j, kat: 'sendiri' as const })),
+  ];
+  // Item yang sudah ada di Reminder (termasuk dari versi lama) dianggap sudah dipindahkan.
+  const dipindah = (j: string) => daftarMasuk.includes(j) || sudah(j);
+  const aktif = semua.filter(x => !dipindah(x.judul));
+  const riwayat = [...daftarMasuk, ...semua.map(x => x.judul).filter(j => sudah(j) && !daftarMasuk.includes(j))];
+  const pindah = (j: string) => { onTambah(j); if (!daftarMasuk.includes(j)) onAturMasuk?.([...daftarMasuk, j]); };
+  const kembalikan = (j: string) => onAturMasuk?.(daftarMasuk.filter(x => x !== j));
+  const tambahSendiri = () => { const t = teks.trim(); if (!t) return; if (!semua.some(x => x.judul.toLowerCase() === t.toLowerCase())) onAturKustom?.([...daftarKustom, t]); setTeks(''); };
+  const hapusSendiri = (j: string) => onAturKustom?.(daftarKustom.filter(x => x !== j));
+  const pil = (on: boolean): React.CSSProperties => ({ flex: 1, minHeight: 36, borderRadius: 999, border: 'none', cursor: 'pointer', background: on ? '#4C7BC0' : 'transparent', color: on ? '#fff' : '#5E7FA8', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13 });
   return (
     <div className="pop" style={{ padding: '18px 20px', borderRadius: 24, background: '#fff', border: '1.5px solid #DCE8F7' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
         <div style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 18, color: '#6E3B57' }}>Persiapan rumah</div>
         <span style={{ fontFamily: 'Nunito, sans-serif', fontSize: 12.5, fontWeight: 700, color: '#8AA3C4' }}>{stageLabel}</span>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
-        {items.map((it, i) => {
-          const k = KAT[it.kategori]; const on = sudah(it.judul);
-          return (
-            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px', borderRadius: 16, background: '#F7FAFE', flexWrap: 'wrap' }}>
-              <span style={{ padding: '3px 9px', borderRadius: 999, background: k.soft, fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11, letterSpacing: '.6px', color: k.ink, flexShrink: 0 }}>{k.label}</span>
-              <span style={{ flex: 1, minWidth: 160, fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 14, color: '#6E3B57' }}>{it.judul}</span>
-              {on ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 999, background: '#EEF7EF', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#3F7A55', flexShrink: 0 }}><Check size={12} strokeWidth={2.8} /> Dikelola</span>
-              ) : (
-                <button type="button" onClick={() => onTambah(it.judul)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 999, background: '#fff', border: '1.5px solid #DCE8F7', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#4C7BC0', cursor: 'pointer', flexShrink: 0 }}><Plus size={12} strokeWidth={2.8} /> Kelola</button>
+      {onAturMasuk && (
+        <div role="tablist" aria-label="Persiapan rumah" style={{ display: 'flex', gap: 4, marginTop: 12, padding: 4, borderRadius: 999, background: '#EEF4FC' }}>
+          <button type="button" role="tab" aria-selected={tab === 'daftar'} onClick={() => setTab('daftar')} style={pil(tab === 'daftar')}>Daftar ({aktif.length})</button>
+          <button type="button" role="tab" aria-selected={tab === 'riwayat'} onClick={() => setTab('riwayat')} style={pil(tab === 'riwayat')}>Riwayat ({riwayat.length})</button>
+        </div>
+      )}
+      {tab === 'daftar' ? (
+        <>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+            {aktif.length === 0 && <p style={{ margin: '4px 0', textAlign: 'center', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13, color: '#8AA3C4' }}>Semua sudah masuk ke Reminder.</p>}
+            {aktif.map(x => {
+              const k = KAT[x.kat];
+              return (
+                <div key={x.judul} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px', borderRadius: 16, background: '#F7FAFE', flexWrap: 'wrap' }}>
+                  <span style={{ padding: '3px 9px', borderRadius: 999, background: k.soft, fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11, letterSpacing: '.6px', color: k.ink, flexShrink: 0 }}>{k.label}</span>
+                  <span style={{ flex: 1, minWidth: 160, fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 14, color: '#6E3B57' }}>{x.judul}</span>
+                  {x.kat === 'sendiri' && onAturKustom && (
+                    <button type="button" aria-label={`Hapus ${x.judul}`} onClick={() => hapusSendiri(x.judul)} style={{ ...miniLink, color: KABUT }}><Trash2 size={13} strokeWidth={2} /></button>
+                  )}
+                  <button type="button" onClick={() => pindah(x.judul)} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 999, background: '#fff', border: '1.5px solid #DCE8F7', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#4C7BC0', cursor: 'pointer', flexShrink: 0 }}><Plus size={12} strokeWidth={2.8} /> Masukkan ke Reminder di Kelola</button>
+                </div>
+              );
+            })}
+          </div>
+          {onAturKustom && (
+            <div style={{ marginTop: 10, display: 'flex', alignItems: 'center', gap: 8, borderRadius: 14, border: '1.5px dashed #C9DAF2', padding: '8px 10px' }}>
+              <input value={teks} onChange={e => setTeks(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') tambahSendiri(); }} placeholder="Tambah persiapan sendiri…" aria-label="Tambah persiapan rumah"
+                style={{ flex: 1, minWidth: 0, background: 'none', border: 'none', outline: 'none', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13.5, color: '#6E3B57' }} />
+              {teks.trim() && <button type="button" onClick={tambahSendiri} style={{ flexShrink: 0, borderRadius: 10, border: 'none', background: '#4C7BC0', color: '#fff', padding: '7px 13px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, cursor: 'pointer' }}>Tambah</button>}
+            </div>
+          )}
+        </>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
+          {riwayat.length === 0 && <p style={{ margin: '4px 0', textAlign: 'center', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13, color: '#8AA3C4' }}>Belum ada yang dimasukkan ke Reminder.</p>}
+          {riwayat.map(j => (
+            <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 12px', borderRadius: 16, background: '#F7FAFE', flexWrap: 'wrap' }}>
+              <Check size={15} strokeWidth={2.8} color="#3F7A55" style={{ flexShrink: 0 }} />
+              <span style={{ flex: 1, minWidth: 160, fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 14, color: '#8A5A74' }}>{j}</span>
+              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, color: '#3F7A55' }}>Di Reminder</span>
+              {daftarMasuk.includes(j) && !sudah(j) && (
+                <button type="button" onClick={() => kembalikan(j)} style={{ ...miniLink, color: '#4C7BC0' }}>Kembalikan ke daftar</button>
               )}
             </div>
-          );
-        })}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -696,13 +772,67 @@ function KartuPanduan({ label, judul, detail, extra, tile, ink }: { label: strin
 }
 
 // ─── Untukmu hari ini: semua tawaran Rekah berdasarkan keadaan (dipakai tab Kelola & Beranda) ──
-export function UntukmuHariIni({ idAnak, nama, usiaBulan, tanggalLahir, peta, aktif, inbox, onKeInbox, onBuka }: {
+// "Satu langkah hari ini" — dipakai di Untukmu hari ini (Beranda) dan pop-up setelah mengisi
+// "Yang sedang berubah" dari lonceng (Phase 38).
+function BlokLangkah({ idAnak, langkah, onNanti }: { idAnak: string; langkah: NonNullable<ReturnType<typeof langkahHariIni>>; onNanti: () => void }) {
+  const langkahSudahDiHari = (j: string) => { try { const sh = bacaStoreHari(idAnak, localISO(new Date())); const diExtra = Object.values(sh.extra).some(arr => arr.some(it => it.t === j)); const diKeg = Object.values(sh.addedKeg).some(arr => arr.some(k => k.nm === j)); return diExtra || diKeg; } catch { return false; } };
+  const [aksi, setAksi] = useState<'idle' | 'tambah'>(() => (langkahSudahDiHari(langkah.judul) ? 'tambah' : 'idle'));
+  return (
+          <div style={{ background: '#EEF7EF', border: '1px solid #D6EBDA', borderRadius: 28, padding: '18px 20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7, flexWrap: 'wrap' }}>
+              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11, letterSpacing: '.6px', color: '#4E9A6A', textTransform: 'uppercase' }}>Satu langkah hari ini</span>
+              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 9.5, color: '#7B5BB8', background: '#fff', borderRadius: 6, padding: '2px 7px' }}>DISUSUN AI</span>
+            </div>
+            <p style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 21, color: '#2F5E40', margin: '0 0 6px', lineHeight: 1.25 }}>{langkah.judul}</p>
+            <p style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 13, color: '#4E7A5C', margin: '0 0 12px', lineHeight: 1.5 }}>{langkah.detail}</p>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 12, color: '#6d8a72' }}>{SLOT_LABEL[langkah.slot]} · {KEG_NAMA[langkah.kegKey] ?? 'kegiatan'}</span>
+              {aksi === 'tambah' ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#3F7A55' }}><CheckCircle2 size={14} strokeWidth={2.4} /> Ada di Hari Ini</span>
+              ) : (
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button type="button" onClick={() => { if (!langkahSudahDiHari(langkah.judul)) jadwalkanKeHari(idAnak, localISO(new Date()), { slot: langkah.slot, kegKey: langkah.kegKey, tipe: 'lainnya', teks: langkah.judul, label: 'Disarankan Rekah' }); setAksi('tambah'); }}
+                    style={{ background: '#4E9A6A', color: '#fff', border: 'none', borderRadius: 999, padding: '7px 14px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>Tambah ke Hari Ini</button>
+                  <button type="button" onClick={() => onNanti()}
+                    style={{ background: '#fff', color: '#8A5A74', border: '1px solid #D6EBDA', borderRadius: 999, padding: '7px 14px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>Nanti saja</button>
+                </div>
+              )}
+            </div>
+          </div>
+  );
+}
+
+/** Pop-up "Satu langkah hari ini" untuk hal yang baru diceritakan. Tidak tampil bila belum ada langkah untuk hal itu. */
+export function PopupLangkahHariIni({ idAnak, tag, onTutup }: { idAnak: string; tag: TagPenyesuaian; onTutup: () => void }) {
+  const { aktif } = useKehidupanStore(idAnak);
+  const peta = usePetaStore(idAnak);
+  const aksiLangkah = useAksiKondisi('langkah_hari_ini');
+  const langkah = langkahHariIni([tag], aksiLangkah) ?? langkahHariIni([...aktif.map(k => k.tag), ...tagsDariPeta(peta.jawaban)], aksiLangkah);
+  useEffect(() => { if (!langkah) onTutup(); }, [langkah, onTutup]);
+  if (!langkah) return null;
+  return (
+    <ModalBungkus judul="Satu langkah hari ini" onTutup={onTutup}>
+      <BlokLangkah idAnak={idAnak} langkah={langkah} onNanti={onTutup} />
+      <button type="button" onClick={onTutup} style={{ marginTop: 12, width: '100%', background: 'none', border: 'none', cursor: 'pointer', padding: '8px 0', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13, color: '#8A5A74' }}>Tutup</button>
+    </ModalBungkus>
+  );
+}
+
+export function UntukmuHariIni({ idAnak, nama, usiaBulan, tanggalLahir, peta, aktif, inbox, onKeInbox, onBuka, tanpaLangkah, bagian }: {
   idAnak: string; nama: string; usiaBulan: number | null; tanggalLahir: string | null;
   peta: { jawaban: Record<string, string[]> };
   aktif: readonly KonteksKehidupan[];
   inbox: { semua: { judul: string }[]; tambah: (j: string) => void };
   onKeInbox?: () => void; onBuka?: (to: string) => void;
+  /** Kehidupan Keluarga (Phase 38): "Satu langkah hari ini" tampil sebagai pop-up dari lonceng, bukan di sini. */
+  tanpaLangkah?: boolean;
+  /** Kehidupan Keluarga (Phase 38): tab Anak hanya memuat panduan anak; tab Caregiver memuat Lembar Nifas,
+   *  Piring Ibu, dan Persiapan rumah. Tanpa ini (Beranda) semuanya tampil. */
+  bagian?: 'anak' | 'caregiver' | 'rumah';
 }) {
+  const untukAnak = !bagian || bagian === 'anak';
+  const untukCaregiver = !bagian || bagian === 'caregiver';
+  const untukRumah = !bagian || bagian === 'rumah';
   const nifas = useNifasStore(idAnak);
   const piring = usePiringStore(idAnak);
   const usiaTeks = teksUsia(usiaBulan ?? null);
@@ -723,44 +853,31 @@ export function UntukmuHariIni({ idAnak, nama, usiaBulan, tanggalLahir, peta, ak
   const ksSaudara = konteksSaudaraDariPeta(peta.jawaban);
   const saranSdr = butuhKontenAdik(ksSaudara) ? panduanSaudara(ksSaudara!, aksiSaudara) : null;
   const persiapan = persiapanRumah(usiaBulan ?? null, aksiPersiapan);
-  const langkahSudahDiHari = (j: string) => { try { const sh = bacaStoreHari(idAnak, localISO(new Date())); const diExtra = Object.values(sh.extra).some(arr => arr.some(it => it.t === j)); const diKeg = Object.values(sh.addedKeg).some(arr => arr.some(k => k.nm === j)); return diExtra || diKeg; } catch { return false; } };
-  const [langkahAksi, setLangkahAksi] = useState<'idle' | 'tambah' | 'tutup'>(() => (langkah && langkahSudahDiHari(langkah.judul) ? 'tambah' : 'idle'));
+  const [langkahTutup, setLangkahTutup] = useState(false);
   const [lembarBuka, setLembarBuka] = useState<null | 'nifas' | 'piring'>(null);
-  const [resourcePanel, setResourcePanel] = useState<null | 'prep' | 'kakak'>(null);
+  // Tab Rumah: Persiapan rumah langsung terbuka.
+  const [resourcePanel, setResourcePanel] = useState<null | 'prep' | 'kakak'>(bagian === 'rumah' ? 'prep' : null);
   const tambahInboxUnik = (judul: string) => { if (judul.trim() && !inbox.semua.some(i => i.judul === judul)) inbox.tambah(judul); };
+  // Di dalam tab: bila tidak ada isinya, bagian ini tidak ditampilkan sama sekali.
+  if (bagian === 'caregiver' && !tampilNifas && !tampilPiring) return null;
+  if (bagian === 'rumah' && persiapan.length === 0) return null;
 
   return (
     <>
       <section style={{ background: '#fff', borderRadius: 28, border: '1.5px solid #F6E6EE', padding: '22px 24px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 21, color: PLUM, margin: 0 }}>Untukmu hari ini</h3>
+        <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 21, color: PLUM, margin: 0 }}>{bagian === 'anak' ? `Untuk ${nama}` : bagian === 'caregiver' ? 'Untuk caregiver' : bagian === 'rumah' ? 'Untuk rumah' : 'Untukmu hari ini'}</h3>
 
-        {langkah && langkahAksi !== 'tutup' && (
-          <div style={{ background: '#EEF7EF', border: '1px solid #D6EBDA', borderRadius: 28, padding: '18px 20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 7, flexWrap: 'wrap' }}>
-              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11, letterSpacing: '.6px', color: '#4E9A6A', textTransform: 'uppercase' }}>Satu langkah hari ini</span>
-              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 9.5, color: '#7B5BB8', background: '#fff', borderRadius: 6, padding: '2px 7px' }}>DISUSUN AI</span>
-            </div>
-            <p style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 21, color: '#2F5E40', margin: '0 0 6px', lineHeight: 1.25 }}>{langkah.judul}</p>
-            <p style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 13, color: '#4E7A5C', margin: '0 0 12px', lineHeight: 1.5 }}>{langkah.detail}</p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 12, color: '#6d8a72' }}>{SLOT_LABEL[langkah.slot]} · {KEG_NAMA[langkah.kegKey] ?? 'kegiatan'}</span>
-              {langkahAksi === 'tambah' ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#3F7A55' }}><CheckCircle2 size={14} strokeWidth={2.4} /> Ada di Hari Ini</span>
-              ) : (
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button type="button" onClick={() => { if (!langkahSudahDiHari(langkah.judul)) jadwalkanKeHari(idAnak, localISO(new Date()), { slot: langkah.slot, kegKey: langkah.kegKey, tipe: 'lainnya', teks: langkah.judul }); setLangkahAksi('tambah'); }}
-                    style={{ background: '#4E9A6A', color: '#fff', border: 'none', borderRadius: 999, padding: '7px 14px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>Tambah ke Hari Ini</button>
-                  <button type="button" onClick={() => setLangkahAksi('tutup')}
-                    style={{ background: '#fff', color: '#8A5A74', border: '1px solid #D6EBDA', borderRadius: 999, padding: '7px 14px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, cursor: 'pointer' }}>Nanti saja</button>
-                </div>
-              )}
-            </div>
-          </div>
+        {!tanpaLangkah && langkah && !langkahTutup && <BlokLangkah idAnak={idAnak} langkah={langkah} onNanti={() => setLangkahTutup(true)} />}
+
+        {/* Phase 38: "Rekomendasi dari Rekah" pindah ke halaman Bekal; di sini tinggal pintunya. */}
+        {onBuka && untukAnak && (
+          <button type="button" onClick={() => onBuka('/dashboard/tier2/bekal')}
+            style={{ alignSelf: 'flex-start', display: 'inline-flex', alignItems: 'center', gap: 7, background: '#FFF4F9', color: '#B4477F', border: '1.5px solid #F8D3E4', borderRadius: 999, padding: '9px 16px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
+            <Sparkles size={14} strokeWidth={2.2} /> Rekomendasi dari Rekah ada di Bekal
+          </button>
         )}
 
-        <RekomendasiRekah idAnak={idAnak} aktif={aktif} onBuka={onBuka} />
-
-        {(toiletSaran || saranLyr) && (
+        {untukAnak && (toiletSaran || saranLyr) && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {tahapToilet && toiletSaran && <KartuPanduan label={`TOILET TRAINING · ${TAHAP_KESIAPAN[tahapToilet].toUpperCase()}`} judul={toiletSaran.judul} detail={toiletSaran.detail} tile="#EAF3E7" ink="#4E9C6E" />}
             {saranLyr && <KartuPanduan label="WAKTU LAYAR" judul={saranLyr.judul} detail={saranLyr.detail} extra={saranLyr.alternatif} tile="#EEF3FF" ink="#3F6FD8" />}
@@ -768,21 +885,21 @@ export function UntukmuHariIni({ idAnak, nama, usiaBulan, tanggalLahir, peta, ak
         )}
 
         <div style={{ display: 'grid', gap: 10, gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))' }}>
-          {tampilNifas && (
+          {untukCaregiver && tampilNifas && (
             <button type="button" onClick={() => setLembarBuka('nifas')}
               style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: '1.5px solid #F6E6EE', borderRadius: 22, padding: 14, cursor: 'pointer', textAlign: 'left' }}>
               <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 14, background: '#FDE9F2', color: '#D2559A', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Heart size={19} strokeWidth={2} /></span>
               <span style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 14.5, color: PLUM }}>Lembar Nifas</span>
             </button>
           )}
-          {tampilPiring && (
+          {untukCaregiver && tampilPiring && (
             <button type="button" onClick={() => setLembarBuka('piring')}
               style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: '1.5px solid #F6E6EE', borderRadius: 22, padding: 14, cursor: 'pointer', textAlign: 'left' }}>
               <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 14, background: '#FFF6DC', color: '#B07A1E', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Utensils size={19} strokeWidth={2} /></span>
               <span style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 14.5, color: PLUM }}>Piring Ibu</span>
             </button>
           )}
-          {persiapan.length > 0 && (
+          {untukRumah && persiapan.length > 0 && (
             <button type="button" onClick={() => setResourcePanel(p => (p === 'prep' ? null : 'prep'))}
               style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: `1.5px solid ${resourcePanel === 'prep' ? '#F8B9D4' : '#F6E6EE'}`, borderRadius: 22, padding: 14, cursor: 'pointer', textAlign: 'left' }}>
               <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 14, background: '#E8F1FC', color: '#4C7BC0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Shield size={19} strokeWidth={2} /></span>
@@ -790,7 +907,7 @@ export function UntukmuHariIni({ idAnak, nama, usiaBulan, tanggalLahir, peta, ak
               <ChevronDown size={16} strokeWidth={2.4} color={KABUT} style={{ transform: resourcePanel === 'prep' ? 'rotate(180deg)' : 'rotate(-90deg)', transition: 'transform .2s' }} />
             </button>
           )}
-          {saranSdr && (
+          {untukAnak && saranSdr && (
             <button type="button" onClick={() => setResourcePanel(p => (p === 'kakak' ? null : 'kakak'))}
               style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: `1.5px solid ${resourcePanel === 'kakak' ? '#F8B9D4' : '#F6E6EE'}`, borderRadius: 22, padding: 14, cursor: 'pointer', textAlign: 'left' }}>
               <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 14, background: '#F0EAFB', color: '#7B5BB8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Users2 size={19} strokeWidth={2} /></span>
@@ -800,10 +917,10 @@ export function UntukmuHariIni({ idAnak, nama, usiaBulan, tanggalLahir, peta, ak
           )}
         </div>
 
-        {resourcePanel === 'prep' && persiapan.length > 0 && (
+        {untukRumah && resourcePanel === 'prep' && persiapan.length > 0 && (
           <KartuPersiapanRumah items={persiapan} stageLabel={`${nama} · ${usiaTeks || 'bayi'} · ${tahapRumahLabel(usiaBulan ?? null)}`} onTambah={(j) => { tambahInboxUnik(j); onKeInbox?.(); }} sudah={(j) => inbox.semua.some(i => i.judul === j)} />
         )}
-        {resourcePanel === 'kakak' && saranSdr && (
+        {untukAnak && resourcePanel === 'kakak' && saranSdr && (
           <div style={{ background: '#F7F3FD', borderRadius: 20, padding: '16px 18px' }}>
             <div style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 15, color: '#5E4396', marginBottom: 4 }}>{saranSdr.judul}</div>
             <div style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 13, color: '#6E3B57', lineHeight: 1.55 }}>{saranSdr.detail}</div>
@@ -813,7 +930,7 @@ export function UntukmuHariIni({ idAnak, nama, usiaBulan, tanggalLahir, peta, ak
 
       {lembarBuka === 'nifas' && (
         <ModalBungkus judul="Lembar Nifas" onTutup={() => setLembarBuka(null)}>
-          <KartuNifas hari={hNifas} items={kfItems} store={nifas} onKePiring={() => setLembarBuka('piring')} onSyncKF={(it, v) => jadwalkanKeHari(idAnak, v.tgl, { slot: v.slot ?? 'pagi', kegKey: null, tipe: 'lainnya', teks: `Nifas — ${it.label}` })} />
+          <KartuNifas hari={hNifas} items={kfItems} store={nifas} onKePiring={() => setLembarBuka('piring')} onSyncKF={(it, v) => jadwalkanKeHari(idAnak, v.tgl, { slot: v.slot ?? 'pagi', kegKey: null, tipe: 'lainnya', teks: `Nifas — ${it.label}`, label: 'dari Buku KIA' })} />
         </ModalBungkus>
       )}
       {lembarBuka === 'piring' && (
@@ -825,197 +942,46 @@ export function UntukmuHariIni({ idAnak, nama, usiaBulan, tanggalLahir, peta, ak
   );
 }
 
-export default function KehidupanKeluarga({ nilaiFokus = [], onKeInbox, konteksAwal, onKonteksAwalDipakai }: {
-  nilaiFokus?: readonly NilaiAkar[]; onKeInbox?: () => void;
-  konteksAwal?: KonteksAwal | null; onKonteksAwalDipakai?: () => void;
+// ─── Yang sedang berubah (Phase 38: dibuka dari lonceng notifikasi) ─────────────
+// Isi sama dengan kartu yang dulu ada di tab Kehidupan Keluarga. `onDitambah` dipanggil
+// setiap ada hal baru diceritakan, supaya pemanggil bisa memunculkan "Satu langkah hari ini".
+export function YangSedangBerubah({ idAnak, onDitambah, mulaiDenganForm }: {
+  idAnak: string; onDitambah?: (tag: TagPenyesuaian) => void;
+  /** Dibuka dari notifikasi: langsung menampilkan pertanyaan "Ceritakan yang sedang berubah". */
+  mulaiDenganForm?: boolean;
 }) {
-  const { profile, usiaBulan } = useChildProfile();
-  const nama = profile.namaAnak || 'Anak';
-  // Konteks Hidup (dipindah dari halaman Arah · Phase 21): usia & tahap usia.
-  const band = bandDariUsia(usiaBulan ?? null);
-  const usiaTeks = teksUsia(usiaBulan ?? null);
-  const { anakAktif } = useAnak();
-  const idAnak = anakAktif?.id ?? 'anon';
-  const navigate = useNavigate();
   const { aktif, tenang, tambah, perbarui, setStatus, hapus } = useKehidupanStore(idAnak);
-  const peta = usePetaStore(idAnak);
-  const bandNow = bandPeta(usiaBulan);
-  const inbox = useInboxStore(idAnak);
-  const peristiwa = usePeristiwaStore(idAnak);
-  const imun = useImunisasiStore(idAnak);
-  const hariIniDate = new Date();
-  const imList = jadwalImunisasi(profile.tanggalLahir, usiaBulan);
-  const konfirmasiImun = (key: string, v: ImunisasiJadwal) => {
-    imun.konfirmasi(key, v);
-    const it = imList.find(a => a.key === key);
-    if (v.slot) jadwalkanKeHari(idAnak, v.tgl, { slot: v.slot, kegKey: null, tipe: 'lainnya', teks: `Imunisasi — ${it?.label ?? ''}`.trim() });
-  };
-
-  const [draft, setDraft] = useState<DraftKonteks | null>(() => (konteksAwal ? { ...DRAFT_BARU, ...konteksAwal } : null));
-  // Isian awal dipakai sekali saja, lalu dilepas agar tidak terbuka lagi saat tab dibuka ulang.
-  useEffect(() => { if (konteksAwal) onKonteksAwalDipakai?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [draft, setDraft] = useState<DraftKonteks | null>(() => (mulaiDenganForm ? { ...DRAFT_BARU } : null));
   const [lihatTenang, setLihatTenang] = useState(false);
-  const [bukaBidang, setBukaBidang] = useState<BidangPeta | null>('anak');
-  const [bukaPeta, setBukaPeta] = useState(false);
-  const [ringkasSemua, setRingkasSemua] = useState<Record<string, boolean>>({});
-
   const bukaPerbarui = (k: KonteksKehidupan) => setDraft({ id: k.id, bidang: k.bidang, judul: k.judul, catatan: k.catatan ?? '', sejak: k.sejak, tag: k.tag, status: k.status });
   const tambahCepat = (qp: typeof QUICK_KONTEKS[number]) => { if (aktif.some(k => k.judul === qp.judul)) return; tambah({ bidang: qp.bidang, judul: qp.judul, sejak: 'baru', tag: qp.tag }); };
+  const tambahCepatLalu = (qp: typeof QUICK_KONTEKS[number]) => { if (aktif.some(k => k.judul === qp.judul)) return; tambahCepat(qp); onDitambah?.(qp.tag); };
   const simpan = () => {
     if (!draft || !draft.judul.trim()) return;
     if (draft.id) perbarui(draft.id, { bidang: draft.bidang, judul: draft.judul, catatan: draft.catatan, sejak: draft.sejak, tag: draft.tag, status: draft.status });
-    else tambah({ bidang: draft.bidang, judul: draft.judul, catatan: draft.catatan, sejak: draft.sejak, tag: draft.tag });
+    else { tambah({ bidang: draft.bidang, judul: draft.judul, catatan: draft.catatan, sejak: draft.sejak, tag: draft.tag }); onDitambah?.(draft.tag); }
     setDraft(null);
   };
-
-  const tambahInboxUnik = (judul: string) => { if (judul.trim() && !inbox.semua.some(i => i.judul === judul)) inbox.tambah(judul); };
-
-  const ringkas = ringkasanPeta(peta.jawaban);
-
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Editor Peta (muncul saat "Perbarui data keluarga") */}
-      {bukaPeta && (
-        <div style={{ background: '#FBF6F1', border: `1px solid ${GARIS}`, borderRadius: 20, padding: '16px 18px' }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 12 }}>
-            <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 18, color: PLUM, margin: 0 }}>Perbarui peta kehidupan keluarga</h2>
-            <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 11.5, color: KABUT }}>jawaban langsung tersimpan</span>
-          </div>
-
-          <Bidang label={`Anak — ${nama}`} sub={usiaTeks ? (band ? `${usiaTeks} · tahap ${band.judul}` : usiaTeks) : 'profil anak'} Ikon={Baby} tile={BIDANG.anak.tile} ink={BIDANG.anak.ink}
-            open={bukaBidang === 'anak'} onToggle={() => setBukaBidang(b => (b === 'anak' ? null : 'anak'))}>
-            {band && (
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, padding: '11px 0', borderTop: `1px dashed ${GARIS}` }}>
-                <span style={{ flex: '0 0 128px', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13, color: '#8A5A74' }}>Tahap usia</span>
-                <span style={{ flex: 1, fontFamily: 'Nunito, sans-serif', fontSize: 13, color: PLUM, lineHeight: 1.5 }}>
-                  <b style={{ fontWeight: 800 }}>{band.judul}</b> · {band.usia}
-                  <span style={{ display: 'block', fontWeight: 600, color: '#8A5A74' }}>{band.nilaiInti}</span>
-                </span>
-              </div>
-            )}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '11px 0', borderTop: `1px dashed ${GARIS}` }}>
-              <span style={{ flex: '0 0 128px', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13, color: '#8A5A74' }}>Nilai fokus</span>
-              <span style={{ flex: 1, display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {nilaiFokus.length ? nilaiFokus.map(n => (
-                  <span key={n} style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, color: '#C6407F', background: '#FBE7EC', borderRadius: 999, padding: '3px 11px' }}>{n}</span>
-                )) : <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 12.5, color: KABUT }}>Tetapkan di tab Perjalanan</span>}
-              </span>
-            </div>
-            {PETA_PERTANYAAN.filter(q => q.bidang === 'anak' && (q.band === 'all' || q.band === bandNow)).map(q => (
-              <PetaChips key={q.id} q={q} sel={peta.jawaban[q.id] ?? []} warna={BIDANG.anak.ink} onPilih={v => peta.pilih(q, v)} pesan={konfirmasiPeta(q.id, peta.jawaban[q.id] ?? [])} />
-            ))}
-          </Bidang>
-
-          <Bidang label="Caregiver — siapa & ritmenya" sub="Bunda · Ayah · Nenek" Ikon={Users2} tile={BIDANG.caregiver.tile} ink={BIDANG.caregiver.ink}
-            open={bukaBidang === 'caregiver'} onToggle={() => setBukaBidang(b => (b === 'caregiver' ? null : 'caregiver'))}>
-            {PETA_PERTANYAAN.filter(q => q.bidang === 'caregiver' && (q.band === 'all' || q.band === bandNow)).map(q => (
-              <PetaChips key={q.id} q={q} sel={peta.jawaban[q.id] ?? []} warna={BIDANG.caregiver.ink} onPilih={v => peta.pilih(q, v)} pesan={konfirmasiPeta(q.id, peta.jawaban[q.id] ?? [])} />
-            ))}
-            <div style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 10, background: '#EFE9FB', borderRadius: 12, padding: '11px 13px', flexWrap: 'wrap' }}>
-              <Heart size={16} strokeWidth={2} color="#7A5CA6" style={{ flexShrink: 0 }} />
-              <span style={{ flex: 1, minWidth: 150, fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 12, color: '#6E3B57', lineHeight: 1.5 }}>Energi &amp; suasana pengasuh dijaga di Ruang Teduh (Langit Hati).</span>
-              <Link to="/dashboard/tier2/ruang-teduh" style={{ flexShrink: 0, background: '#fff', border: '1px solid #D9C7E8', color: '#7A5CA6', borderRadius: 10, padding: '7px 12px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, textDecoration: 'none' }}>Buka Ruang Teduh</Link>
-            </div>
-          </Bidang>
-
-          <Bidang label="Rumah — ritme & kebutuhan" sub="Jam sibuk, ruang main, kebutuhan" Ikon={Home} tile={BIDANG.rumah.tile} ink={BIDANG.rumah.ink}
-            open={bukaBidang === 'rumah'} onToggle={() => setBukaBidang(b => (b === 'rumah' ? null : 'rumah'))}>
-            {PETA_PERTANYAAN.filter(q => q.bidang === 'rumah' && (q.band === 'all' || q.band === bandNow)).map(q => {
-              const qRender = q.id === 'r_aman' ? { ...q, opsi: opsiAman(usiaBulan ?? null).map(v => ({ v })) } : q;
-              return (
-                <PetaChips key={q.id} q={qRender} sel={peta.jawaban[q.id] ?? []} warna={BIDANG.rumah.ink} onPilih={v => peta.pilih(qRender, v)}
-                  pesan={konfirmasiPeta(q.id, peta.jawaban[q.id] ?? [])}
-                  labelInbox={q.id === 'r_aman' ? 'Tambah pengingat keselamatan' : undefined}
-                  onInbox={q.inbox ? () => { (peta.jawaban[q.id] ?? []).forEach(v => tambahInboxUnik(v)); onKeInbox?.(); }
-                    : q.id === 'r_aman' ? () => { (peta.jawaban[q.id] ?? []).forEach(v => { const j = AMAN_REMINDER[v]; if (j) tambahInboxUnik(j); }); onKeInbox?.(); }
-                    : undefined} />
-              );
-            })}
-          </Bidang>
-
-          <div style={{ marginTop: 14, textAlign: 'right' }}>
-            <button type="button" onClick={() => setBukaPeta(false)}
-              style={{ background: '#fff', color: '#8A5A74', border: '1.5px solid #E7D3E0', borderRadius: 11, padding: '8px 16px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, cursor: 'pointer' }}>Selesai memperbarui</button>
-          </div>
-        </div>
-      )}
-
-      {/* ===== SECTION 1 — Keluarga {nama} sekarang (profil) ===== */}
-      <section style={{ background: '#fff', borderRadius: 28, border: '1.5px solid #F6E6EE', padding: '22px 24px' }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 14, flexWrap: 'wrap', marginBottom: 16 }}>
-          <div>
-            <div style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, letterSpacing: '1.6px', color: '#B48DA3', textTransform: 'uppercase' }}>{nama} · {usiaTeks || '0 bulan'}</div>
-            <h2 style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 26, color: PLUM, margin: '4px 0 0' }}>Keluarga {nama} sekarang</h2>
-          </div>
-          <button type="button" onClick={() => setBukaPeta(o => !o)}
-            style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 7, background: '#FBF8FF', color: '#7B5BB8', border: '1.5px solid #DCCBF3', borderRadius: 999, padding: '9px 16px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>
-            <Pencil size={15} strokeWidth={2.4} /> Perbarui
-            <ChevronDown size={14} strokeWidth={2.4} style={{ transform: bukaPeta ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
-          </button>
-        </div>
-
-        {ringkas.length === 0 ? (
-          <div style={{ background: '#FFFAF5', border: `1px dashed ${GARIS}`, borderRadius: 20, padding: '20px', textAlign: 'center' }}>
-            <p style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13.5, color: '#8A5A74', margin: '0 0 12px' }}>Peta kehidupan keluarga belum terisi. Isi sebentar agar saran Rekah terasa pas.</p>
-            <button type="button" onClick={() => setBukaPeta(true)} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#D2559A', color: '#fff', border: 'none', borderRadius: 999, padding: '9px 16px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
-              <Pencil size={14} strokeWidth={2.4} /> Isi peta keluarga
-            </button>
-          </div>
-        ) : (
-          <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(260px,1fr))', alignItems: 'start' }}>
-            {(['anak', 'caregiver', 'rumah'] as const).map(bd => {
-              const pts = ringkas.filter(p => p.bidang === bd);
-              if (pts.length === 0) return null;
-              const T = TILE_PROFIL[bd];
-              const semua = !!ringkasSemua[bd];
-              const shown = semua ? pts : pts.slice(0, 3);
-              const Ikon = bd === 'anak' ? Baby : bd === 'caregiver' ? Users2 : Home;
-              return (
-                <div key={bd} style={{ background: T.soft, borderRadius: 22, padding: '16px 18px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-                    <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 14, background: '#fff', color: T.ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ikon size={20} strokeWidth={2.2} /></span>
-                    <span style={{ flex: 1, fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 19, color: PLUM }}>{BIDANG[bd].label}</span>
-                    <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, color: T.ink, background: '#fff', borderRadius: 999, padding: '2px 10px' }}>{pts.length}</span>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-                    {shown.map(p => (
-                      <div key={p.label} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
-                        <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 14, color: '#9A6F86', flexShrink: 0 }}>{p.label}</span>
-                        <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 14, color: '#6E3B57', textAlign: 'right' }}>{p.nilai}</span>
-                      </div>
-                    ))}
-                  </div>
-                  {pts.length > 3 && (
-                    <button type="button" onClick={() => setRingkasSemua(o => ({ ...o, [bd]: !o[bd] }))}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 12, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: T.ink }}>
-                      {semua ? 'Ringkas' : 'Lihat semua'} <ChevronDown size={14} strokeWidth={2.6} style={{ transform: semua ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
-                    </button>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </section>
-
-      {/* ===== SECTION 2 — 2 kolom: kiri yang berubah, kanan untukmu ===== */}
-      <div className="grid items-start gap-[18px] lg:grid-cols-2">
-
-        {/* 2a. Yang sedang berubah */}
+    <>
         <section style={{ background: '#fff', borderRadius: 28, border: '1.5px solid #F6E6EE', padding: '22px 24px' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
               <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 21, color: PLUM, margin: 0 }}>Yang sedang berubah</h3>
               {aktif.length > 0 && <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#D2559A', background: '#FDE9F2', borderRadius: 999, padding: '2px 10px' }}>{aktif.length}</span>}
             </div>
+            <button type="button" onClick={() => setDraft({ ...DRAFT_BARU })}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: PINK_TUA, color: '#fff', border: 'none', borderRadius: 999, padding: '8px 15px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
+              <Plus size={13} strokeWidth={2.8} /> Ceritakan
+            </button>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7, alignItems: 'center', marginBottom: 14 }}>
-            <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11.5, color: KABUT }}>Tambah:</span>
+            <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11.5, color: KABUT }}>Pilih cepat:</span>
             {QUICK_KONTEKS.map(qp => {
               const ada = aktif.some(k => k.judul === qp.judul);
               return (
-                <button key={qp.key} type="button" disabled={ada} onClick={() => tambahCepat(qp)}
+                <button key={qp.key} type="button" disabled={ada} onClick={() => tambahCepatLalu(qp)}
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 5, background: ada ? '#EEF7EF' : '#fff', color: ada ? '#3F7A55' : '#8A5A74', border: `1px solid ${ada ? '#D6EBDA' : '#F2DDE7'}`, borderRadius: 999, padding: '6px 12px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, cursor: ada ? 'default' : 'pointer' }}>
                   {ada ? <Check size={12} strokeWidth={2.6} /> : <Plus size={12} strokeWidth={2.6} />} {qp.chip}
                 </button>
@@ -1056,18 +1022,290 @@ export default function KehidupanKeluarga({ nilaiFokus = [], onKeInbox, konteksA
             </div>
           )}
         </section>
+      {draft && <ModalKonteks draft={draft} onChange={setDraft} onSimpan={simpan} onTutup={() => setDraft(null)} />}
+    </>
+  );
+}
 
-        {/* 2b. Untukmu hari ini (komponen bersama — sama dengan Beranda) */}
-        <UntukmuHariIni idAnak={idAnak} nama={nama} usiaBulan={usiaBulan ?? null} tanggalLahir={profile.tanggalLahir} peta={peta} aktif={aktif} inbox={inbox} onKeInbox={onKeInbox} onBuka={(to) => navigate(to)} />
+// ─── Peta keluarga sebagai pop-up, satu pertanyaan per layar (Phase 38) ────────
+interface LangkahPeta { q: PetaPertanyaan; warna: string; idPesan?: string; onInbox?: () => void; labelInbox?: string }
+
+function ModalPetaLangkah({ judul, daftar, jawaban, onPilih, onTutup }: {
+  judul: string; daftar: LangkahPeta[]; jawaban: Record<string, string[]>;
+  onPilih: (q: PetaPertanyaan, v: string) => void; onTutup: () => void;
+}) {
+  const [i, setI] = useState(0);
+  const it = daftar[Math.min(i, daftar.length - 1)];
+  if (!it) return null;
+  const akhir = i >= daftar.length - 1;
+  const sel = jawaban[it.q.id] ?? [];
+  const tombol: React.CSSProperties = { minHeight: 44, borderRadius: 999, padding: '10px 20px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 14, cursor: 'pointer' };
+  return (
+    <ModalBungkus judul={judul} onTutup={onTutup}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div aria-hidden="true" style={{ flex: 1, display: 'grid', gap: 4, gridTemplateColumns: `repeat(${daftar.length}, minmax(0, 1fr))` }}>
+          {daftar.map((d, n) => <span key={d.q.id} style={{ height: 6, borderRadius: 999, background: n <= i ? '#F06BA8' : '#F3E3EB' }} />)}
+        </div>
+        <span style={{ flex: 'none', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#B48DA3' }}>{i + 1} dari {daftar.length}</span>
+      </div>
+      <div style={{ marginTop: 6 }}>
+        <PetaChips key={it.q.id} q={it.q} sel={sel} warna={it.warna} onPilih={v => onPilih(it.q, v)}
+          pesan={konfirmasiPeta(it.idPesan ?? it.q.id, sel)} onInbox={it.onInbox} labelInbox={it.labelInbox} />
+      </div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 14 }}>
+        <button type="button" onClick={() => setI(n => Math.max(0, n - 1))} disabled={i === 0}
+          style={{ ...tombol, background: '#fff', border: `1.5px solid ${GARIS}`, color: i === 0 ? '#D9C3CF' : '#8A5A74', cursor: i === 0 ? 'default' : 'pointer' }}>Kembali</button>
+        <button type="button" onClick={() => { if (akhir) onTutup(); else setI(n => n + 1); }}
+          style={{ ...tombol, background: PINK_TUA, border: 'none', color: '#fff' }}>{akhir ? 'Selesai' : sel.length ? 'Lanjut' : 'Lewati'}</button>
+      </div>
+      <p style={{ margin: '10px 0 0', textAlign: 'center', fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 11.5, color: KABUT }}>Jawaban langsung tersimpan.</p>
+    </ModalBungkus>
+  );
+}
+
+/** Kartu ringkasan jawaban satu kelompok pertanyaan (anak, satu caregiver, bersama, atau rumah). */
+function KartuJawaban({ judul, sub, Ikon, soft, ink, daftar, jawaban, onIsi, sampaiId, children }: {
+  judul: string; sub?: string; Ikon: LucideIcon; soft: string; ink: string;
+  daftar: LangkahPeta[]; jawaban: Record<string, string[]>; onIsi: () => void;
+  /** Ringkas: tampilkan jawaban sampai pertanyaan ini saja; sisanya lewat "Lihat semua". */
+  sampaiId?: string;
+  /** Isi tambahan di bawah jawaban (mis. Lembar Nifas & Piring Ibu di kartu ibu). */
+  children?: React.ReactNode;
+}) {
+  const [semua, setSemua] = useState(false);
+  const baris = daftar.map(d => ({ id: d.q.id, label: d.q.teks.replace(/\?$/, ''), nilai: (jawaban[d.q.id] ?? []).filter(v => v !== 'Tidak ada').join(', ') })).filter(b => b.nilai);
+  const urutan = daftar.map(d => d.q.id);
+  const batas = sampaiId ? urutan.indexOf(sampaiId) : -1;
+  const ringkasBaris = batas >= 0 ? baris.filter(b => urutan.indexOf(b.id) <= batas) : baris;
+  const bisaRingkas = ringkasBaris.length < baris.length;
+  const tampil = semua ? baris : ringkasBaris;
+  return (
+    <section style={{ background: soft, borderRadius: 24, padding: '16px 18px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+        <span style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 14, background: '#fff', color: ink, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Ikon size={20} strokeWidth={2.2} /></span>
+        <div style={{ flex: 1, minWidth: 120 }}>
+          <div style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 19, color: PLUM, lineHeight: 1.2 }}>{judul}</div>
+          {sub && <div style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 12.5, color: '#8A5A74' }}>{sub}</div>}
+        </div>
+        <button type="button" onClick={onIsi}
+          style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 6, minHeight: 40, background: '#fff', color: ink, border: 'none', borderRadius: 999, padding: '8px 15px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
+          <Pencil size={14} strokeWidth={2.4} /> {baris.length ? 'Perbarui' : 'Isi'}
+        </button>
+      </div>
+      {baris.length === 0 ? (
+        <p style={{ margin: '12px 0 0', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13.5, color: '#8A5A74' }}>Belum diisi.</p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 14 }}>
+          {tampil.map(b => (
+            <div key={b.id} style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 }}>
+              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13.5, color: '#9A6F86' }}>{b.label}</span>
+              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13.5, color: '#6E3B57', textAlign: 'right' }}>{b.nilai}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {bisaRingkas && (
+        <button type="button" onClick={() => setSemua(o => !o)} aria-expanded={semua}
+          style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 12, background: 'none', border: 'none', padding: 0, cursor: 'pointer', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: ink }}>
+          {semua ? 'Ringkas' : 'Lihat semua'} <ChevronDown size={14} strokeWidth={2.6} style={{ transform: semua ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
+        </button>
+      )}
+      {children}
+    </section>
+  );
+}
+
+// Lembar Nifas & Piring Ibu di kartu ibu (tab Caregiver, Phase 38).
+// Lembar Nifas tampil selama masa nifas: sampai 42 hari setelah melahirkan (Buku KIA), atau bila
+// "Sedang nifas" dipilih. Piring Ibu tampil selama menyusui/memerah atau anak di bawah 2 tahun.
+const HARI_NIFAS = 42;
+function LembarIbu({ idAnak, usiaBulan, tanggalLahir, jawaban }: { idAnak: string; usiaBulan: number | null; tanggalLahir: string | null; jawaban: Record<string, string[]> }) {
+  const nifas = useNifasStore(idAnak);
+  const piring = usePiringStore(idAnak);
+  const lembar = lembarTerbuka(jawaban);
+  const hNifas = hariNifas(tanggalLahir, new Date());
+  const kfItems = jadwalKF(tanggalLahir);
+  const tampilNifas = lembar.nifas || (hNifas != null && hNifas <= HARI_NIFAS);
+  const tampilPiring = lembar.piring || (usiaBulan != null && usiaBulan <= 24);
+  const [buka, setBuka] = useState<null | 'nifas' | 'piring'>(null);
+  if (!tampilNifas && !tampilPiring) return null;
+  const tombol: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 10, minHeight: 48, background: '#fff', border: 'none', borderRadius: 18, padding: '8px 14px 8px 8px', cursor: 'pointer', textAlign: 'left', fontFamily: 'Fredoka, sans-serif', fontWeight: 700, fontSize: 14.5, color: PLUM };
+  const ikon = (bg: string, ink: string): React.CSSProperties => ({ width: 36, height: 36, flexShrink: 0, borderRadius: 12, background: bg, color: ink, display: 'flex', alignItems: 'center', justifyContent: 'center' });
+  return (
+    <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1.5px dashed rgba(123,91,184,.25)' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {tampilNifas && <button type="button" onClick={() => setBuka('nifas')} style={tombol}><span style={ikon('#FDE9F2', '#D2559A')}><Heart size={18} strokeWidth={2} /></span>Lembar Nifas</button>}
+        {tampilPiring && <button type="button" onClick={() => setBuka('piring')} style={tombol}><span style={ikon('#FFF6DC', '#B07A1E')}><Utensils size={18} strokeWidth={2} /></span>Piring Ibu</button>}
+      </div>
+      {tampilNifas && <p style={{ margin: '9px 0 0', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 12.5, lineHeight: 1.45, color: '#8A5A74' }}>Lembar Nifas untuk ibu yang baru melahirkan, sampai {HARI_NIFAS} hari setelah persalinan (Buku KIA).</p>}
+      {buka === 'nifas' && (
+        <ModalBungkus judul="Lembar Nifas" onTutup={() => setBuka(null)}>
+          <KartuNifas hari={hNifas} items={kfItems} store={nifas} onKePiring={() => setBuka('piring')} onSyncKF={(it, v) => jadwalkanKeHari(idAnak, v.tgl, { slot: v.slot ?? 'pagi', kegKey: null, tipe: 'lainnya', teks: `Nifas — ${it.label}`, label: 'dari Buku KIA' })} />
+        </ModalBungkus>
+      )}
+      {buka === 'piring' && (
+        <ModalBungkus judul="Piring Ibu" onTutup={() => setBuka(null)}>
+          <KartuPiring store={piring} usiaBulan={usiaBulan} />
+        </ModalBungkus>
+      )}
+    </div>
+  );
+}
+
+/** Lembar Nifas / Piring Ibu sebagai jendela mandiri — dibuka dari notifikasi lonceng (Phase 38). */
+export function ModalLembarIbu({ idAnak, jenis, onTutup }: { idAnak: string; jenis: 'nifas' | 'piring'; onTutup: () => void }) {
+  const { profile, usiaBulan } = useChildProfile();
+  const nifas = useNifasStore(idAnak);
+  const piring = usePiringStore(idAnak);
+  const [buka, setBuka] = useState<'nifas' | 'piring'>(jenis);
+  const hNifas = hariNifas(profile.tanggalLahir, new Date());
+  const kfItems = jadwalKF(profile.tanggalLahir);
+  return buka === 'nifas' ? (
+    <ModalBungkus judul="Lembar Nifas" onTutup={onTutup}>
+      <KartuNifas hari={hNifas} items={kfItems} store={nifas} onKePiring={() => setBuka('piring')} onSyncKF={(it, v) => jadwalkanKeHari(idAnak, v.tgl, { slot: v.slot ?? 'pagi', kegKey: null, tipe: 'lainnya', teks: `Nifas — ${it.label}`, label: 'dari Buku KIA' })} />
+    </ModalBungkus>
+  ) : (
+    <ModalBungkus judul="Piring Ibu" onTutup={onTutup}>
+      <KartuPiring store={piring} usiaBulan={usiaBulan ?? null} />
+    </ModalBungkus>
+  );
+}
+
+export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwalDipakai }: {
+  nilaiFokus?: readonly NilaiAkar[]; onKeInbox?: () => void;
+  konteksAwal?: KonteksAwal | null; onKonteksAwalDipakai?: () => void;
+}) {
+  const { profile, usiaBulan } = useChildProfile();
+  const nama = profile.namaAnak || 'Anak';
+  const usiaTeks = teksUsia(usiaBulan ?? null);
+  const { anakAktif } = useAnak();
+  const idAnak = anakAktif?.id ?? 'anon';
+  const navigate = useNavigate();
+  const { aktif, tambah, perbarui } = useKehidupanStore(idAnak);
+  const peta = usePetaStore(idAnak);
+  const bandNow = bandPeta(usiaBulan);
+  const inbox = useInboxStore(idAnak);
+  const [draft, setDraft] = useState<DraftKonteks | null>(() => (konteksAwal ? { ...DRAFT_BARU, ...konteksAwal } : null));
+  // Isian awal dipakai sekali saja, lalu dilepas agar tidak terbuka lagi saat tab dibuka ulang.
+  useEffect(() => { if (konteksAwal) onKonteksAwalDipakai?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Phase 38: tiga tab di dalam Kehidupan Keluarga — Anak, Caregiver (satu kartu per orang), Rumah.
+  type SubTab = 'anak' | 'caregiver' | 'rumah';
+  const [sub, setSub] = useState<SubTab>('anak');
+  // Pop-up peta: pertanyaan satu per satu untuk kelompok yang dipilih.
+  const [popup, setPopup] = useState<{ judul: string; daftar: LangkahPeta[] } | null>(null);
+
+  const simpan = () => {
+    if (!draft || !draft.judul.trim()) return;
+    if (draft.id) perbarui(draft.id, { bidang: draft.bidang, judul: draft.judul, catatan: draft.catatan, sejak: draft.sejak, tag: draft.tag, status: draft.status });
+    else tambah({ bidang: draft.bidang, judul: draft.judul, catatan: draft.catatan, sejak: draft.sejak, tag: draft.tag });
+    setDraft(null);
+  };
+
+  const tambahInboxUnik = (judul: string) => { if (judul.trim() && !inbox.semua.some(i => i.judul === judul)) inbox.tambah(judul); };
+
+  const cocokBand = (q: PetaPertanyaan) => q.band === 'all' || q.band === bandNow;
+  const daftarAnak: LangkahPeta[] = PETA_PERTANYAAN.filter(q => q.bidang === 'anak' && cocokBand(q)).map(q => ({ q, warna: BIDANG.anak.ink }));
+  const daftarRumah: LangkahPeta[] = PETA_PERTANYAAN.filter(q => q.bidang === 'rumah' && cocokBand(q)).map(q => {
+    const qRender = q.id === 'r_aman' ? { ...q, opsi: opsiAman(usiaBulan ?? null).map(v => ({ v })) } : q;
+    return {
+      q: qRender, warna: BIDANG.rumah.ink,
+      labelInbox: q.id === 'r_aman' ? 'Tambah pengingat keselamatan' : undefined,
+      onInbox: q.inbox ? () => { (peta.jawaban[q.id] ?? []).forEach(v => tambahInboxUnik(v)); onKeInbox?.(); }
+        : q.id === 'r_aman' ? () => { (peta.jawaban[q.id] ?? []).forEach(v => { const j = AMAN_REMINDER[v]; if (j) tambahInboxUnik(j); }); onKeInbox?.(); }
+        : undefined,
+    };
+  });
+  // Caregiver: satu kartu per orang dari Profil Anak. Pertanyaan per orang: kesehariannya; untuk ibu
+  // ditambah kondisi ibu (membuka Lembar Nifas / Piring Ibu). Ibu pertama memakai id lama (c_bunda)
+  // supaya penyesuaian "baru kembali kerja" tetap bekerja; orang lain disimpan di id per orang.
+  const pendamping = anakAktif?.pendamping ?? [];
+  const qHari = PETA_PERTANYAAN.find(q => q.id === 'c_bunda');
+  const qIbu = PETA_PERTANYAAN.find(q => q.id === 'c_ibu');
+  const idxIbu = pendamping.findIndex(p => p.peran === 'ibu');
+  const daftarOrang = (idx: number): LangkahPeta[] => {
+    const p = pendamping[idx];
+    const nm = p.panggilan || LABEL_PERAN[p.peran];
+    const out: LangkahPeta[] = [];
+    if (qHari) out.push({ q: { ...qHari, id: idx === idxIbu ? 'c_bunda' : `c_hari@${idx}`, teks: `Keseharian ${nm} sekarang?` }, warna: BIDANG.caregiver.ink });
+    if (qIbu && idx === idxIbu) out.push({ q: { ...qIbu, teks: `Kondisi ${nm} saat ini?` }, warna: BIDANG.caregiver.ink });
+    return out;
+  };
+  const PER_ORANG = new Set(['c_menemani', 'c_bunda', 'c_ibu']);
+  const daftarBersama: LangkahPeta[] = PETA_PERTANYAAN.filter(q => q.bidang === 'caregiver' && cocokBand(q) && !PER_ORANG.has(q.id)).map(q => ({ q, warna: BIDANG.caregiver.ink }));
+
+  const aksiPersiapan = useAksiKondisi('persiapan_rumah');
+  const persiapan = persiapanRumah(usiaBulan ?? null, aksiPersiapan);
+  const lembarIbu = <LembarIbu idAnak={idAnak} usiaBulan={usiaBulan ?? null} tanggalLahir={profile.tanggalLahir} jawaban={peta.jawaban} />;
+
+  const TAB: readonly (readonly [SubTab, string, LucideIcon])[] = [['anak', nama, Baby], ['caregiver', 'Caregiver', Users2], ['rumah', 'Rumah', Home]];
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {/* Tab Anak / Caregiver / Rumah */}
+      <div role="tablist" aria-label="Bagian Kehidupan Keluarga" style={{ display: 'flex', gap: 4, padding: 4, borderRadius: 999, background: '#FBEAF2', alignSelf: 'flex-start', maxWidth: '100%', overflowX: 'auto' }}>
+        {TAB.map(([v, label, Ikon]) => {
+          const on = sub === v;
+          return (
+            <button key={v} type="button" role="tab" aria-selected={on} onClick={() => setSub(v)}
+              style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 7, minHeight: 40, borderRadius: 999, border: 'none', cursor: 'pointer', padding: '8px 16px', background: on ? '#C6407F' : 'transparent', color: on ? '#fff' : '#8A5A74', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 14, whiteSpace: 'nowrap', transition: 'background .18s, color .18s' }}>
+              <Ikon size={16} strokeWidth={2.2} /> {label}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Yang akan datang (timeline — design handoff) */}
-      <KartuMendatang imList={imList} jadwalImun={imun.jadwal} onKonfirmasiImun={konfirmasiImun} peristiwa={peristiwa.items} onHapusPeristiwa={(id) => peristiwa.hapus(id)} onTambahPeristiwa={(j, t, jn, opts) => { peristiwa.tambah(j, t, jn, opts); if (opts.slot) jadwalkanKeHari(idAnak, t, { slot: opts.slot, kegKey: null, tipe: 'lainnya', teks: j }); }} hariIni={hariIniDate} />
+      {sub === 'anak' && (
+        <KartuJawaban judul={`${nama} sekarang`} sub={usiaTeks || undefined} Ikon={Baby} soft={TILE_PROFIL.anak.soft} ink={TILE_PROFIL.anak.ink}
+          daftar={daftarAnak} jawaban={peta.jawaban} onIsi={() => setPopup({ judul: `Tentang ${nama}`, daftar: daftarAnak })} />
+      )}
 
-      {/* Footer jujur */}
-      <p style={{ display: 'flex', gap: 8, fontFamily: 'Fraunces, serif', fontStyle: 'italic', fontSize: 12, color: KABUT, lineHeight: 1.55, margin: '4px 0 0' }}>
-        Rekah tidak menilai keluargamu dan tidak membandingkan dengan siapa pun. Semua di sini bisa kamu ubah, jeda, atau rapikan — kamu yang memegang kemudi. Hal bernuansa kesehatan sebaiknya dibicarakan dengan tenaga profesional.
-      </p>
+      {sub === 'caregiver' && (
+        <>
+          {pendamping.length === 0 ? (
+            <div style={{ background: '#FFFAF5', border: `1px dashed ${GARIS}`, borderRadius: 20, padding: 20, textAlign: 'center' }}>
+              <p style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13.5, color: '#8A5A74', margin: '0 0 12px' }}>Belum ada caregiver di Profil Anak.</p>
+              <button type="button" onClick={() => navigate('/dashboard/tier2/profil-anak')} style={{ background: PINK_TUA, color: '#fff', border: 'none', borderRadius: 999, padding: '9px 16px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>Tambah di Profil Anak</button>
+            </div>
+          ) : (
+            <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,280px),1fr))', alignItems: 'start' }}>
+              {pendamping.map((p, idx) => {
+                const nm = p.panggilan || LABEL_PERAN[p.peran];
+                const daftar = daftarOrang(idx);
+                return (
+                  <KartuJawaban key={`${idx}-${nm}`} judul={nm} sub={LABEL_PERAN[p.peran]} Ikon={Users2} soft={TILE_PROFIL.caregiver.soft} ink={TILE_PROFIL.caregiver.ink}
+                    daftar={daftar} jawaban={peta.jawaban} onIsi={() => setPopup({ judul: `Tentang ${nm}`, daftar })}>
+                    {idx === idxIbu && lembarIbu}
+                  </KartuJawaban>
+                );
+              })}
+            </div>
+          )}
+          <KartuJawaban judul="Pengasuhan bersama" sub="Berlaku untuk semua caregiver" Ikon={Heart} soft="#FBF8FF" ink={TILE_PROFIL.caregiver.ink}
+            daftar={daftarBersama} jawaban={peta.jawaban} onIsi={() => setPopup({ judul: 'Pengasuhan bersama', daftar: daftarBersama })}>
+            {/* Belum ada caregiver berperan ibu di Profil Anak → lembar ibu ditaruh di sini. */}
+            {idxIbu < 0 && lembarIbu}
+          </KartuJawaban>
+        </>
+      )}
+
+      {sub === 'rumah' && (
+        <>
+          {/* Persiapan rumah selalu terbuka; "+ Masukkan ke Reminder di Kelola" menambah ke Reminder di kartu Untuk Dikelola. */}
+          {(
+            <KartuPersiapanRumah items={persiapan} stageLabel={`${nama} · ${usiaTeks || 'bayi'} · ${tahapRumahLabel(usiaBulan ?? null)}`}
+              onTambah={tambahInboxUnik} sudah={j => inbox.semua.some(i => i.judul === j)}
+              kustom={peta.jawaban[PERSIAPAN_KUSTOM]} masuk={peta.jawaban[PERSIAPAN_MASUK]}
+              onAturKustom={v => peta.atur(PERSIAPAN_KUSTOM, v)} onAturMasuk={v => peta.atur(PERSIAPAN_MASUK, v)} />
+          )}
+          <KartuJawaban judul="Rumah sekarang" Ikon={Home} soft={TILE_PROFIL.rumah.soft} ink={TILE_PROFIL.rumah.ink} sampaiId="r_aman"
+            daftar={daftarRumah} jawaban={peta.jawaban} onIsi={() => setPopup({ judul: 'Tentang rumah', daftar: daftarRumah })} />
+        </>
+      )}
+
+      {/* Panduan anak (toilet, waktu layar, jadi kakak). Lembar ibu ada di kartu ibu; Persiapan rumah di tab Rumah. */}
+      {sub === 'anak' && <UntukmuHariIni idAnak={idAnak} nama={nama} usiaBulan={usiaBulan ?? null} tanggalLahir={profile.tanggalLahir} peta={peta} aktif={aktif} inbox={inbox} onKeInbox={onKeInbox} onBuka={(to) => navigate(to)} tanpaLangkah bagian="anak" />}
+
+      {popup && <ModalPetaLangkah key={popup.judul} judul={popup.judul} daftar={popup.daftar} jawaban={peta.jawaban} onPilih={(q, v) => peta.pilih(q, v)} onTutup={() => setPopup(null)} />}
 
       {draft && <ModalKonteks draft={draft} onChange={setDraft} onSimpan={simpan} onTutup={() => setDraft(null)} />}
     </div>

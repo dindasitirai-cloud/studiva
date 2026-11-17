@@ -26,7 +26,8 @@ import { useInboxStore } from './inboxData';
 import { useRencanaMinggu, seninISO, hariIndex, dariISO } from './rencanaData';
 
 export type SlotRingkas = Waktu | 'dikelola';
-export interface RencanaGrup { keg: string; todos: string[] }
+/** wk: jam kegiatan seperti di Kelola (mis. "06:30"), bila ada. */
+export interface RencanaGrup { keg: string; todos: string[]; wk?: string }
 export interface RingkasanPapanHari {
   items: Record<SlotRingkas, RencanaGrup[]>;
   status: Record<SlotRingkas, string>;
@@ -72,7 +73,7 @@ export function useRingkasanPapanHari(idAnak: string, tanggal: string, nilaiFoku
   const rumahBahasa = bahasaRumahDariPeta(petaJawaban);
   const fokusSet = useMemo(() => new Set(nilaiFokus), [nilaiFokus]);
 
-  const kegDiSlot = (slot: Waktu) => slotKegHari(store, slot).map(k => k.key);
+  const kegDiSlot = (slot: Waktu) => slotKegHari(store, slot, idAnak).map(k => k.key);
   const saran = saranRekahPerKeg({
     idAnak, tanggal, usiaBulan: usia, kegiatan: publishedActivities, kartu: publishedCards,
     idObservasi: idPenyetir, minat: minatMain, minatLabel: petaJawaban['a_main'] ?? [], hindariAlergen, dwibahasa: rumahBahasa.dwibahasa, param, store, journeys, progresTemani, kegDiSlot,
@@ -90,7 +91,7 @@ export function useRingkasanPapanHari(idAnak: string, tanggal: string, nilaiFoku
   for (const kol of DEFAULT_KOLOM) {
     const grup: RencanaGrup[] = [];
     let total = 0; let selesai = 0;
-    for (const k of slotKegHari(store, kol.key)) {
+    for (const k of slotKegHari(store, kol.key, idAnak)) {
       const dasar = saringKebiasaanKartu(k.items, usia, fokusSet)
         .filter(i => !hidden.has(i.id) && (i.tipe !== 'kebiasaan' || (i.n != null && fokusSet.has(i.n))));
       const semua: Item[] = [...dasar, ...(saran[k.key] ?? []), ...(store.extra[k.key] ?? [])];
@@ -108,7 +109,7 @@ export function useRingkasanPapanHari(idAnak: string, tanggal: string, nilaiFoku
         const done = !!n && (centang[n] ?? []).includes(i.id);
         todos.push(i.t); total++; if (done) selesai++;
       }
-      grup.push({ keg: k.nm, todos });
+      grup.push({ keg: k.nm, todos, wk: k.wk });
     }
     items[kol.key] = grup;
     status[kol.key] = statusKata(total, selesai);

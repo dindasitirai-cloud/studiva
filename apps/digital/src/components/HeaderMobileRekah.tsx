@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Baby, LogOut, CreditCard } from 'lucide-react';
+import { LogOut, CreditCard, Repeat } from 'lucide-react';
+import { TEKS_GANTI_PROFIL } from './GantiProfilDialog';
+import { useAnak } from '../context/AnakContext';
 import LogoRekah from './LogoRekah';
+import LoncengNotifikasi from './LoncengNotifikasi';
 import { useAuth } from '../context/AuthContext';
 
 // TODO: review Fitri
 const TEKS = {
-  PROFIL: 'Profil Anak',
   LANGGANAN: 'Langganan',
   KELUAR: 'Keluar',
   KONFIRMASI: 'Keluar dari akun?',
@@ -19,6 +21,9 @@ export default function HeaderMobileRekah() {
   const navigate = useNavigate();
   const [menuTerbuka, setMenuTerbuka] = useState(false);
   const [konfirmasi, setKonfirmasi] = useState(false);
+  const { lepasAnakAktif } = useAnak();
+  // Ganti Profil → kembali ke layar awal pilih anak.
+  const gantiProfil = () => { lepasAnakAktif(); navigate('/dashboard/tier2'); };
   const menuRef = useRef<HTMLDivElement>(null);
   const tombolRef = useRef<HTMLButtonElement>(null);
 
@@ -44,6 +49,9 @@ export default function HeaderMobileRekah() {
       <header className="sticky top-0 z-30 flex h-[56px] items-center justify-between border-b border-mawar/20 bg-white/95 px-5 backdrop-blur-sm lg:hidden">
         <LogoRekah size={24} withWordmark />
 
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        {/* Lonceng notifikasi (Phase 38) */}
+        <LoncengNotifikasi />
         {/* Avatar — membuka dropdown */}
         <div style={{ position: 'relative' }} ref={menuRef}>
           <button
@@ -97,20 +105,20 @@ export default function HeaderMobileRekah() {
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => { setMenuTerbuka(false); navigate('/dashboard/tier2/profil-anak'); }}
-                  style={styleMenuItem}
-                >
-                  <Baby aria-hidden="true" style={{ width: 16, height: 16 }} strokeWidth={2} />
-                  {TEKS.PROFIL}
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
                   onClick={() => { setMenuTerbuka(false); navigate('/dashboard/tier2/subscription'); }}
                   style={styleMenuItem}
                 >
                   <CreditCard aria-hidden="true" style={{ width: 16, height: 16 }} strokeWidth={2} />
                   {TEKS.LANGGANAN}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => { setMenuTerbuka(false); gantiProfil(); }}
+                  style={styleMenuItem}
+                >
+                  <Repeat aria-hidden="true" style={{ width: 16, height: 16 }} strokeWidth={2} />
+                  {TEKS_GANTI_PROFIL.label}
                 </button>
                 <button
                   type="button"
@@ -124,6 +132,7 @@ export default function HeaderMobileRekah() {
               </div>
             </>
           )}
+        </div>
         </div>
       </header>
 

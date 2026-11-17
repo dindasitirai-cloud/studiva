@@ -101,6 +101,18 @@ interface BookCarouselProps {
 
 export default function BookCarousel({ cards, selectedId, onSelect, onOpen, onBack }: BookCarouselProps) {
   const reduced = useReducedMotion();
+  // Phase 38: panggung 3D diperkecil mengikuti lebar layar (HP), supaya buku tidak terpotong.
+  const panggungRef = useRef<HTMLDivElement>(null);
+  const [skala, setSkala] = useState(1);
+  useEffect(() => {
+    const el = panggungRef.current;
+    if (!el) return;
+    const ukur = () => setSkala(Math.min(1, el.clientWidth / 500));
+    ukur();
+    const obs = new ResizeObserver(ukur);
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
   const pointerStartX = useRef<number | null>(null);
   const pointerStartY = useRef<number | null>(null);
   const isDragging = useRef(false);
@@ -191,13 +203,14 @@ export default function BookCarousel({ cards, selectedId, onSelect, onOpen, onBa
 
       {/* 3D Coverflow Carousel */}
       <div
-        style={{ position:'relative', height:640, touchAction:'pan-y', cursor:'grab' }}
+        ref={panggungRef}
+        style={{ position:'relative', height:640 * skala, touchAction:'pan-y', cursor:'grab', overflow: skala < 1 ? 'hidden' : undefined }}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         aria-label="Carousel buku"
       >
-        <div style={{ perspective:1900, position:'relative', height:'100%' }}>
+        <div style={{ perspective:1900, position:'relative', height:640, transform: skala < 1 ? `scale(${skala})` : undefined, transformOrigin:'top center' }}>
           {stage.map((s) => {
             const c = s.card;
             const ct = getBookColors(c.domain);
@@ -293,7 +306,7 @@ export default function BookCarousel({ cards, selectedId, onSelect, onOpen, onBa
             onClick={() => selected && onOpen(selected)}
             style={{
               borderRadius:999, background:'#E0A21F', color:'white', border:'none',
-              padding:'18px 46px', fontFamily:'Nunito', fontWeight:800, fontSize:18,
+              padding: skala < 1 ? '14px 32px' : '18px 46px', fontFamily:'Nunito', fontWeight:800, fontSize: skala < 1 ? 16 : 18,
               boxShadow:'0 16px 30px -14px rgba(224,162,31,.9)',
               cursor:'pointer', transition:'transform .18s ease',
             }}

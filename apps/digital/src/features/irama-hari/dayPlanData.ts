@@ -107,6 +107,24 @@ function tulisDefaultKeg(idAnak: string, v: Record<string, UbahKeg>): void {
   try { localStorage.setItem(kunciDefaultKeg(idAnak), JSON.stringify(v)); } catch { /* abaikan */ }
   try { window.dispatchEvent(new CustomEvent(EVENT_DEFAULT_KEG, { detail: idAnak })); } catch { /* abaikan */ }
 }
+// ─── Rutinitas setiap hari (Phase 38) ────────────────────────────────────────
+// Kegiatan buatan pengguna yang dijadikan rutinitas: tampil di semua hari (per anak), seperti
+// kegiatan bawaan. Menghapusnya di satu hari hanya menyembunyikan hari itu; "Hentikan rutinitas"
+// menghapusnya dari semua hari.
+export interface RutinKeg { id: string; nm: string; wk?: string }
+const kunciRutin = (idAnak: string) => `rekah_irama_rutin_${idAnak}`;
+export function bacaRutin(idAnak: string): Partial<Record<Waktu, RutinKeg[]>> {
+  try { const r = localStorage.getItem(kunciRutin(idAnak)); if (r) { const p = JSON.parse(r); if (p && typeof p === 'object') return p as Partial<Record<Waktu, RutinKeg[]>>; } } catch { /* abaikan */ }
+  return {};
+}
+function tulisRutin(idAnak: string, v: Partial<Record<Waktu, RutinKeg[]>>): void {
+  try { localStorage.setItem(kunciRutin(idAnak), JSON.stringify(v)); } catch { /* abaikan */ }
+  try { window.dispatchEvent(new CustomEvent(EVENT_DEFAULT_KEG, { detail: idAnak })); } catch { /* abaikan */ }
+}
+
+// Kegiatan lama (sebelum Phase 38) yang dijadwalkan dari jadwal Buku KIA belum membawa label asal.
+const labelBawaanKeg = (nm: string): string => (/^(Imunisasi|Nifas) — /.test(nm) ? 'dari Buku KIA' : 'buatan kamu');
+
 export const KOSONG: Store = { extra: {}, hidden: [], hiddenKeg: [], doneExtra: [], addedKeg: {}, order: {} };
 
 const dayKey = (idAnak: string, tanggal: string) => `rekah_hariini_v3_${idAnak}_${tanggal}`;
@@ -124,10 +142,14 @@ export interface KegRingkas {
   diubah?: 'hari' | 'default';
   /** Nama & jam bawaan Rekah (sebelum diubah). */
   asli?: { nm: string; wk?: string };
+  /** Rutinitas setiap hari buatan pengguna (Phase 38). */
+  rutin?: boolean;
 }
 
-function susunKeg(store: Store, slot: Waktu, katalog?: KatalogIrama, ubahDefault: Record<string, UbahKeg> = {}): KegRingkas[] {
-  const defaults: KegRingkas[] = kegTemplate(slot, katalog).filter(k => !store.hiddenKeg.includes(k.key))
+function susunKeg(store: Store, slot: Waktu, katalog?: KatalogIrama, ubahDefault: Record<string, UbahKeg> = {}, rutin: RutinKeg[] = []): KegRingkas[] {
+  const idRutin = new Set(rutin.map(r => r.id));
+  const sumber: KegDef[] = [...kegTemplate(slot, katalog), ...rutin.map(r => ({ key: r.id, wk: r.wk ?? '', ik: 'beres' as IkonKey, nm: r.nm, items: [] }))];
+  const defaults: KegRingkas[] = sumber.filter(k => !store.hiddenKeg.includes(k.key))
     .map(k => {
       const uh = store.ubahKeg?.[k.key]; const ud = ubahDefault[k.key];
       const u = { ...ud, ...uh };
@@ -138,9 +160,10 @@ function susunKeg(store: Store, slot: Waktu, katalog?: KatalogIrama, ubahDefault
         items: [...k.items.filter(i => !sembunyiDef.has(i.id)), ...(ud?.tambah ?? [])], isDefault: true,
         diubah: uh ? 'hari' as const : adaDefault ? 'default' as const : undefined,
         asli: { nm: k.nm, wk: k.wk },
+        rutin: idRutin.has(k.key) || undefined,
       };
     });
-  const added: KegRingkas[] = (store.addedKeg[slot] ?? []).map(k => ({ key: k.id, nm: k.nm, wk: k.wk || 'buatan kamu', items: [], isDefault: false }));
+  const added: KegRingkas[] = (store.addedKeg[slot] ?? []).map(k => ({ key: k.id, nm: k.nm, wk: k.wk || labelBawaanKeg(k.nm), items: [], isDefault: false }));
   const all = [...defaults, ...added];
   const saved = store.order[slot];
   if (!saved || saved.length === 0) return all;
@@ -159,6 +182,10 @@ export interface DayPlan {
   hideItem: (id: string) => void;
   delExtra: (kegKey: string, id: string) => void;
   addKeg: (slot: Waktu, nm: string, wk?: string) => void;
+  /** Tambah kegiatan sebagai rutinitas setiap hari (semua hari). */
+  addKegRutin: (slot: Waktu, nm: string, wk?: string) => void;
+  /** Hentikan rutinitas: hapus dari semua hari. */
+  hentikanRutin: (slot: Waktu, id: string) => void;
   delKeg: (slot: Waktu, id: string) => void;
   hideKeg: (key: string) => void;
   reorder: (slot: Waktu, key: string, arah: -1 | 1) => void;
@@ -184,9 +211,11 @@ export function useDayPlan(idAnak: string, tanggal: string): DayPlan {
   const [store, setStore] = useState<Store>(awal);
   const katalog = useIramaKatalog(); // render ulang saat katalog admin selesai dimuat
   const [ubahDefault, setUbahDefault] = useState<Record<string, UbahKeg>>(() => bacaDefaultKeg(idAnak));
+  const [rutin, setRutin] = useState(() => bacaRutin(idAnak));
   useEffect(() => {
     setUbahDefault(bacaDefaultKeg(idAnak));
-    const h = (e: Event) => { if ((e as CustomEvent).detail === idAnak) setUbahDefault(bacaDefaultKeg(idAnak)); };
+    setRutin(bacaRutin(idAnak));
+    const h = (e: Event) => { if ((e as CustomEvent).detail === idAnak) { setUbahDefault(bacaDefaultKeg(idAnak)); setRutin(bacaRutin(idAnak)); } };
     window.addEventListener(EVENT_DEFAULT_KEG, h);
     return () => window.removeEventListener(EVENT_DEFAULT_KEG, h);
   }, [idAnak]);
@@ -212,9 +241,20 @@ export function useDayPlan(idAnak: string, tanggal: string): DayPlan {
   const delExtra = (kegKey: string, id: string) => simpan({ ...store, extra: { ...store.extra, [kegKey]: (store.extra[kegKey] ?? []).filter(e => e.id !== id) }, doneExtra: store.doneExtra.filter(x => x !== id), hidden: id.startsWith('rk-') ? [...new Set([...store.hidden, id])] : store.hidden });
   const addKeg = (slot: Waktu, nm: string, wk?: string) => { const t = nm.trim(); if (!t) return; simpan({ ...store, addedKeg: { ...store.addedKeg, [slot]: [...(store.addedKeg[slot] ?? []), { id: uid('k'), nm: t, wk }] } }); };
   const delKeg = (slot: Waktu, id: string) => { const ex = { ...store.extra }; delete ex[id]; simpan({ ...store, addedKeg: { ...store.addedKeg, [slot]: (store.addedKeg[slot] ?? []).filter(k => k.id !== id) }, extra: ex }); };
+  const addKegRutin = (slot: Waktu, nm: string, wk?: string) => {
+    const t = nm.trim(); if (!t) return;
+    const lama = bacaRutin(idAnak);
+    const baru = { ...lama, [slot]: [...(lama[slot] ?? []), { id: uid('rt'), nm: t, wk: wk || undefined }] };
+    tulisRutin(idAnak, baru); setRutin(baru);
+  };
+  const hentikanRutin = (slot: Waktu, id: string) => {
+    const lama = bacaRutin(idAnak);
+    const baru = { ...lama, [slot]: (lama[slot] ?? []).filter(r => r.id !== id) };
+    tulisRutin(idAnak, baru); setRutin(baru);
+  };
   const hideKeg = (key: string) => simpan({ ...store, hiddenKeg: [...new Set([...store.hiddenKeg, key])] });
   const reorder = (slot: Waktu, key: string, arah: -1 | 1) => {
-    const cur = susunKeg(store, slot, katalog, ubahDefault).map(a => a.key);
+    const cur = susunKeg(store, slot, katalog, ubahDefault, rutin[slot]).map(a => a.key);
     const i = cur.indexOf(key); const j = i + arah;
     if (i < 0 || j < 0 || j >= cur.length) return;
     [cur[i], cur[j]] = [cur[j], cur[i]];
@@ -285,7 +325,7 @@ export function useDayPlan(idAnak: string, tanggal: string): DayPlan {
     tulisDefaultKeg(idAnak, baru); setUbahDefault(baru);
   };
 
-  return { store, orderedKeg: (slot) => susunKeg(store, slot, katalog, ubahDefault), ubahKeg, pulihkanKeg, tambahTodoDefault, hapusTodoDefault, addExtra, toggleExtra, hideItem, delExtra, addKeg, delKeg, hideKeg, reorder, adopsi, gantiRekah, gantiExtra };
+  return { store, orderedKeg: (slot) => susunKeg(store, slot, katalog, ubahDefault, rutin[slot]), addKegRutin, hentikanRutin, ubahKeg, pulihkanKeg, tambahTodoDefault, hapusTodoDefault, addExtra, toggleExtra, hideItem, delExtra, addKeg, delKeg, hideKeg, reorder, adopsi, gantiRekah, gantiExtra };
 }
 
 // ─── Penjadwalan dari Bekal ──────────────────────────────────────────────────
@@ -293,19 +333,20 @@ export function useDayPlan(idAnak: string, tanggal: string): DayPlan {
 /** Daftar kegiatan pada tanggal+slot (untuk pilihan "dalam kegiatan apa"). */
 export function targetKegList(idAnak: string, tanggal: string, slot: Waktu): { key: string; nm: string }[] {
   const s = loadStore(dayKey(idAnak, tanggal));
-  return susunKeg(s, slot, undefined, bacaDefaultKeg(idAnak)).map(k => ({ key: k.key, nm: k.nm }));
+  return susunKeg(s, slot, undefined, bacaDefaultKeg(idAnak), bacaRutin(idAnak)[slot]).map(k => ({ key: k.key, nm: k.nm }));
 }
 
 /** Jadwalkan item Bekal ke tanggal tertentu. kegKey null = jadi kegiatan tersendiri. */
-export function jadwalkanKeHari(idAnak: string, tanggal: string, opts: { slot: Waktu; kegKey: string | null; tipe: Tipe; teks: string; nilai?: NilaiAkar }): void {
+/** `label` = label asal yang tampil di papan (mis. "Disarankan Rekah", "dari Buku KIA"); tanpa label, tipe 'lainnya' terbaca "buatan kamu". */
+export function jadwalkanKeHari(idAnak: string, tanggal: string, opts: { slot: Waktu; kegKey: string | null; tipe: Tipe; teks: string; nilai?: NilaiAkar; label?: string }): void {
   const kunci = dayKey(idAnak, tanggal);
   const s = loadStore(kunci);
   let next: Store;
   if (opts.kegKey) {
-    const item: Item = { id: uid('e'), tipe: opts.tipe, t: opts.teks, n: opts.tipe === 'kebiasaan' ? opts.nilai : undefined };
+    const item: Item = { id: uid('e'), tipe: opts.tipe, t: opts.teks, n: opts.tipe === 'kebiasaan' ? opts.nilai : undefined, labelSumber: opts.label };
     next = { ...s, extra: { ...s.extra, [opts.kegKey]: [...(s.extra[opts.kegKey] ?? []), item] } };
   } else {
-    next = { ...s, addedKeg: { ...s.addedKeg, [opts.slot]: [...(s.addedKeg[opts.slot] ?? []), { id: uid('k'), nm: opts.teks }] } };
+    next = { ...s, addedKeg: { ...s.addedKeg, [opts.slot]: [...(s.addedKeg[opts.slot] ?? []), { id: uid('k'), nm: opts.teks, wk: opts.label }] } };
   }
   try { localStorage.setItem(kunci, JSON.stringify(next)); } catch { /* abaikan */ }
   try { window.dispatchEvent(new CustomEvent(EVENT_HARI, { detail: kunci })); } catch { /* abaikan */ }
@@ -381,6 +422,7 @@ export function slotUntukKeg(s: Store, kegKey: string): Waktu | null {
 export const uidItem = (p: string) => uid(p);
 
 /** Kegiatan yang tampil pada satu slot untuk store tsb (tanpa hook) — dipakai ringkasan Beranda. */
-export function slotKegHari(s: Store, slot: Waktu): KegRingkas[] {
-  return susunKeg(s, slot);
+export function slotKegHari(s: Store, slot: Waktu, idAnak?: string): KegRingkas[] {
+  // Dengan idAnak: ubahan default (nama/jam) dan rutinitas ikut, sama dengan papan di Kelola.
+  return susunKeg(s, slot, undefined, idAnak ? bacaDefaultKeg(idAnak) : undefined, idAnak ? bacaRutin(idAnak)[slot] : undefined);
 }

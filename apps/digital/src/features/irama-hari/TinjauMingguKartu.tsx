@@ -44,9 +44,13 @@ const MOOD: { id: Rasa; label: string; ikon: React.ReactNode }[] = [
 
 const kunciNanti = (idAnak: string, senin: string) => `rekah_tinjau_nanti_${idAnak}_${senin}`;
 
-export default function TinjauMingguKartu({ idAnak, nama, hariIni, tinjau, onCeritakanBerat, onKeKeluarga, onKeBekal, onKeIrama }: {
+export default function TinjauMingguKartu({ idAnak, nama, hariIni, tinjau, onCeritakanBerat, onKeKeluarga, onKeBekal, onKeIrama, mulaiLangsung, onBatal }: {
   idAnak: string; nama: string; hariIni: string; tinjau: TinjauStore;
   onCeritakanBerat?: () => void; onKeKeluarga?: () => void; onKeBekal?: () => void; onKeIrama?: () => void;
+  /** Dibuka dari notifikasi (Phase 38): langsung ke pertanyaan pertama, tanpa layar "Tinjau sekarang / Nanti". */
+  mulaiLangsung?: boolean;
+  /** "Kembali" di pertanyaan pertama (mis. menutup jendela notifikasi). */
+  onBatal?: () => void;
 }) {
   const { publishedActivities } = useLearningStrategies();
   const kegiatan = kumpulkanKegiatanMinggu(idAnak, hariIni);
@@ -54,7 +58,7 @@ export default function TinjauMingguKartu({ idAnak, nama, hariIni, tinjau, onCer
   const senin = tinjau.minggu;
   const mingguISO = tambahHari(senin, 6);
 
-  const [langkah, setLangkah] = useState<0 | 1 | 2 | 3>(0); // 0 = idle
+  const [langkah, setLangkah] = useState<0 | 1 | 2 | 3>(() => (mulaiLangsung && !tinjau.catatan ? 1 : 0)); // 0 = idle
   const [rasa, setRasa] = useState<Rasa | null>(null);
   const [pilihan, setPilihan] = useState<Record<string, Keputusan>>({});
   const [catatan, setCatatan] = useState('');
@@ -213,7 +217,7 @@ export default function TinjauMingguKartu({ idAnak, nama, hariIni, tinjau, onCer
   return kartu(
     <div>
       <div className="flex items-center gap-3">
-        <button type="button" aria-label="Kembali" onClick={() => setLangkah(l => (l <= 1 ? 0 : ((l - 1) as 1 | 2)))}
+        <button type="button" aria-label="Kembali" onClick={() => { if (langkah <= 1 && onBatal) onBatal(); else setLangkah(l => (l <= 1 ? 0 : ((l - 1) as 1 | 2))); }}
           className="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-[#FFF4F9]">
           <Svg size={16} stroke="#D2559A" sw={2.6}><path d="m15 5-7 7 7 7" /></Svg>
         </button>

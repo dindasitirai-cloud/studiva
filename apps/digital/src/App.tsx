@@ -187,7 +187,7 @@ export default function App() {
             >
               <Route index element={<BerandaPage />} />
               <Route path="journey/*" element={<JourneyRoutes />} /> {/* Family Journey — additive, inherits DashboardShellTier2 */}
-              <Route path="kompas-keluarga" element={<Navigate to="/dashboard/tier2/kelola?tab=perjalanan" replace />} /> {/* Phase 21: Arah & Kompas Perkembangan pindah ke Kelola → Perjalanan */}
+              <Route path="kompas-keluarga" element={<Navigate to="/dashboard/tier2/profil-anak" replace />} /> {/* Phase 21: Arah & Kompas Perkembangan pindah ke Kelola → Perjalanan */}
               <Route path="kompas-keluarga-lama" element={<KompasKeluargaPage />} /> {/* halaman lama, tetap hidup untuk QA/banding */}
               <Route path="profil-anak" element={<ProfilAnakPage />} />
               <Route path="subscription" element={<SubscriptionTier2 />} />

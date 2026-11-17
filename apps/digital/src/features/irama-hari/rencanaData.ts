@@ -58,3 +58,19 @@ export function useRencanaMinggu(idAnak: string, senin: string): RencanaStore {
   const hapus = (id: string) => simpan(items.filter(p => p.id !== id));
   return { items, tambah, toggle, hapus };
 }
+
+/**
+ * Tambah satu butir rencana untuk TANGGAL tertentu tanpa hook (dipakai Bantu · "coba seminggu").
+ * ID tetap → aman dipanggil ulang (tidak dobel). Menulis ke kunci minggu yang sama dengan
+ * useRencanaMinggu, jadi butirnya tampil di Kelola dan Rencana hari ini saat halaman itu dibuka.
+ */
+export function tambahRencanaTanggal(idAnak: string, tanggal: string, slot: Slot, teks: string, id: string): void {
+  const t = teks.trim(); if (!t) return;
+  const d = dariISO(tanggal);
+  const kunci = kunciFor(idAnak, seninISO(d));
+  let daftar: PlanItem[] = [];
+  try { const r = localStorage.getItem(kunci); if (r) daftar = JSON.parse(r) as PlanItem[]; } catch { daftar = []; }
+  if (daftar.some(p => p.id === id)) return;
+  daftar.push({ id, hari: hariIndex(d), slot, teks: t, done: false });
+  localStorage.setItem(kunci, JSON.stringify(daftar));
+}

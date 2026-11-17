@@ -8,7 +8,8 @@
 // observasi lembut; "sudah tenang" (bukan "selesai"); AI diberi label.
 // SEMUA copy user-facing = DRAFT → tinjauan Psikolog Fitri Effendy.
 // =============================================================
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useDaftarAnakOpsional } from '../../context/AnakContext';
 
 export type BidangKehidupan = 'anak' | 'caregiver' | 'rumah' | 'peristiwa';
 export type StatusKonteks = 'aktif' | 'membaik' | 'tenang';
@@ -154,14 +155,26 @@ export interface KehidupanStore {
   ganti: (arr: KonteksKehidupan[]) => void;
 }
 
+const EVENT_KEHIDUPAN = 'rekah-kehidupan-ubah';
+
 export function useKehidupanStore(idAnak: string): KehidupanStore {
   const kunci = `rekah_kehidupan_${idAnak}`;
   const awal = useMemo(() => baca(kunci), [kunci]);
   const [items, setItems] = useState<KonteksKehidupan[]>(awal);
 
+  // Phase 38: "Yang sedang berubah" kini diisi dari lonceng notifikasi, jadi beberapa instance store
+  // bisa hidup bersamaan (lonceng + halaman). Setiap simpan memberi tahu instance lain agar membaca ulang.
+  useEffect(() => {
+    setItems(baca(kunci));
+    const h = (e: Event) => { if ((e as CustomEvent).detail === kunci) setItems(baca(kunci)); };
+    window.addEventListener(EVENT_KEHIDUPAN, h);
+    return () => window.removeEventListener(EVENT_KEHIDUPAN, h);
+  }, [kunci]);
+
   const simpan = (arr: KonteksKehidupan[]) => {
     setItems(arr);
     try { localStorage.setItem(kunci, JSON.stringify({ items: arr })); } catch { /* abaikan */ }
+    try { window.dispatchEvent(new CustomEvent(EVENT_KEHIDUPAN, { detail: kunci })); } catch { /* abaikan */ }
   };
 
   const tambah: KehidupanStore['tambah'] = (data) => {
@@ -302,6 +315,13 @@ const LANGKAH_TUJUAN: Record<TagPenyesuaian, { slot: 'pagi' | 'siang' | 'malam';
   lainnya:          { slot: 'siang', kegKey: 'main' },
 };
 /** Satu langkah konkret opsional dari tag aktif paling menonjol; null bila tak ada. */
+/** Teks ini judul salah satu "Satu langkah hari ini"? Dipakai papan untuk memberi label "Disarankan Rekah"
+ *  pada langkah yang sudah ditambahkan sebelum label asal disimpan (Phase 38). */
+export function adalahLangkahRekah(teks: string): boolean {
+  const t = teks.trim().toLowerCase();
+  return Object.values(LANGKAH_COPY).some(c => !!c && c.judul.trim().toLowerCase() === t);
+}
+
 export function langkahHariIni(tags: readonly TagPenyesuaian[], rowsDb?: readonly { kunci: string; judul: string; detail?: string | null }[]): LangkahHariIni | null {
   const set = new Set(tags);
   for (const t of LANGKAH_PRIORITAS) {
@@ -566,21 +586,48 @@ export const PETA_PERTANYAAN: PetaPertanyaan[] = [
 export interface PetaStore {
   jawaban: Record<string, string[]>;
   pilih: (q: PetaPertanyaan, v: string) => void;
+  /** Tetapkan isi satu kunci jawaban (mis. daftar Persiapan rumah). */
+  atur: (id: string, nilai: string[]) => void;
 }
+
+/** Phase 38: jawaban Caregiver (c_*) dan Rumah (r_*) milik keluarga, jadi sama di semua anak. */
+export const kunciBersama = (id: string) => id.startsWith('c_') || id.startsWith('r_');
+const kunciPeta = (idAnak: string) => `rekah_peta_${idAnak}`;
+function bacaPeta(idAnak: string): Record<string, string[]> {
+  try { const raw = localStorage.getItem(kunciPeta(idAnak)); if (raw) { const p = JSON.parse(raw) as { jawaban?: Record<string, string[]> }; if (p.jawaban) return p.jawaban; } } catch { /* abaikan */ }
+  return {};
+}
+function tulisPeta(idAnak: string, j: Record<string, string[]>) {
+  try { localStorage.setItem(kunciPeta(idAnak), JSON.stringify({ jawaban: j })); } catch { /* abaikan */ }
+}
+
 export function usePetaStore(idAnak: string): PetaStore {
-  const kunci = `rekah_peta_${idAnak}`;
+  const saudara = useDaftarAnakOpsional().map(a => a.id).filter(id => id !== idAnak);
+  const kunciSaudara = saudara.join(',');
   const awal = useMemo<Record<string, string[]>>(() => {
-    try { const raw = localStorage.getItem(kunci); if (raw) { const p = JSON.parse(raw) as { jawaban?: Record<string, string[]> }; if (p.jawaban) return p.jawaban; } } catch { /* abaikan */ }
-    return {};
-  }, [kunci]);
+    const j = bacaPeta(idAnak);
+    // Lengkapi jawaban caregiver/rumah yang belum ada dari anak lain (mis. anak yang baru ditambah).
+    for (const id of saudara) {
+      const lain = bacaPeta(id);
+      for (const [k, v] of Object.entries(lain)) if (kunciBersama(k) && !(k in j)) j[k] = v;
+    }
+    return j;
+  }, [idAnak, kunciSaudara]); // eslint-disable-line react-hooks/exhaustive-deps
   const [jawaban, setJawaban] = useState<Record<string, string[]>>(awal);
-  const simpan = (j: Record<string, string[]>) => { setJawaban(j); try { localStorage.setItem(kunci, JSON.stringify({ jawaban: j })); } catch { /* abaikan */ } };
+  useEffect(() => { setJawaban(awal); }, [awal]);
+  const simpan = (j: Record<string, string[]>, berubah: string) => {
+    setJawaban(j);
+    tulisPeta(idAnak, j);
+    // Jawaban keluarga ikut ditulis ke semua anak lain.
+    if (kunciBersama(berubah)) for (const id of saudara) tulisPeta(id, { ...bacaPeta(id), [berubah]: j[berubah] ?? [] });
+  };
   const pilih = (q: PetaPertanyaan, v: string) => {
     const cur = jawaban[q.id] ?? [];
     const next = q.multi ? (cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v]) : (cur.includes(v) ? [] : [v]);
-    simpan({ ...jawaban, [q.id]: next });
+    simpan({ ...jawaban, [q.id]: next }, q.id);
   };
-  return { jawaban, pilih };
+  const atur = (id: string, nilai: string[]) => simpan({ ...jawaban, [id]: nilai }, id);
+  return { jawaban, pilih, atur };
 }
 
 /** Tag penyesuaian turunan dari jawaban Peta (menyetir papan Hari Ini). */

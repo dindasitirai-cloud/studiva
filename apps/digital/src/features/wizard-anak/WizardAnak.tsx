@@ -22,6 +22,7 @@
 
 import React, { useEffect, useReducer, useRef, useState } from 'react';
 import { ArrowLeft, Camera, Check, ChevronRight, Heart, Lock, Plus, ShieldAlert, Sprout, Sun, Trash2, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useAnak } from '../../context/AnakContext';
 import { ringkasRentang } from '../beranda-usia/registry';
 import {
@@ -46,6 +47,7 @@ import BungaMekar from '../irama-hari/BungaMekar';
 import { TAHAP_MAKS } from '../../lib/mekar';
 import { tanamNilai } from '../../lib/supabase/rekah';
 import { sapaanPendamping } from '../../types/anak';
+import { OPSI_BUTUH, tulisButuh, type IdButuh } from '../rekah-onboarding/butuh';
 
 const HARI_INI = new Date().toISOString().split('T')[0];
 const JUMLAH_LANGKAH = 5;
@@ -56,7 +58,7 @@ const MAKS_UKURAN_FOTO = 5 * 1024 * 1024; // 5 MB, sama dengan batas di rekah.ts
 
 // ── State ────────────────────────────────────────────────────────────────────
 
-type Langkah = 'sambutan' | 'anak' | 'pendamping' | 'kenali' | 'keluarga' | 'nilai' | 'siap';
+type Langkah = 'sambutan' | 'anak' | 'pendamping' | 'kenali' | 'keluarga' | 'nilai' | 'butuh' | 'siap';
 
 interface State {
   langkah: Langkah;
@@ -68,6 +70,10 @@ interface State {
   /** Jawaban Peta (id pertanyaan → pilihan), bentuk sama dengan usePetaStore. */
   jawaban: Record<string, string[]>;
   nilai: NilaiAkar[];
+  /** Phase 38: yang paling ingin dibantu (onboarding ringkas). */
+  butuh: IdButuh[];
+  /** Urutan langkah yang dipakai: ringkas (akun baru) atau lengkap (menambah anak). */
+  urutan: Langkah[];
   /** Nama anak sumber salinan jawaban keluarga (mode tambah). */
   salinDari: string | null;
   disentuh: boolean;
@@ -87,9 +93,18 @@ type Aksi =
   | { type: 'SET_PENDAMPING_PANGGILAN'; index: number; value: string }
   | { type: 'SET_PENDAMPING_PERAN'; index: number; value: PeranPendamping }
   | { type: 'PILIH_PETA'; q: PetaPertanyaan; value: string }
-  | { type: 'TOGGLE_NILAI'; value: NilaiAkar };
+  | { type: 'TOGGLE_NILAI'; value: NilaiAkar }
+  | { type: 'TOGGLE_BUTUH'; value: IdButuh };
 
 const URUTAN: Langkah[] = ['sambutan', 'anak', 'pendamping', 'kenali', 'keluarga', 'nilai', 'siap'];
+// Phase 38 — onboarding akun baru: empat pertanyaan (anak, siapa saja caregiver-nya, nilai, yang ingin dibantu).
+// Pertanyaan caregiver mengisi tab Caregiver di Kelola › Kehidupan Keluarga (satu kartu per orang).
+// Pendamping dan pertanyaan Peta (kenali, keluarga) bisa diisi belakangan dari Profil Anak & Kelola.
+const URUTAN_RINGKAS: Langkah[] = ['sambutan', 'anak', 'pendamping', 'nilai', 'butuh', 'siap'];
+const JUMLAH_RINGKAS = 4;
+/** Nomor langkah alur lengkap → nomor di alur ringkas (anak 1, nilai 2, butuh 3). */
+const NOMOR_RINGKAS: Record<number, number> = { 1: 1, 2: 2, 5: 3, 6: 4 };
+const AlurRingkas = React.createContext(false);
 
 const AWAL: State = {
   langkah: 'sambutan',
@@ -100,6 +115,8 @@ const AWAL: State = {
   pendamping: [pendampingKosong()],
   jawaban: {},
   nilai: [],
+  butuh: [],
+  urutan: URUTAN,
   salinDari: null,
   disentuh: false,
 };
@@ -115,12 +132,12 @@ function ubahPendamping(
 function reducer(s: State, a: Aksi): State {
   switch (a.type) {
     case 'MAJU': {
-      const i = URUTAN.indexOf(s.langkah);
-      return { ...s, langkah: URUTAN[Math.min(URUTAN.length - 1, i + 1)], disentuh: false };
+      const i = s.urutan.indexOf(s.langkah);
+      return { ...s, langkah: s.urutan[Math.min(s.urutan.length - 1, i + 1)], disentuh: false };
     }
     case 'MUNDUR': {
-      const i = URUTAN.indexOf(s.langkah);
-      return { ...s, langkah: URUTAN[Math.max(0, i - 1)], disentuh: false };
+      const i = s.urutan.indexOf(s.langkah);
+      return { ...s, langkah: s.urutan[Math.max(0, i - 1)], disentuh: false };
     }
     case 'KE':          return { ...s, langkah: a.langkah, disentuh: false };
     case 'SENTUH':      return { ...s, disentuh: true };
@@ -160,6 +177,9 @@ function reducer(s: State, a: Aksi): State {
       return { ...s, nilai: [...s.nilai, a.value] };
     }
 
+    case 'TOGGLE_BUTUH':
+      return { ...s, butuh: s.butuh.includes(a.value) ? s.butuh.filter(b => b !== a.value) : [...s.butuh, a.value] };
+
     default:
       return s;
   }
@@ -170,23 +190,23 @@ function reducer(s: State, a: Aksi): State {
 // "LANGKAH N DARI 5", kebun yang tumbuh di dasar layar, dan kaki Lanjut.
 
 /** Lima bunga kecil di satu tangkai; bagian yang sudah dilalui menghijau. */
-function ProgresBunga({ langkahKe }: { langkahKe: number }) {
+function ProgresBunga({ langkahKe, total = JUMLAH_LANGKAH }: { langkahKe: number; total?: number }) {
   return (
     <div
       className="relative flex items-center gap-2.5"
       role="progressbar"
       aria-valuemin={1}
-      aria-valuemax={JUMLAH_LANGKAH}
+      aria-valuemax={total}
       aria-valuenow={langkahKe}
-      aria-label={`Langkah ${langkahKe} dari ${JUMLAH_LANGKAH}`}
+      aria-label={`Langkah ${langkahKe} dari ${total}`}
     >
       <span aria-hidden className="absolute left-3 right-3 top-1/2 -mt-[1.5px] h-[3px] rounded-sm bg-[#F8B9D4]" />
       <span
         aria-hidden
         className="wa-transisi absolute left-3 top-1/2 -mt-[1.5px] h-[3px] rounded-sm bg-[#8FB84A] transition-[width] duration-[400ms]"
-        style={{ width: `calc((100% - 24px) * ${(langkahKe - 1) / (JUMLAH_LANGKAH - 1)})` }}
+        style={{ width: `calc((100% - 24px) * ${(langkahKe - 1) / (total - 1)})` }}
       />
-      {Array.from({ length: JUMLAH_LANGKAH }, (_, i) => {
+      {Array.from({ length: total }, (_, i) => {
         const n = i + 1;
         const lewat = n <= langkahKe;
         const kelopak = lewat ? '#F06BA8' : '#F8B9D4';
@@ -280,10 +300,13 @@ function Cangkang({
 }) {
   // Judul baru → mulai dari atas lagi.
   useEffect(() => { window.scrollTo(0, 0); }, [langkahKe]);
+  const ringkas = React.useContext(AlurRingkas);
+  const total = ringkas ? JUMLAH_RINGKAS : JUMLAH_LANGKAH;
+  const ke = ringkas ? (NOMOR_RINGKAS[langkahKe] ?? langkahKe) : langkahKe;
   return (
     <div className="relative flex min-h-screen flex-col items-center overflow-hidden bg-[linear-gradient(180deg,#FFF3E6_0%,#FFF3E6_62%,#FCE3EE_100%)] font-nunito text-pekat">
       <style>{GAYA_GERAK}</style>
-      <KebunTumbuh langkahKe={langkahKe} />
+      <KebunTumbuh langkahKe={Math.min(JUMLAH_LANGKAH, langkahKe)} />
 
       <div className="relative z-[1] flex w-full max-w-[960px] flex-col px-5 pb-[230px] pt-6 sm:px-8 sm:pt-7">
         <div className="flex items-center justify-between gap-4">
@@ -298,7 +321,7 @@ function Cangkang({
           </button>
 
           <div className="flex items-center gap-4">
-            <ProgresBunga langkahKe={langkahKe} />
+            <ProgresBunga langkahKe={ke} total={total} />
             {onBatal && (
               <button
                 type="button"
@@ -313,7 +336,7 @@ function Cangkang({
         </div>
 
         <p className="mt-10 text-[13px] font-extrabold tracking-[.16em] text-[#8A5A73] sm:mt-12">
-          LANGKAH {langkahKe} DARI {JUMLAH_LANGKAH}
+          LANGKAH {ke} DARI {total}
         </p>
         <h2 className="mt-2.5 font-fredoka text-[clamp(30px,4.6vw,42px)] font-bold leading-[1.12] text-pekat [text-wrap:balance]">{judul}</h2>
         <p className="mt-2 max-w-[640px] text-[17px] font-semibold leading-normal text-[#8A5A73] [text-wrap:pretty]">{sub}</p>
@@ -852,6 +875,7 @@ const WARNA_NILAI: Record<NilaiAkar, string> = {
 
 function LangkahNilai({ s, dispatch, onBatal }: { s: State; dispatch: React.Dispatch<Aksi>; onBatal?: () => void }) {
   const penuh = s.nilai.length >= MAKS_NILAI;
+  const ringkas = React.useContext(AlurRingkas);
   return (
     <Cangkang
       langkahKe={5}
@@ -861,7 +885,7 @@ function LangkahNilai({ s, dispatch, onBatal }: { s: State; dispatch: React.Disp
       onBatal={onBatal}
       onLanjut={() => dispatch({ type: 'MAJU' })}
       onLewati={() => dispatch({ type: 'MAJU' })}
-      labelLanjut={COPY.nav.selesai}
+      labelLanjut={ringkas ? COPY.nav.lanjut : COPY.nav.selesai}
     >
       <div className="mt-[30px] grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr))] max-[440px]:grid-cols-2">
         {NILAI.map(n => {
@@ -893,6 +917,44 @@ function LangkahNilai({ s, dispatch, onBatal }: { s: State; dispatch: React.Disp
   );
 }
 
+// ── Onboarding ringkas, pertanyaan 3 — yang paling ingin dibantu (Phase 38) ──
+
+function LangkahButuh({ s, dispatch }: { s: State; dispatch: React.Dispatch<Aksi> }) {
+  return (
+    <Cangkang
+      langkahKe={6}
+      judul={COPY.butuh.judul}
+      sub={COPY.butuh.sub}
+      onMundur={() => dispatch({ type: 'MUNDUR' })}
+      onLanjut={() => dispatch({ type: 'MAJU' })}
+      onLewati={() => dispatch({ type: 'MAJU' })}
+      labelLanjut={COPY.nav.selesai}
+    >
+      <div className="mt-[30px] grid gap-2.5 sm:grid-cols-2">
+        {OPSI_BUTUH.map(o => {
+          const on = s.butuh.includes(o.id);
+          return (
+            <button key={o.id} type="button" role="checkbox" aria-checked={on}
+              onClick={() => dispatch({ type: 'TOGGLE_BUTUH', value: o.id })}
+              className={`wa-transisi flex min-h-[64px] items-center gap-3 rounded-[20px] border-2 px-3.5 py-2.5 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah ${on ? 'border-rekah bg-[#FFF0F7]' : 'border-transparent bg-white hover:border-[#F8B9D4]'}`}
+              style={{ boxShadow: '0 18px 40px -34px rgba(90,50,70,.55)' }}>
+              <span aria-hidden className="block h-[30px] w-[5px] flex-none rounded-full" style={{ background: o.warna }} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-fredoka text-[16px] font-semibold leading-tight text-pekat">{o.label}</span>
+                <span className="mt-0.5 block text-[13px] font-bold leading-snug text-[#8A5A73]">{o.sub}</span>
+              </span>
+              <span aria-hidden className={`flex h-6 w-6 flex-none items-center justify-center rounded-full border-2 ${on ? 'border-rekah bg-rekah text-white' : 'border-[#F0DEC7] bg-white text-transparent'}`}>
+                <Check className="h-3.5 w-3.5" strokeWidth={3.2} />
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className={`mt-4 ${BANTU}`}>{COPY.butuh.catatan}</p>
+    </Cangkang>
+  );
+}
+
 // ── Langkah 6 — Rekah sudah siap (menyimpan) ─────────────────────────────────
 
 function LangkahSiap({ s, dispatch, onSimpan, menyimpan, galat, onBatal }: {
@@ -910,6 +972,7 @@ function LangkahSiap({ s, dispatch, onSimpan, menyimpan, galat, onBatal }: {
   ];
   if (s.nilai.length) baris.push({ ikon: <Sprout className="h-[17px] w-[17px] text-[#4E8A3E]" strokeWidth={2.3} />, judul: C.nilaiJudul, isi: C.nilai(s.nilai.join(', '), s.nilai[0]), cls: 'bg-[#EAF4E6]' });
   if (alergi.length) baris.push({ ikon: <ShieldAlert className="h-[17px] w-[17px] text-[#C8404F]" strokeWidth={2.3} />, judul: C.alergiJudul(alergi.join(', ')), isi: C.alergi, cls: 'border-[1.5px] border-[#F8C7CF] bg-[#FFEDEF]' });
+  if (s.butuh.length) baris.push({ ikon: <Check className="h-[17px] w-[17px] text-[#B4477F]" strokeWidth={2.6} />, judul: C.butuhJudul, isi: C.butuh(OPSI_BUTUH.filter(o => s.butuh.includes(o.id)).map(o => o.label).join(', ')), cls: 'bg-[#FFF3D6]' });
   if (namaLembar) baris.push({ ikon: <Heart className="h-[17px] w-[17px] text-[#7B5BB8]" strokeWidth={2.3} />, judul: C.lembarJudul(namaLembar), isi: C.lembar, cls: 'bg-[#F1EBFB]' });
 
   return (
@@ -985,6 +1048,7 @@ async function tulisIsianAwal(idAnak: string, s: State) {
     if (Object.keys(jawaban).length) localStorage.setItem(`rekah_peta_${idAnak}`, JSON.stringify({ jawaban }));
     if (s.nilai.length) localStorage.setItem(`rekah_fokus_minggu_${idAnak}`, s.nilai[0]);
   } catch { /* penyimpanan lokal tidak tersedia */ }
+  if (s.butuh.length) tulisButuh(idAnak, s.butuh);
   // Berurutan supaya urutan tanam = urutan pilihan (nilai pertama = saran fokus).
   for (const n of s.nilai) {
     try { await tanamNilai(idAnak, n); } catch { /* nilai bisa ditanam ulang dari Bekal */ }
@@ -1007,8 +1071,10 @@ export interface WizardAnakProps {
 
 export default function WizardAnak({ mode = 'pertama', onSelesai, onBatal }: WizardAnakProps) {
   const { tambahAnak, daftarAnak } = useAnak();
+  const navigate = useNavigate();
   const [s, dispatch] = useReducer(reducer, undefined, (): State => {
-    if (mode !== 'tambah') return AWAL;
+    // Akun baru → alur ringkas empat pertanyaan; menambah anak → alur lengkap seperti semula.
+    if (mode !== 'tambah') return { ...AWAL, urutan: URUTAN_RINGKAS };
     const salin = salinJawabanKeluarga(daftarAnak);
     return { ...AWAL, langkah: 'anak', jawaban: salin.jawaban, salinDari: salin.dari };
   });
@@ -1034,6 +1100,8 @@ export default function WizardAnak({ mode = 'pertama', onSelesai, onBatal }: Wiz
       // Jawaban & nilai ditulis sebelum anak jadi aktif; setelah itu dashboard
       // mengambil alih layar (gerbang DashboardShellTier2), jadi tidak ada layar sesudahnya.
       await tambahAnak(draft, profil => tulisIsianAwal(profil.id, s));
+      // Phase 38: selesai onboarding akun baru selalu mendarat di Beranda, apa pun alamat sebelumnya.
+      if (mode !== 'tambah') navigate('/dashboard/tier2', { replace: true });
       onSelesai?.();
     } catch {
       setGalat(COPY.simpan.gagal);
@@ -1042,6 +1110,7 @@ export default function WizardAnak({ mode = 'pertama', onSelesai, onBatal }: Wiz
     }
   }
 
+  const layar = (() => {
   switch (s.langkah) {
     case 'sambutan':
       return <Sambutan onMulai={() => dispatch({ type: 'MAJU' })} />;
@@ -1075,6 +1144,9 @@ export default function WizardAnak({ mode = 'pertama', onSelesai, onBatal }: Wiz
     case 'nilai':
       return <LangkahNilai s={s} dispatch={dispatch} onBatal={mode === 'tambah' ? onBatal : undefined} />;
 
+    case 'butuh':
+      return <LangkahButuh s={s} dispatch={dispatch} />;
+
     case 'siap':
       return (
         <LangkahSiap
@@ -1090,4 +1162,7 @@ export default function WizardAnak({ mode = 'pertama', onSelesai, onBatal }: Wiz
     default:
       return null;
   }
+  })();
+
+  return <AlurRingkas.Provider value={s.urutan === URUTAN_RINGKAS}>{layar}</AlurRingkas.Provider>;
 }

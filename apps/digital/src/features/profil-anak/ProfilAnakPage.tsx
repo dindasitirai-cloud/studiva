@@ -14,7 +14,7 @@
 // =============================================================
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, ChevronRight, IdCard, Lock, Pencil, Plus, Share2, ShieldAlert, Trash2 } from 'lucide-react';
+import { Camera, Pencil, Plus, Share2, ShieldAlert, Trash2 } from 'lucide-react';
 import { useAnak, useAnakAktif, useFotoAnak } from '../../context/AnakContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatUsia, inisialAnak, type ProfilAnak } from '../../types/anak';
@@ -22,14 +22,10 @@ import { ModalEditProfil } from '../../pages/DashboardPages/Tier2/ProfilAnakTier
 import BotanicalStem, { type BotanicalConfig } from '../../components/BotanicalStem';
 import { useAkarStateSync } from '../akar-keluarga/state';
 import { PENJELASAN_NILAI, type NilaiAkar } from '../akar-keluarga/content';
-import { BUNGA_DARI_NAMA } from '../akar-keluarga/registryBunga';
-import BungaMekar from '../irama-hari/BungaMekar';
-import { TAHAP_MAKS } from '../../lib/mekar';
 import { bandDariUsia } from '../akar-keluarga/bandUsia';
-import { useFokusMingguIni } from '../../hooks/useFokusMingguIni';
 import {
-  usePetaStore, useKehidupanStore, useCaraStore, usePeristiwaStore, useImunisasiStore,
-  PETA_PERTANYAAN, RINGKAS_LABEL, JENIS_LABEL, bandPeta, jadwalImunisasi,
+  usePetaStore, useCaraStore, usePeristiwaStore, useImunisasiStore,
+  PETA_PERTANYAAN, JENIS_LABEL, bandPeta, jadwalImunisasi,
 } from '../irama-hari/kehidupanData';
 import type { PetaPertanyaan } from '../irama-hari/kehidupanData';
 import { useTerlihat, terlihatDalam, JENDELA_PENYETIR_HARI, adalahTulis, labelTerlihat } from '../irama-hari/terlihatData';
@@ -40,8 +36,10 @@ import { getJurnalHariRentang, urlFotoJurnal } from '../../lib/supabase/rekah';
 import { COPY_PROFIL, COPY_REDESIGN as R, TENANG_DALAM_KALIMAT } from './profil-anak-copy';
 import { LaciTentangAnak } from './LaciTentangAnak';
 import { ModalKartuPengasuh } from './KartuUntukPengasuh';
-import { useKontakDaruratStore } from './kontakDarurat';
 import type { InputKartu } from './isiKartuPengasuh';
+import TamanMingguIni from '../irama-hari/TamanMingguIni';
+import { useCentangKebiasaan } from '../irama-hari/useCentangKebiasaan';
+import { useKontakDaruratStore } from './kontakDarurat';
 
 const KELOLA = '/dashboard/tier2/kelola';
 
@@ -50,22 +48,6 @@ const kartuPutih = 'rounded-[28px] border-[1.5px] border-[#F6E6EE] bg-white px-6
 const judulKartu = 'font-fredoka text-[21px] font-bold text-pekat';
 const tautan = 'inline-flex min-h-[44px] flex-none items-center whitespace-nowrap rounded font-nunito text-[13.5px] font-extrabold text-[#D2559A] transition hover:text-rekah focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah';
 const fokusCincin = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah focus-visible:ring-offset-2';
-
-// Warna tile fakta per pertanyaan (handoff §4); sisanya bergilir dari palet yang sama.
-const WARNA_FAKTA: Record<string, { soft: string; ink: string }> = {
-  a_suasana: { soft: '#FDE9F2', ink: '#D2559A' },
-  a_tenang: { soft: '#FFF4D6', ink: '#B07A1E' },
-  a_main: { soft: '#F1EBFB', ink: '#7B5BB8' },
-  a_menyusu: { soft: '#E8F1FC', ink: '#3F64A8' },
-  a_tummy: { soft: '#EAF4E6', ink: '#4E8A3E' },
-  a_khusus: { soft: '#F4F0FA', ink: '#7B5BB8' },
-};
-const PALET_FAKTA = [
-  { soft: '#FFF4D6', ink: '#B07A1E' }, { soft: '#E8F1FC', ink: '#3F64A8' }, { soft: '#EAF4E6', ink: '#4E8A3E' },
-  { soft: '#FDE9F2', ink: '#D2559A' }, { soft: '#F1EBFB', ink: '#7B5BB8' },
-];
-// Pertanyaan yang tidak tampil di grid: alergi punya strip sendiri, saudara sudah jadi pill.
-const BUKAN_GRID = new Set(['a_alergi', 'a_saudara']);
 
 // 5 area perkembangan (handoff §5). Domain lain dari Jurnal tetap ditampilkan bila ada catatan.
 const AREA: { dom: string; nama: string; ink: string; bg: string }[] = [
@@ -174,30 +156,6 @@ function useKartuMenempel(kartu: React.RefObject<HTMLElement>, kolomKanan: React
     return () => { ro?.disconnect(); window.removeEventListener('resize', hitung); };
   }, [kartu, kolomKanan]);
   return gaya;
-}
-
-// ── Header: pemilih anak ─────────────────────────────────────────────────────
-
-function PemilihAnak() {
-  const { daftarAnak, anakAktif, pilihAnak, mintaTambahAnak } = useAnak();
-  return (
-    <div role="group" aria-label={COPY_PROFIL.pemilih.label} className="flex flex-wrap gap-2">
-      {daftarAnak.map(a => {
-        const aktif = a.id === anakAktif?.id;
-        return (
-          <button key={a.id} type="button" aria-pressed={aktif} onClick={() => pilihAnak(a.id)}
-            className={`flex items-center gap-2 rounded-full border-[1.5px] py-[5px] pl-[5px] pr-3.5 font-nunito text-[14px] font-extrabold text-pekat transition ${fokusCincin} ${aktif ? 'border-rekah bg-[#FFF4F9]' : 'border-[#F6E6EE] bg-white hover:border-[#F2C6DA]'}`}>
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F8C9DE] font-fredoka text-[14px] text-[#D2559A]">{inisialAnak(a.namaAnak)}</span>
-            {a.namaAnak}
-          </button>
-        );
-      })}
-      <button type="button" onClick={mintaTambahAnak}
-        className={`flex items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-[#F2C6DA] px-3.5 py-2 font-nunito text-[14px] font-extrabold text-[#B48DA3] transition hover:border-rekah hover:text-[#D2559A] ${fokusCincin}`}>
-        <IkonPlus size={13} /> {R.tambahAnak}
-      </button>
-    </div>
-  );
 }
 
 // ── Kartu profil (kiri) ──────────────────────────────────────────────────────
@@ -351,14 +309,13 @@ export default function ProfilAnakPage() {
 
   // Store dibuat SEKALI dan dibagi ke laci, tile fakta, ringkasan, kartu pengasuh.
   const peta = usePetaStore(idAnak);
-  const kehidupan = useKehidupanStore(idAnak);
   const cara = useCaraStore(idAnak);
   const peristiwa = usePeristiwaStore(idAnak);
   const imun = useImunisasiStore(idAnak);
   const kontak = useKontakDaruratStore(supabaseUser?.id ?? 'lokal');
   const [akarState] = useAkarStateSync(idAnak);
   const nilai = useMemo(() => (akarState.nilai as NilaiAkar[]).filter(v => v in PENJELASAN_NILAI), [akarState.nilai]);
-  const { fokus } = useFokusMingguIni(idAnak, nilai);
+  const { centangKebiasaan } = useCentangKebiasaan(idAnak);
 
   const band = bandDariUsia(usiaBulan);
   const bandP = bandPeta(usiaBulan);
@@ -370,7 +327,6 @@ export default function ProfilAnakPage() {
   const [laci, setLaci] = useState<{ sorot: string | null } | null>(null);
   const [modalKartu, setModalKartu] = useState(false);
   const [ringkasLengkap, setRingkasLengkap] = useState(false);
-  const [faktaBuka, setFaktaBuka] = useState<Record<string, boolean>>({});
   const snapshotRef = useRef('');
   const kartuRef = useRef<HTMLElement>(null);
   const kananRef = useRef<HTMLDivElement>(null);
@@ -385,14 +341,13 @@ export default function ProfilAnakPage() {
     setLaci(null);
     if (JSON.stringify(peta.jawaban) !== snapshotRef.current) setToast(COPY_PROFIL.laci.tersimpan);
   }, [peta.jawaban]);
-  const tutupModal = useCallback(() => setModalKartu(false), []);
 
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2600); return () => clearTimeout(t); }, [toast]);
   useEffect(() => { if (!galatFoto) return; const t = setTimeout(() => setGalatFoto(''), 6000); return () => clearTimeout(t); }, [galatFoto]);
   // Ganti anak → tutup semua panel & reset tampilan.
   useEffect(() => {
     setLaci(null); setModalKartu(false); setEditTerbuka(false); setKonfirmasiHapus(false);
-    setRingkasLengkap(false); setFaktaBuka({});
+    setRingkasLengkap(false);
   }, [idAnak]);
 
   async function tanganiGantiFoto(f: File) {
@@ -411,9 +366,6 @@ export default function ProfilAnakPage() {
   ].filter((x): x is { teks: string; cls: string } => !!x);
 
   const alergi = (j.a_alergi ?? []).filter(v => v !== 'Tidak ada');
-  const faktaTerisi = pertanyaanAnak.filter(q => !BUKAN_GRID.has(q.id) && (j[q.id] ?? []).length > 0);
-  const faktaKosong = pertanyaanAnak.filter(q => !BUKAN_GRID.has(q.id) && (j[q.id] ?? []).length === 0);
-  const berubahAnak = kehidupan.aktif.filter(k => k.bidang === 'anak');
 
   const hariIni = localISO(new Date());
   const mendatang = useMemo(() => {
@@ -425,6 +377,7 @@ export default function ProfilAnakPage() {
     return [...a, ...b].sort((x, y) => x.tgl.localeCompare(y.tgl)).slice(0, 3);
   }, [peristiwa.items, imun.jadwal, anak.tanggalLahir, usiaBulan, hariIni]);
 
+  // Kartu untuk pengasuh: banner besarnya dihapus (Phase 38); pintunya tinggal tombol di kartu profil.
   const inputKartu: InputKartu = useMemo(() => ({
     jawaban: j,
     caraKita: cara.items.filter(c => c.dibagikan).map(c => c.teks),
@@ -432,6 +385,7 @@ export default function ProfilAnakPage() {
     kontak: kontak.kontak,
     faskes: kontak.faskes,
   }), [j, cara.items, kontak, idAnak]);
+  const tutupModal = useCallback(() => setModalKartu(false), []);
 
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-[18px] pb-14 pt-7">
@@ -444,7 +398,6 @@ export default function ProfilAnakPage() {
             <div aria-hidden="true" className="pointer-events-none mb-0.5 h-[39px] w-[26px] flex-none"><BotanicalStem cfg={BOT.sprigJudul} /></div>
           </div>
         </div>
-        <PemilihAnak />
       </div>
 
       <div className="flex flex-wrap items-start gap-[18px]">
@@ -520,94 +473,18 @@ export default function ProfilAnakPage() {
             </div>
           )}
 
-          {/* Akhir-akhir ini */}
-          <section aria-labelledby="akhir-judul" className={kartuPutih}>
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="akhir-judul" className={judulKartu}>{COPY_PROFIL.tentang.judul(nama)}</h2>
-              <Link to={`${KELOLA}?tab=keluarga`} className={tautan}>{R.petaKeluarga}</Link>
-            </div>
-            <div className="mt-3.5 grid gap-2.5" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,210px),1fr))' }}>
-              {faktaTerisi.map((q, i) => {
-                const w = WARNA_FAKTA[q.id] ?? PALET_FAKTA[i % PALET_FAKTA.length];
-                const label = (RINGKAS_LABEL[q.id] ?? q.teks.replace(/\?$/, '')).toUpperCase();
-                const semua = j[q.id] ?? [];
-                const buka = !!faktaBuka[q.id];
-                const chips = buka ? semua : semua.slice(0, 3);
-                const sisa = semua.length - chips.length;
-                const bisaBuka = semua.length > 3;
-                return (
-                  <div key={q.id} className="min-w-0 rounded-[20px] px-[15px] py-3.5" style={{ background: w.soft }}>
-                    <div className="flex items-center gap-2">
-                      <span aria-hidden="true" className="h-[9px] w-[9px] flex-none rounded-full" style={{ background: w.ink }} />
-                      <span className="flex-1 font-nunito text-[12px] font-extrabold tracking-[1px]" style={{ color: w.ink }}>{label}</span>
-                      {q.sensitif && <Lock className="h-[13px] w-[13px]" style={{ color: w.ink }} strokeWidth={2.4} aria-label="privat" />}
-                      <button type="button" onClick={() => bukaLaci(q.id)} aria-label={R.ubahJawaban(RINGKAS_LABEL[q.id] ?? 'jawaban')}
-                        className="flex h-6 w-6 items-center justify-center rounded-full transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah" style={{ color: w.ink }}>
-                        <Pencil className="h-3 w-3" aria-hidden />
-                      </button>
-                    </div>
-                    <div
-                      className={`mt-2.5 flex flex-wrap gap-[5px] ${bisaBuka ? 'cursor-pointer' : ''}`}
-                      role={bisaBuka ? 'button' : undefined}
-                      tabIndex={bisaBuka ? 0 : undefined}
-                      aria-expanded={bisaBuka ? buka : undefined}
-                      aria-label={bisaBuka ? R.lihatSemua(RINGKAS_LABEL[q.id] ?? '') : undefined}
-                      onClick={bisaBuka ? () => setFaktaBuka(o => ({ ...o, [q.id]: !o[q.id] })) : undefined}
-                      onKeyDown={bisaBuka ? e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setFaktaBuka(o => ({ ...o, [q.id]: !o[q.id] })); } } : undefined}
-                    >
-                      {chips.map(c => <span key={c} className="rounded-full bg-white px-2.5 py-1 font-nunito text-[13px] font-extrabold text-pekat">{c}</span>)}
-                      {sisa > 0 && <span className="rounded-full px-2.5 py-1 font-nunito text-[13px] font-extrabold" style={{ color: w.ink }}>+{sisa}</span>}
-                    </div>
-                  </div>
-                );
-              })}
-              {faktaKosong.length > 0 && (
-                <button type="button" onClick={() => bukaLaci(faktaKosong[0].id)}
-                  className="flex min-w-0 flex-col items-start justify-between gap-2 rounded-[20px] border-[1.5px] border-dashed border-[#F2DDE7] bg-white px-[15px] py-3.5 text-left transition hover:border-rekah focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah">
-                  <span className="font-nunito text-[13px] font-bold leading-snug text-[#9A6F86]">
-                    {R.belumDiceritakan(faktaKosong.length)}: {faktaKosong.slice(0, 3).map(q => kecil(RINGKAS_LABEL[q.id] ?? q.id)).join(', ')}{faktaKosong.length > 3 ? '…' : ''}
-                  </span>
-                  <span className="flex items-center gap-[5px] font-nunito text-[13px] font-extrabold text-[#D2559A]"><IkonPlus /> {R.ceritakan}</span>
-                </button>
-              )}
-            </div>
-            {berubahAnak.length > 0 && (
-              <div className="mt-3.5 flex flex-wrap items-center gap-2.5 border-t-[1.5px] border-dashed border-[#F2DDE7] pt-3.5">
-                <span className="font-nunito text-[12px] font-extrabold tracking-[1.2px] text-[#B48DA3]">{R.sedangBerubah}</span>
-                {berubahAnak.map(k => (
-                  <span key={k.id} className="rounded-full bg-[#EDE4FB] px-3 py-[5px] font-nunito text-[13px] font-extrabold text-[#7B5BB8]">{k.judul}</span>
-                ))}
-                <Link to={`${KELOLA}?tab=keluarga`} className={`${tautan} ml-auto`}>{R.kelola}</Link>
-              </div>
-            )}
-          </section>
+          {/* Taman minggu ini + statistik Ajak Main & Wawasan Tumbuh (Phase 38: pindah dari Kelola › Perjalanan) */}
+          <TamanMingguIni idAnak={idAnak} nama={nama} nilaiFokus={nilai} centangKebiasaan={centangKebiasaan} />
 
+          {/* Phase 38: kartu "{anak} akhir-akhir ini" dihapus. */}
           <YangTerlihat idAnak={idAnak} />
-
-          {/* Banner kartu pengasuh */}
-          <button type="button" onClick={() => setModalKartu(true)}
-            className={`relative flex w-full flex-wrap items-center gap-4 overflow-hidden rounded-[28px] bg-[#FFF1C9] px-6 py-5 text-left transition hover:bg-[#FFEAB0] ${fokusCincin}`}>
-            <Hias cfg={BOT.bell} style={{ right: -8, bottom: -14, width: 54, height: 81, opacity: 0.9 }} />
-            <Hias cfg={BOT.arch} style={{ right: 44, top: -18, width: 30, height: 45 }} />
-            <span className="flex h-12 w-12 flex-none items-center justify-center rounded-2xl bg-white">
-              <IdCard className="h-[22px] w-[22px] text-[#B07A1E]" strokeWidth={2.2} aria-hidden />
-            </span>
-            <span className="min-w-[200px] flex-1">
-              <span className={`block ${judulKartu}`}>{R.bannerJudul(nama)}</span>
-              <span className="mt-0.5 block font-nunito text-[13.5px] font-bold text-[#9A7A2C]">{R.bannerSub}</span>
-            </span>
-            <span className="relative mr-[30px] flex items-center gap-[7px] rounded-full bg-rekah px-[18px] py-[11px] font-nunito text-[14.5px] font-extrabold text-white"
-              style={{ boxShadow: '0 10px 20px -12px #D2559A' }}>
-              {R.bannerTombol} <ChevronRight className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
-            </span>
-          </button>
 
           {/* Baris bawah */}
           <div className="grid items-start gap-[18px]" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))' }}>
             <section aria-labelledby="mendatang-judul" className={kartuPutih}>
               <div className="flex items-center justify-between gap-3">
                 <h2 id="mendatang-judul" className={judulKartu}>{COPY_PROFIL.mendatang.judul}</h2>
-                <Link to={`${KELOLA}?tab=keluarga`} className={tautan}>{COPY_PROFIL.mendatang.tautan}</Link>
+                <Link to={`${KELOLA}?tab=irama`} className={tautan}>{COPY_PROFIL.mendatang.tautan}</Link>
               </div>
               {mendatang.length === 0 ? (
                 <p className="mt-3.5 font-nunito text-[13.5px] font-bold text-[#9A6F86]">{COPY_PROFIL.mendatang.kosong}</p>
@@ -654,32 +531,6 @@ export default function ProfilAnakPage() {
                     <IkonPlus /> {R.orangTambah}
                   </button>
                 </div>
-              </section>
-
-              <section aria-labelledby="tanam-judul" className={kartuPutih}>
-                <div className="flex items-center justify-between gap-3">
-                  <h2 id="tanam-judul" className={judulKartu}>{R.tanamJudul}</h2>
-                  <Link to={`${KELOLA}?tab=perjalanan`} className={tautan}>{R.tanamTautan}</Link>
-                </div>
-                {nilai.length === 0 ? (
-                  <div className="mt-3 flex items-center gap-3 rounded-[18px] border-[1.5px] border-dashed border-[#F2C6DA] px-3.5 py-3">
-                    <div aria-hidden="true" className="pointer-events-none h-[51px] w-[34px] flex-none opacity-[.55]"><BotanicalStem cfg={BOT.fivepetal} /></div>
-                    <p className="font-nunito text-[13.5px] font-bold leading-[1.4] text-[#9A6F86]">{R.tanamKosong}</p>
-                  </div>
-                ) : (
-                  <ul className="mt-3 flex flex-wrap gap-x-3 gap-y-2">
-                    {nilai.map(v => {
-                      const b = BUNGA_DARI_NAMA.get(v);
-                      return (
-                        <li key={v} className="flex flex-col items-center gap-1 text-center" title={PENJELASAN_NILAI[v]?.tagline}>
-                          <span aria-hidden="true" className="pointer-events-none">{b && <BungaMekar bunga={b} mekar={TAHAP_MAKS} size={44} />}</span>
-                          <span className="font-nunito text-[12.5px] font-extrabold text-pekat">{v}</span>
-                          {v === fokus && <span className="font-nunito text-[11px] font-bold text-[#D2559A]">{R.fokusPekanIni}</span>}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
               </section>
             </div>
           </div>

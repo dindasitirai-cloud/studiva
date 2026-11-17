@@ -1,5 +1,6 @@
 // REVIEW: menunggu approval Psikolog Fitri Effendy sebelum rilis
 import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
+import { Search, X, Shapes, BookOpen, Sprout } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { BekalId } from '../beranda-usia/bekal';
 import type { NilaiAkar } from '../akar-keluarga/content';
@@ -24,6 +25,7 @@ import { useAnakAktif } from '../../context/AnakContext';
 import { tambahKustomKeTanggal } from '../../lib/supabase/rekah';
 import { muatKatalogSikap } from '../../lib/supabase/ajakMain';
 import TautanSumber from '../../components/TautanSumber';
+import PilihDomain from '../../components/PilihDomain';
 import { sumberKebiasaan } from '../irama-hari/iramaKatalog';
 import { useTemaniKatalog, journeyUntukKebiasaan } from '../temani/temaniKatalog';
 import {
@@ -31,7 +33,8 @@ import {
   ToolCard, ToolModal,
   DownloadCard, DownloadModal,
 } from '../../pages/DashboardPages/Tier2/LearningStrategiesTier2';
-import type { Activity, EduTool, Downloadable } from '../../data/learningStrategies';
+import type { Activity, EduTool, Downloadable, DomainKey } from '../../data/learningStrategies';
+import { DOMAIN_META } from '../../data/learningStrategies';
 import { useLearningStrategies } from '../../context/LearningStrategiesContext';
 import {
   DRAF_BANNER,
@@ -232,33 +235,14 @@ function BotanicalDeco({
   );
 }
 
-// ─── SectionHead — eyebrow pill + H2 + sub (desain v2) ────────────────────────
+// ─── SectionHead — judul tab ───────────────────────────────────────────────────
 
-function SectionHead({ judul, sub }: { judul: string; sub: string }) {
+// Phase 38: pil "BEKAL" dan kalimat deskripsi dihapus; judul tab diperkecil (HP & desktop).
+function SectionHead({ judul }: { judul: string; sub?: string }) {
   return (
-    <div>
-      <span
-        className="inline-block font-nunito font-[800] uppercase"
-        style={{
-          fontSize: 12.5, letterSpacing: '1.4px', color: '#C6407F',
-          background: '#FCE3EE', padding: '6px 14px', borderRadius: 999,
-        }}
-      >
-        BEKAL
-      </span>
-      <h2
-        className="font-fredoka font-bold text-pekat"
-        style={{ fontSize: 46, margin: '10px 0 0', letterSpacing: '-1px', lineHeight: 1.1 }}
-      >
-        {judul}
-      </h2>
-      <p
-        className="mt-2.5 font-fredoka"
-        style={{ fontSize: 20, fontWeight: 500, lineHeight: 1.5, maxWidth: 1000, color: '#F06BA8' }}
-      >
-        {sub}
-      </p>
-    </div>
+    <h2 className="font-fredoka font-bold text-pekat" style={{ fontSize: 26, margin: 0, letterSpacing: '-0.4px', lineHeight: 1.15 }}>
+      {judul}
+    </h2>
   );
 }
 
@@ -598,6 +582,9 @@ function KartuBekal({
 // ─── PapanKartu — scattered (sm+, auto-scaled) + grid fallback (xs) ──────────
 
 const BOARD_W = INNER_W + 120; // total design width of the board canvas
+// Papan HP (Phase 38): kemiringan & turun-naik kecil per kartu, berulang tiap 8 kartu.
+const ROTS_HP = [-3, 2.5, 2, -2.5, -2, 3, 2.5, -3] as const;
+const TOPS_HP = [0, 14, 10, 0, 0, 12, 12, 0] as const;
 
 function PapanKartu({
   items,
@@ -625,10 +612,10 @@ function PapanKartu({
 
   return (
     <>
-      {/* Scaled scattered board — sm and above */}
+      {/* Scaled scattered board — lg ke atas (desktop) */}
       <div
         ref={containerRef}
-        className="relative mt-8 hidden sm:block"
+        className="relative mt-8 hidden lg:block"
         style={{
           height: boardH * scale,
           background: BOARD_BG,
@@ -673,8 +660,16 @@ function PapanKartu({
         </div>
       </div>
 
-      {/* Grid fallback — below sm (mobile) */}
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:hidden">
+      {/* Papan HP & tablet (di bawah lg) — Phase 38: kartu nilai dua kolom, sedikit miring, tidak bertumpuk. */}
+      <div
+        className="mt-6 grid grid-cols-2 items-start gap-x-3 gap-y-3.5 px-3 pb-6 pt-[18px] sm:grid-cols-3 sm:gap-x-4 sm:px-5 lg:hidden"
+        style={{
+          background: BOARD_BG,
+          backgroundSize: 'auto, auto, auto, 40px 40px, 40px 40px, auto',
+          borderRadius: 26,
+          border: '2px dashed #F5C9DE',
+        }}
+      >
         {items.map((item, i) => {
           const bunga = BUNGA_DARI_NAMA.get(item.nilai);
           return (
@@ -682,27 +677,34 @@ function PapanKartu({
               key={`${item.nilai}-${i}`}
               type="button"
               onClick={onCardClick ? () => onCardClick(item.nilai) : undefined}
-              className="flex flex-col overflow-hidden rounded-[20px] bg-white text-left shadow-[0_2px_10px_rgba(240,107,168,0.10)] hover:shadow-[0_6px_20px_rgba(240,107,168,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah transition"
+              className="flex flex-col items-start gap-1.5 rounded-[22px] bg-white px-3.5 pb-3.5 pt-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah"
+              style={{
+                marginTop: TOPS_HP[i % TOPS_HP.length],
+                transform: `rotate(${ROTS_HP[i % ROTS_HP.length]}deg)`,
+                boxShadow: '0 20px 34px -22px rgba(90,50,70,.42)',
+              }}
             >
-              <div className="flex items-center justify-center bg-fajar py-4">
+              <span
+                aria-hidden
+                className="flex items-center justify-center rounded-full"
+                style={{ width: 56, height: 56, background: item.disc }}
+              >
                 {bunga && (
                   <BungaMini
                     warnaPetal={bunga.warnaPetal} d={bunga.d} kelopak={bunga.kelopak}
                     r1={bunga.r1} r2={bunga.r2} c1={bunga.c1} c2={bunga.c2}
-                    ukuran={48}
+                    ukuran={38}
                   />
                 )}
-              </div>
-              <div className="flex flex-1 flex-col gap-1 px-3 py-3">
-                <p className="font-bricolage text-[13px] font-bold leading-snug text-pekat">{item.name}</p>
-                <p className="font-nunito text-[11px] leading-snug text-pekat/55">{item.desc}</p>
-                <span
-                  className="mt-1 self-start rounded-full px-2.5 py-1 font-nunito text-[10px] font-[800]"
-                  style={{ color: item.pill.ink, background: item.pill.soft }}
-                >
-                  {item.pill.text}
-                </span>
-              </div>
+              </span>
+              <span className="font-fredoka font-bold text-pekat" style={{ fontSize: 18, lineHeight: 1.2 }}>{item.name}</span>
+              <span className="font-nunito font-semibold" style={{ fontSize: 13, lineHeight: 1.35, color: '#8A6F86', minHeight: 52 }}>{item.desc}</span>
+              <span
+                className="rounded-full font-nunito font-[800]"
+                style={{ padding: '4px 10px', fontSize: 11.5, color: item.pill.ink, background: item.pill.soft }}
+              >
+                {item.pill.text}
+              </span>
             </button>
           );
         })}
@@ -870,7 +872,7 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
     [subUsia],
   );
 
-  const activities = useMemo(
+  const activitiesUsia = useMemo(
     () => {
       const base = publishedActivities.filter(a => ageIdSet.has(a.ageId));
       if (!isYearOne) return base;
@@ -878,7 +880,7 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
     },
     [publishedActivities, ageIdSet, isYearOne, subUsia],
   );
-  const tools = useMemo(
+  const toolsUsia = useMemo(
     () => {
       if (!isYearOne) {
         return publishedTools.filter(t => t.minBulan < band.maxBulan && t.maxBulan > band.minBulan);
@@ -887,7 +889,7 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
     },
     [publishedTools, band, isYearOne, subUsiaBand],
   );
-  const downloads = useMemo(
+  const downloadsUsia = useMemo(
     () => {
       if (!isYearOne) {
         return publishedDownloads.filter(d => d.minBulan < band.maxBulan && d.maxBulan > band.minBulan);
@@ -896,6 +898,26 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
     },
     [publishedDownloads, band, isYearOne, subUsiaBand],
   );
+
+  // Filter domain (Phase 38): boleh lebih dari satu; kosong = semua domain.
+  // Hanya domain yang punya isi untuk usia ini yang ditawarkan.
+  const [domainPilih, setDomainPilih] = useState<DomainKey[]>([]);
+  const domainTersedia = useMemo(() => {
+    const ada = new Set<DomainKey>();
+    activitiesUsia.forEach(a => a.domain.forEach(d => ada.add(d)));
+    toolsUsia.forEach(t => ada.add(t.domain));
+    downloadsUsia.forEach(d => ada.add(d.domain));
+    return (Object.keys(DOMAIN_META) as DomainKey[]).filter(k => ada.has(k));
+  }, [activitiesUsia, toolsUsia, downloadsUsia]);
+  const domainAktif = domainPilih.filter(d => domainTersedia.includes(d));
+  const semuaDomain = domainAktif.length === 0;
+  // Pencarian (Phase 38): cocokkan nama/judul dan deskripsi, tanpa membedakan huruf besar-kecil.
+  const [cari, setCari] = useState('');
+  const kata = cari.trim().toLowerCase();
+  const cocok = (...teks: (string | undefined)[]) => !kata || teks.some(t => (t ?? '').toLowerCase().includes(kata));
+  const activities = (semuaDomain ? activitiesUsia : activitiesUsia.filter(a => a.domain.some(d => domainAktif.includes(d)))).filter(a => cocok(a.judul, a.deskripsi, a.tujuan));
+  const tools = (semuaDomain ? toolsUsia : toolsUsia.filter(t => domainAktif.includes(t.domain))).filter(t => cocok(t.nama, t.deskripsi));
+  const downloads = (semuaDomain ? downloadsUsia : downloadsUsia.filter(d => domainAktif.includes(d.domain))).filter(d => cocok(d.nama, (d as { deskripsi?: string }).deskripsi));
 
   const handleBukaJadwal = useCallback((itemId: string, label: string) => {
     setJadwalItem({ id: itemId, judul: label, tipe: 'kegiatan' });
@@ -923,21 +945,44 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
         <FilterSubUsia nilai={subUsia} onPilih={setSubUsia} />
       )}
 
-      <div className="mb-5 flex flex-wrap items-center" style={{ gap: 26, borderBottom: '2px solid #F3E2EC' }}>
+      {/* Pencarian + filter domain (satu tombol, pilihan muncul di pop-up) */}
+      <div className="mb-4 flex flex-wrap items-center gap-2.5">
+        <label className="flex min-w-0 flex-[1_1_240px] items-center gap-2.5 rounded-full bg-white px-4 font-nunito"
+          style={{ minHeight: 46, border: '2px solid #F3E2EC', boxShadow: '0 8px 20px -16px rgba(110,59,87,.35)' }}>
+          <Search aria-hidden="true" className="h-[18px] w-[18px] flex-none" style={{ color: '#B48DA3' }} strokeWidth={2.4} />
+          <input type="search" value={cari} onChange={e => setCari(e.target.value)} aria-label="Cari kegiatan Ajak Main"
+            placeholder="Cari kegiatan, mis. balok, lagu, air"
+            className="min-w-0 flex-1 bg-transparent text-[14.5px] font-bold text-pekat outline-none placeholder:font-semibold placeholder:text-[#C2A6B8]" />
+          {cari && (
+            <button type="button" onClick={() => setCari('')} aria-label="Hapus pencarian" className="flex h-7 w-7 flex-none items-center justify-center rounded-full" style={{ background: '#FCE3EE', color: '#C6407F' }}>
+              <X aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.8} />
+            </button>
+          )}
+        </label>
+        {domainTersedia.length > 1 && (
+          <PilihDomain
+            opsi={domainTersedia.map(k => ({ id: k, label: DOMAIN_META[k].label, warna: DOMAIN_META[k].color }))}
+            dipilih={domainAktif}
+            onUbah={ids => setDomainPilih(ids as DomainKey[])}
+          />
+        )}
+      </div>
+
+      {/* Jenis isi — segmen besar (Phase 38: desain lama kurang terlihat) */}
+      <div role="tablist" aria-label="Jenis isi Ajak Main" className="mb-5 grid grid-cols-3 gap-1.5 rounded-[22px] p-1.5" style={{ background: '#FBEAF2' }}>
         {TABS.map(t => {
           const aktif = tabGrid === t.id;
           return (
-            <button key={t.id} type="button" onClick={() => setTabGrid(t.id)}
-              className="flex shrink-0 items-center gap-1.5 pb-2.5 font-nunito font-bold transition-all"
+            <button key={t.id} type="button" role="tab" aria-selected={aktif} onClick={() => setTabGrid(t.id)}
+              className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-[17px] px-1.5 py-2.5 font-nunito font-extrabold transition-all sm:flex-row sm:gap-2 sm:py-3"
               style={{
-                fontSize: 14,
-                color: aktif ? '#C6407F' : '#9B7E92',
-                borderBottom: aktif ? '3px solid #F06BA8' : '3px solid transparent',
-                marginBottom: -2,
+                background: aktif ? '#fff' : 'transparent',
+                color: aktif ? '#C6407F' : '#8A5A74',
+                boxShadow: aktif ? '0 10px 22px -14px rgba(198,64,127,.55)' : 'none',
               }}>
-              {t.label}
-              <span className="rounded-full px-1.5 py-0.5 text-[11.5px] font-bold"
-                style={aktif ? { background: '#FCE3EE', color: '#C6407F' } : { background: '#F6EDE2', color: '#9B7E92' }}>
+              <span className="truncate text-[13px] sm:text-[14.5px]">{t.label}</span>
+              <span className="rounded-full px-2 py-0.5 text-[11.5px] font-extrabold"
+                style={aktif ? { background: '#F06BA8', color: '#fff' } : { background: '#fff', color: '#9B7E92' }}>
                 {t.count}
               </span>
             </button>
@@ -947,7 +992,7 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
 
       {tabGrid === 'aktivitas' && (
         activities.length === 0
-          ? <EmptyBox>Belum ada isi untuk usia ini.</EmptyBox>
+          ? <EmptyBox>{kata ? `Tidak ada aktivitas untuk "${cari.trim()}".` : 'Belum ada isi untuk usia ini.'}</EmptyBox>
           : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {activities.map(a => (
                 <ActivityCard
@@ -961,7 +1006,7 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
       )}
       {tabGrid === 'alat' && (
         tools.length === 0
-          ? <EmptyBox>Belum ada isi untuk usia ini.</EmptyBox>
+          ? <EmptyBox>{kata ? `Tidak ada alat edukasi untuk "${cari.trim()}".` : 'Belum ada isi untuk usia ini.'}</EmptyBox>
           : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {tools.map(t => (
                 <ToolCard
@@ -975,7 +1020,7 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
       )}
       {tabGrid === 'unduhan' && (
         downloads.length === 0
-          ? <EmptyBox>Belum ada isi untuk usia ini.</EmptyBox>
+          ? <EmptyBox>{kata ? `Tidak ada unduhan untuk "${cari.trim()}".` : 'Belum ada isi untuk usia ini.'}</EmptyBox>
           : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {downloads.map(d => (
                 <DownloadCard
@@ -1018,10 +1063,11 @@ interface PropsIsiBekal {
   bekalLabel?:   string;
 }
 
-const TABS: { id: TabId; label: string }[] = [
-  { id: 'kebiasaan-baik', label: LABEL_TAB.kebiasaanBaik },
-  { id: 'ajak-main',      label: LABEL_TAB.ajakMain },
-  { id: 'wawasan-tumbuh', label: LABEL_TAB.wawasanTumbuh },
+// Phase 38: tiga tab tampil sebagai tiga kartu berikon dan berwarna, supaya jelas ada tiga bagian.
+const TABS: { id: TabId; label: string; sub: string; Ikon: typeof Shapes; warna: string; lembut: string; garis: string }[] = [
+  { id: 'ajak-main',      label: LABEL_TAB.ajakMain,      sub: 'untuk dimainkan',  Ikon: Shapes,   warna: '#C6407F', lembut: '#FDE3EF', garis: '#F8C4DC' },
+  { id: 'wawasan-tumbuh', label: LABEL_TAB.wawasanTumbuh, sub: 'untuk dibaca',     Ikon: BookOpen, warna: '#6244B8', lembut: '#EFE6FC', garis: '#D9CBF6' },
+  { id: 'kebiasaan-baik', label: LABEL_TAB.kebiasaanBaik, sub: 'untuk dibiasakan', Ikon: Sprout,   warna: '#2F5BB7', lembut: '#DCEAFD', garis: '#BCD3F8' },
 ];
 
 function IsiBekal({
@@ -1095,7 +1141,7 @@ function IsiBekal({
   return (
     <article className="pb-14 text-pekat">
       {/* Hero — panel gradien berbingkai (desain v2) */}
-      <div className="px-4 pt-6 sm:px-8">
+      <div className="px-4 pt-4 sm:px-8">
         <div
           className="relative overflow-hidden text-center"
           style={{
@@ -1177,12 +1223,11 @@ function IsiBekal({
         </div>
       </div>
 
-      {/* Tab bar — pill (desain v2) */}
+      {/* Tab bar — tiga kartu berikon (Phase 38) */}
       <div
         role="tablist"
         aria-label="Bagian Bekal"
-        className="mt-5 flex flex-wrap items-center justify-center px-4 sm:px-8"
-        style={{ gap: 10 }}
+        className="mt-4 grid grid-cols-3 gap-2 px-4 sm:gap-3 sm:px-8 lg:mt-5"
       >
         {TABS.map((tab, idx) => {
           const aktif = tabAktif === tab.id;
@@ -1195,18 +1240,23 @@ function IsiBekal({
               aria-controls={`panel-${tab.id}`}
               onClick={() => setTabAktif(tab.id)}
               onKeyDown={e => handleTabKey(e, idx)}
-              className="font-fredoka font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah"
+              className="relative flex min-w-0 flex-col items-center gap-1.5 rounded-[22px] px-1.5 pb-3 pt-3 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah sm:flex-row sm:gap-3 sm:px-4 sm:text-left"
               style={{
-                fontSize: 17,
-                padding: '9px 22px',
-                borderRadius: 999,
-                border: '2px solid',
-                background: aktif ? '#F06BA8' : '#fff',
-                color: aktif ? '#fff' : '#9B7E92',
-                borderColor: aktif ? '#F06BA8' : '#F3E2EC',
+                background: aktif ? tab.lembut : '#fff',
+                border: `2px solid ${aktif ? tab.warna : tab.garis}`,
+                boxShadow: aktif ? `0 14px 28px -20px ${tab.warna}` : '0 8px 18px -16px rgba(110,59,87,.35)',
               }}
             >
-              {tab.label}
+              <span aria-hidden="true" className="flex h-10 w-10 flex-none items-center justify-center sm:h-12 sm:w-12"
+                style={{ borderRadius: '70% 70% 70% 6px', background: aktif ? tab.warna : tab.lembut, color: aktif ? '#fff' : tab.warna }}>
+                <tab.Ikon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.2} />
+              </span>
+              <span className="flex min-w-0 flex-col">
+                <span className="font-fredoka text-[13.5px] font-semibold leading-tight sm:text-[17px]" style={{ color: aktif ? tab.warna : '#6E3B57' }}>{tab.label}</span>
+                <span className="hidden font-nunito text-[12.5px] font-bold sm:block" style={{ color: aktif ? tab.warna : '#9B7E92' }}>{tab.sub}</span>
+              </span>
+              {/* Penanda tab aktif */}
+              {aktif && <span aria-hidden="true" className="absolute -bottom-[9px] left-1/2 h-0 w-0 -translate-x-1/2" style={{ borderLeft: '8px solid transparent', borderRight: '8px solid transparent', borderTop: `8px solid ${tab.warna}` }} />}
             </button>
           );
         })}

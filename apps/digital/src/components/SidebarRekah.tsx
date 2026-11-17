@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
-import { LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
+import { LogOut, ChevronLeft, ChevronRight, Bell, Repeat } from 'lucide-react';
+import LoncengNotifikasi from './LoncengNotifikasi';
+import { TEKS_GANTI_PROFIL } from './GantiProfilDialog';
+import { useAnak } from '../context/AnakContext';
 import LogoRekah from './LogoRekah';
 import { useAuth } from '../context/AuthContext';
 import { NAV_UTAMA, PROFIL_ANAK, LANGGANAN } from '../config/fiturRekah';
@@ -38,6 +41,7 @@ export default function SidebarRekah({ melipat, onToggle }: PropsSidebarRekah) {
   const navigate = useNavigate();
   const { logout } = useAuth();
   const [konfirmasi, setKonfirmasi] = useState(false);
+  const { lepasAnakAktif } = useAnak();
 
   const prefersReducedMotion =
     typeof window !== 'undefined' &&
@@ -200,6 +204,88 @@ export default function SidebarRekah({ melipat, onToggle }: PropsSidebarRekah) {
             </li>
           ))}
 
+          {/* Notifikasi (Phase 38) */}
+          <li>
+            <LoncengNotifikasi tombol={p => (
+            <button
+              type="button"
+              onClick={p.onClick}
+              aria-label={melipat ? p.label : undefined}
+              title={melipat ? p.label : undefined}
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                padding: melipat ? '10px 0' : '10px 12px',
+                justifyContent: melipat ? 'center' : 'flex-start',
+                borderRadius: 14,
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                position: 'relative',
+                color: CLR.REDUP,
+                fontFamily: 'Nunito, system-ui, sans-serif',
+                fontSize: 14,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                transition: transisiItem,
+                minHeight: 44,
+              }}
+            >
+              <Bell
+                aria-hidden="true"
+                style={{ width: 20, height: 20, flexShrink: 0 }}
+                strokeWidth={2}
+              />
+              {p.belumDibaca && <span aria-hidden="true" style={{ position: 'absolute', top: 9, left: melipat ? 38 : 26, width: 9, height: 9, borderRadius: '50%', background: '#F0479B', border: '2px solid #fff' }} />}
+              {!melipat && (
+                <span style={{ opacity: melipat ? 0 : 1, transition: transisiLabel }}>
+                  {p.label}
+                </span>
+              )}
+            </button>
+            )} />
+          </li>
+          {/* Ganti Profil (Phase 38) */}
+          <li>
+            <button
+              type="button"
+              onClick={() => { lepasAnakAktif(); navigate('/dashboard/tier2'); }}
+              aria-label={melipat ? TEKS_GANTI_PROFIL.label : undefined}
+              title={melipat ? TEKS_GANTI_PROFIL.label : undefined}
+              style={{
+                width: '100%',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 12,
+                padding: melipat ? '10px 0' : '10px 12px',
+                justifyContent: melipat ? 'center' : 'flex-start',
+                borderRadius: 14,
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                color: CLR.REDUP,
+                fontFamily: 'Nunito, system-ui, sans-serif',
+                fontSize: 14,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                transition: transisiItem,
+                minHeight: 44,
+              }}
+            >
+              <Repeat
+                aria-hidden="true"
+                style={{ width: 20, height: 20, flexShrink: 0 }}
+                strokeWidth={2}
+              />
+              {!melipat && (
+                <span style={{ opacity: melipat ? 0 : 1, transition: transisiLabel }}>
+                  {TEKS_GANTI_PROFIL.label}
+                </span>
+              )}
+            </button>
+          </li>
           {/* Keluar */}
           <li>
             <button

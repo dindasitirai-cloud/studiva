@@ -10,7 +10,7 @@ export const DRAF_BANNER = 'DRAF · menunggu review Psikolog Fitri Effendy sebel
 // ── Header ────────────────────────────────────────────────────────────────────
 
 // MENUNGGU REVIEW PSIKOLOG FITRI
-export const JUDUL_BEKAL = 'Jelajah Bekal';
+export const JUDUL_BEKAL = 'Bekal';
 
 // ── Layar edge-case ──────────────────────────────────────────────────────────
 
@@ -97,8 +97,7 @@ export const LABEL_TAB = {
 // MENUNGGU REVIEW PSIKOLOG FITRI
 export const HEADER_BEKAL = {
   penjelasan:
-    'Bekal mengajak Ayah Bunda memilih dari tiga hal: kebiasaan sehari-hari yang merawat nilai keluarga, kegiatan bersama anak, dan bacaan pendamping sebagai wawasan tumbuh. ' +
-    'Tidak ada yang harus diselesaikan semuanya — pilih yang terasa pas, dan yang sedikit tapi rutin lebih berarti daripada banyak sekaligus.',
+    'Bekal mengajak Ayah Bunda memilih dari tiga hal: kegiatan bersama anak, bacaan pendamping sebagai wawasan tumbuh, dan kebiasaan sehari-hari yang merawat nilai keluarga.',
 };
 
 // ── Kebiasaan Baik ─────────────────────────────────────────────────────────────
@@ -173,4 +172,18 @@ export const BEKAL_FOOTER_TAB = {
   kebiasaanBaik: 'arahkan kursor ke bunga — pilih yang terasa dekat, lalu tanam di taman keluarga',
   ajakMain:      'pilih satu kegiatan, jadwalkan di hari yang terasa longgar',
   wawasanTumbuh: 'simpan buku yang ingin dibaca — pita di sudut menandainya',
+};
+
+// ── Halaman depan Bekal (Phase 38) ───────────────────────────────────────────
+// DRAFT — menunggu review Psikolog Fitri Effendy.
+export const BEKAL_BERANDA = {
+  judul: 'Bekal',
+  tagline: 'mekar pada waktunya',
+  untuk: (nama: string) => `Untuk ${nama} hari ini`,
+  label: { wawasan: 'Wawasan tumbuh', main: 'Ajak main', kebiasaan: 'Kebiasaan baik' },
+  meta: { wawasan: 'Bacaan singkat', main: (menit: number) => `${menit} menit` },
+  kosong: 'Belum ada isi untuk usia ini.',
+  perpustakaan: 'Perpustakaan Rekah',
+  rak: { main: 'Ajak Main', wawasan: 'Wawasan Tumbuh', kebiasaan: 'Kebiasaan Baik' },
+  kembali: 'Bekal',
 };

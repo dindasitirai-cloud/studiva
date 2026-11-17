@@ -1,7 +1,7 @@
 // Sumber tunggal daftar fitur Rekah. Menambah fitur = tambah satu entri di sini.
 // Dipakai oleh: SidebarRekah, NavigasiBawah, AlurEkosistem (beranda), JembatanFitur (beranda).
 // TODO: review Fitri — label, ringkas, dan kapan.
-import { Home, Sun, Package, Leaf, Sprout, Baby, Compass, CalendarDays, LifeBuoy, Heart, CreditCard } from 'lucide-react';
+import { Home, Sun, Package, Leaf, Sprout, Baby, Compass, CalendarDays, LifeBuoy, CreditCard } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 export type FiturId = 'beranda' | 'kompas' | 'irama' | 'kelola' | 'bekal' | 'bantu' | 'teduh' | 'jurnal' | 'panen';
@@ -146,18 +146,24 @@ export interface ItemNavBawah {
   end: boolean;
 }
 
-// Nav 5 tab (Phase 15 · IA execution-hub): Beranda · Bekal · Kelola · Temani · Bantu.
-// Temani didefinisikan inline (belum ada di MENU_UTAMA agar Beranda/AlurEkosistem tetap).
+// Nav bawah (HP) — Phase 38: Beranda · Bekal · Kelola · Bantu · Profil Anak.
+// Temani tidak lagi punya pintu di navigasi (route /temani tetap ada); alurnya hidup di dalam Bantu.
+// Jurnal dibuka dari kartu Jurnal di Beranda atau tab Jurnal di dalam Kelola.
 export const NAV_BAWAH: ItemNavBawah[] = [
   { id: 'beranda', to: _cariFitur('beranda').to, label: 'Beranda', icon: _cariFitur('beranda').icon, end: _cariFitur('beranda').end },
   { id: 'bekal', to: _cariFitur('bekal').to, label: 'Bekal', icon: _cariFitur('bekal').icon, end: _cariFitur('bekal').end },
   { id: 'kelola', to: _cariFitur('kelola').to, label: 'Kelola', icon: _cariFitur('kelola').icon, end: _cariFitur('kelola').end },
-  { id: 'temani', to: '/dashboard/tier2/temani', label: 'Temani', icon: Heart, end: false },
   { id: 'bantu', to: _cariFitur('bantu').to, label: 'Bantu', icon: _cariFitur('bantu').icon, end: _cariFitur('bantu').end },
+  { id: 'profil-anak', to: PROFIL_ANAK.to, label: PROFIL_ANAK.label, icon: PROFIL_ANAK.icon, end: PROFIL_ANAK.end },
 ];
 
-// Sidebar desktop = 5 ruang inti yang sama.
-export const NAV_UTAMA: ItemNavBawah[] = NAV_BAWAH;
+// Sidebar desktop — tetap seperti semula, tanpa Temani: Beranda · Bekal · Kelola · Bantu.
+export const NAV_UTAMA: ItemNavBawah[] = [
+  { id: 'beranda', to: _cariFitur('beranda').to, label: 'Beranda', icon: _cariFitur('beranda').icon, end: _cariFitur('beranda').end },
+  { id: 'bekal', to: _cariFitur('bekal').to, label: 'Bekal', icon: _cariFitur('bekal').icon, end: _cariFitur('bekal').end },
+  { id: 'kelola', to: _cariFitur('kelola').to, label: 'Kelola', icon: _cariFitur('kelola').icon, end: _cariFitur('kelola').end },
+  { id: 'bantu', to: _cariFitur('bantu').to, label: 'Bantu', icon: _cariFitur('bantu').icon, end: _cariFitur('bantu').end },
+];
 
 // Entri sekunder sidebar: Arah (Kompas) — bukan tab utama, tapi tetap terjangkau.
 export const ARAH_ITEM = { to: _cariFitur('kompas').to, label: 'Arah', icon: _cariFitur('kompas').icon, end: false } as const;

@@ -257,19 +257,93 @@
   .hg-isi { flex-direction: column !important; align-items: stretch !important; gap: 14px !important; padding: 20px 22px 22px !important; }
   .hg-isi > button { align-self: flex-start; }
 
-  /* Beranda: Rencana hari ini digeser ke samping, satu kolom selebar layar. */
-  .rhi-grid { grid-template-columns: repeat(4, minmax(210px, 74vw)) !important; overflow-x: auto; scroll-snap-type: x mandatory;
-    margin: 0 -20px; padding: 0 20px 8px; scroll-padding-left: 20px; scrollbar-width: none; }
-  .rhi-grid::-webkit-scrollbar { display: none; }
-  .rhi-grid > * { scroll-snap-align: start; }
+  /* Beranda (Phase 38): Rencana hari ini jadi 2 x 2 di HP — Pagi, Siang, Malam, Untuk dikelola. */
+  .rhi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 14px 12px !important; }
+
+  /* Bekal (Phase 38): pil tab muat satu baris di HP. */
+
+  /* Kelola (Phase 38): hero dan tab diringkas di HP — tab satu baris, digeser ke samping. */
+  .kh-hero { border-radius: 24px !important; margin-bottom: 14px !important; }
+  .kh-isi { padding: 12px 16px 0 !important; }
+  .kh-isi { text-align: center; }
+  .kh-judul { font-size: 28px !important; margin-top: 6px !important; text-align: center; }
+  .kh-sub { font-size: 13.5px !important; margin-top: 3px !important; margin-bottom: 0 !important; }
+  .kh-kebun { right: 6px !important; gap: 2px !important; opacity: .5 !important; transform: scale(.55); transform-origin: bottom right; }
+  .kh-tabs { flex-wrap: nowrap !important; overflow-x: auto; gap: 6px !important; margin: 10px -16px 0 !important; padding: 0 16px 12px !important; scrollbar-width: none; }
+  .kh-tabs::-webkit-scrollbar { display: none; }
+  .kh-tab { flex: none; padding: 8px 13px !important; font-size: 13px !important; white-space: nowrap; }
+  .kh-tab-kata { display: none; }
+  .kh-tabs { text-align: left; }
+
+  /* Kelola · Irama Keseharian (Phase 38): kepala minggu dan baris hari diringkas di HP. */
+  .ik-kepala { padding: 10px 14px !important; gap: 8px !important; flex-wrap: nowrap !important; }
+  .ik-judul-wadah { min-width: 0 !important; }
+  .ik-judul { font-size: 18px !important; }
+  .ik-judul + div { font-size: 11.5px !important; }
+  .ik-nav { gap: 6px !important; flex: none; }
+  .ik-nav > button { height: 30px !important; }
+  .ik-nav > button:first-child { padding: 0 11px !important; font-size: 12px !important; }
+  .ik-nav > button:not(:first-child) { width: 30px !important; border-radius: 10px !important; }
+  .ik-hari { padding: 8px 8px !important; gap: 2px !important; }
+  .ik-hari-tombol { min-width: 44px !important; padding: 6px 2px !important; border-radius: 12px !important; }
+  .ik-hari-angka { font-size: 17px !important; }
+  .ik-badan { padding: 14px 12px 16px !important; }
+
+  /* Wawasan Tumbuh (Phase 38): pil status muat satu baris di HP. */
+  .kg-status-baris { gap: 6px !important; flex-wrap: nowrap !important; margin-top: 16px !important; }
+  .kg-status { font-size: 12.5px !important; padding: 7px 10px !important; gap: 5px !important; white-space: nowrap; }
 }
 
 @media (max-width: 1023px) {
+  /* Wawasan Tumbuh (Phase 38): halaman baca selebar layar di HP/tablet — buku tetangga dan
+     panah samping disembunyikan, isi tidak terpotong. */
+  .kg-reader [style*="width: 756px"], .kg-reader [style*="width: 694px"] { width: 100% !important; box-sizing: border-box; padding: 22px 16px 26px !important; }
+  .kg-reader [style*="width: 196px"] { display: none !important; }
+  .kg-reader [style*="width: 54px"][style*="border-radius: 50%"] { display: none !important; }
+  .kg-reader [style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
+
   /* Kelola: papan Pagi/Siang/Malam digeser per kolom, tiap kolom hampir selebar layar. */
   .pk-gulir { scroll-snap-type: x mandatory; }
-  .pk-papan { grid-template-columns: repeat(3, minmax(260px, 82vw)) !important; min-width: 0 !important; }
+  .pk-gulir { -webkit-overflow-scrolling: touch; scroll-padding-left: 0; }
+  .pk-papan { grid-template-columns: repeat(3, minmax(250px, 78vw)) !important; min-width: 0 !important; width: max-content; }
   .pk-papan > * { scroll-snap-align: start; }
   /* Ikon kecil di kartu kegiatan: area sentuh diperluas tanpa menggeser tata letak. */
   .pk-ikon { padding: 7px !important; margin: -7px -2px !important; }
   .pk-ikon-panah { padding: 2px 8px !important; margin: -2px -6px !important; }
 }
+
+/* Kelola (Phase 38): tampilan desktop disamakan dengan HP — hero ringkas, judul rata tengah,
+   tab satu baris tanpa kata kecil, kepala minggu dan baris hari ringkas. Aturannya sama dengan
+   blok max-width:640px di atas; di sini berlaku untuk layar yang lebih lebar. */
+@media (min-width: 641px) {
+  .kh-hero { border-radius: 24px !important; margin-bottom: 14px !important; }
+  .kh-isi { padding: 12px 16px 0 !important; }
+  .kh-isi { text-align: center; }
+  .kh-judul { font-size: 28px !important; margin-top: 6px !important; text-align: center; }
+  .kh-sub { font-size: 13.5px !important; margin-top: 3px !important; margin-bottom: 0 !important; }
+  .kh-kebun { right: 6px !important; gap: 2px !important; opacity: .5 !important; transform: scale(.55); transform-origin: bottom right; }
+  .kh-tabs { flex-wrap: nowrap !important; overflow-x: auto; gap: 6px !important; margin: 10px -16px 0 !important; padding: 0 16px 12px !important; scrollbar-width: none; }
+  .kh-tabs::-webkit-scrollbar { display: none; }
+  .kh-tab { flex: none; padding: 8px 13px !important; font-size: 13px !important; white-space: nowrap; }
+  .kh-tab-kata { display: none; }
+  .kh-tabs { text-align: left; }
+
+  /* Kelola · Irama Keseharian (Phase 38): kepala minggu dan baris hari diringkas di HP. */
+  .ik-kepala { padding: 10px 14px !important; gap: 8px !important; flex-wrap: nowrap !important; }
+  .ik-judul-wadah { min-width: 0 !important; }
+  .ik-judul { font-size: 18px !important; }
+  .ik-judul + div { font-size: 11.5px !important; }
+  .ik-nav { gap: 6px !important; flex: none; }
+  .ik-nav > button { height: 30px !important; }
+  .ik-nav > button:first-child { padding: 0 11px !important; font-size: 12px !important; }
+  .ik-nav > button:not(:first-child) { width: 30px !important; border-radius: 10px !important; }
+  .ik-hari { padding: 8px 8px !important; gap: 2px !important; }
+  .ik-hari-tombol { min-width: 44px !important; padding: 6px 2px !important; border-radius: 12px !important; }
+  .ik-hari-angka { font-size: 17px !important; }
+  .kh-tabs { justify-content: center; }
+}
+
+/* Beranda · Rencana hari ini (Phase 38): bilah gulir tipis di daftar tiap kartu. */
+.rhi-gulir { scrollbar-width: thin; scrollbar-color: #E4CDB4 transparent; }
+.rhi-gulir::-webkit-scrollbar { width: 5px; }
+.rhi-gulir::-webkit-scrollbar-thumb { background: #E4CDB4; border-radius: 999px; }

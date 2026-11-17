@@ -26,6 +26,7 @@ const AWALAN = [
   // Kelola · Irama Keseharian
   'rekah_rencana_v3_',          // rencana per hari dalam seminggu
   'rekah_hariini_v3_',          // papan per tanggal
+  'rekah_irama_rutin_',         // kegiatan buatan yang dijadikan rutinitas setiap hari
   'rekah_irama_default_',       // kegiatan bawaan yang diubah
   'rekah_centanglokal_',        // centang kebiasaan hari selain hari ini
   'rekah_tinjau_nanti_',        // tinjauan minggu ditunda
@@ -49,6 +50,14 @@ const AWALAN = [
   'rekah_temani_',              // perjalanan yang sedang dijalani & progresnya
   // Bantu
   'rekah_bantu_tersimpan_',     // panduan yang disimpan
+  'rekah_bantu_coba_',          // percobaan "coba seminggu" (Phase 38)
+  // Onboarding (Phase 38)
+  'rekah_butuh_',               // yang paling ingin dibantu
+  'rekah_kenalan_',             // perkenalan fitur di Beranda sudah ditutup
+  'rekah_notif_tinjau_',        // notifikasi "Tinjau minggu ini": terbitan terakhir yang sudah dibaca
+  'rekah_notif_berubah_',       // notifikasi "Yang sedang berubah": terbitan terakhir yang sudah dibaca
+  'rekah_notif_ibu_',           // notifikasi Lembar Nifas & Piring Ibu: hari terakhir yang sudah dibaca
+  'rekah_notif_tumbuh_',        // notifikasi "Yang mulai tumbuh": terbitan terakhir yang sudah dibaca
 ].sort((a, b) => b.length - a.length);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const JEDA_MS = 800;

@@ -79,7 +79,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
   // ── Render ──
   return (
     <div
-      className="flex min-h-screen flex-col"
+      className="kg-reader flex min-h-screen flex-col"
       style={{ animation: reduced ? 'none' : 'readerFadeIn 0.32s ease-out both' }}
     >
       <style>{`@keyframes readerFadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }`}</style>

@@ -5,7 +5,7 @@ import { NAV_BAWAH } from '../config/fiturRekah';
 const TABS = NAV_BAWAH;
 
 export default function NavigasiBawah() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   return (
     <nav
@@ -14,7 +14,9 @@ export default function NavigasiBawah() {
       style={{ height: 'calc(64px + env(safe-area-inset-bottom))', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       {TABS.map(({ to, label, icon: Icon, end }) => {
-        const isActive = end ? pathname === to : pathname.startsWith(to);
+        // `to` boleh membawa query (Jurnal = Kelola?tab=jurnal): aktif bila path & query cocok.
+        const [jalur, kueri] = to.split('?');
+        const isActive = end ? pathname === jalur : pathname.startsWith(jalur) && (!kueri || search.includes(kueri));
         return (
           <NavLink
             key={to}
@@ -23,14 +25,14 @@ export default function NavigasiBawah() {
             aria-label={label}
             aria-current={isActive ? 'page' : undefined}
             className="flex flex-1 flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah focus-visible:ring-inset"
-            style={{ color: isActive ? '#E0526B' : 'rgba(58,37,48,.4)' }}
+            style={{ color: isActive ? '#B4477F' : '#8A5A74' }}
           >
             <span
               className="flex items-center justify-center rounded-full transition motion-reduce:transition-none"
               style={{
                 width: 34,
                 height: 34,
-                background: isActive ? 'rgba(224,82,107,.12)' : 'transparent',
+                background: isActive ? '#FCE3EE' : 'transparent',
               }}
             >
               <Icon
@@ -40,8 +42,8 @@ export default function NavigasiBawah() {
               />
             </span>
             <span
-              className="font-nunito font-semibold leading-none"
-              style={{ fontSize: 10 }}
+              className="font-nunito font-extrabold leading-none"
+              style={{ fontSize: TABS.length > 4 ? 11 : 12, whiteSpace: 'nowrap' }}
             >
               {label}
             </span>

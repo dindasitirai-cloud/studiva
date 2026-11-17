@@ -16,7 +16,7 @@ import { useAkarStateSync } from '../akar-keluarga/state';
 import type { NilaiAkar } from '../akar-keluarga/content';
 import { useChildProfile } from '../beranda-usia/useChildProfile';
 import { tanggalDariTimestampWIB } from '@studiva/shared';
-import { tambahKustomKeTanggal } from '../../lib/supabase/rekah';
+import { mulaiCoba } from './cobaSeminggu';
 import { dispatchRekahError } from '../../utils/rekahApiError';
 import {
   adaSinyalBahaya, RUJUKAN_KESELAMATAN,
@@ -92,6 +92,8 @@ export default function BantuPage() {
   const BANTU_SITUASI = useBantuKatalog();
   const [whyOpen, setWhyOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // Phase 38: tawaran "coba seminggu" di akhir panduan.
+  const [coba, setCoba] = useState<'tawar' | 'menyimpan' | 'masuk' | 'lewat'>('tawar');
   const [savedTick, setSavedTick] = useState(0);
 
   // Forum
@@ -136,7 +138,7 @@ export default function BantuPage() {
     return bl === 0 ? `${th} thn` : `${th} thn ${bl} bln`;
   }, [usiaBulan]);
 
-  const keHub = () => { setLayar('hub'); setWhyOpen(false); setToast(null); setSavedTick(t => t + 1); };
+  const keHub = () => { setLayar('hub'); setWhyOpen(false); setToast(null); setCoba('tawar'); setSavedTick(t => t + 1); };
 
   const keGuideAtauClarify = (s: BantuSituasi) => {
     setPilih(s); setWhyOpen(false); setToast(null);
@@ -180,27 +182,19 @@ export default function BantuPage() {
   };
   const laporkan = (id: string) => { reportThread(id); setForumMsg('Terima kasih. Laporanmu membantu kami menjaga ruang ini tetap aman.'); };
 
-  const tambahKeKelola = async () => {
+  // Phase 38 — "Coba seminggu": pengingat strategi ditaruh di "Untuk dikelola" untuk hari ini + 6 hari
+  // berikutnya (tampil di Kelola dan Rencana hari ini), dan di hari ke-7 Beranda menanyakan kabarnya.
+  // Menggantikan "Tambahkan ke Kelola" yang hanya satu hari. Aman diulang: ID per tanggal.
+  const cobaSeminggu = () => {
     if (!pilih) return;
-    const item = {
-      id: `bantu-${pilih.slug}-${Date.now().toString(36)}`,
-      judul: `Strategi: ${pilih.label}`,
-      tipe: 'aktivitas' as const,
-      domain: 'sos',
-      nilai: [] as NilaiAkar[],
-      pemilik: 'anak' as const,
-      sumberId: `bantu-${pilih.slug}`,
-      kustom: true,
-      kategoriKustom: 'rencana' as const,
-      keteranganKapan: 'Dari Bantu',
-      deskripsiKustom: pilih.respons.langkah.join(' · '),
-    };
+    setCoba('menyimpan');
     try {
-      await tambahKustomKeTanggal(idAnak, tanggalHariIni, item);
-      setToast('Tersimpan sebagai rencana di Kelola.');
+      mulaiCoba(idAnak, pilih.slug, pilih.label, tanggalHariIni);
+      setCoba('masuk');
     } catch (e) {
-      console.error('[Bantu] gagal menambah ke Kelola:', e);
-      dispatchRekahError('Koneksi terputus — strategi tadi belum masuk Kelola. Coba lagi ya.');
+      console.error('[Bantu] gagal menyimpan rencana seminggu:', e);
+      setCoba('tawar');
+      dispatchRekahError('Rencana seminggu belum tersimpan. Coba lagi ya.');
     }
   };
 
@@ -324,12 +318,13 @@ export default function BantuPage() {
             ))}
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-3">
+          {/* Phase 38: di HP topik berjajar dan digeser ke samping; md ke atas tetap grid. */}
+          <div role="group" aria-label="Pilihan topik" className="-mx-[26px] mt-4 flex gap-2.5 overflow-x-auto px-[26px] pb-3 md:mx-0 md:grid md:grid-cols-2 md:gap-3.5 md:overflow-visible md:px-0 md:pb-0 lg:grid-cols-3">
             {situasiTampil.map(s => {
               const ink = TOPIC_INK[s.slug] ?? '#F06BA8';
               return (
                 <button key={s.slug} onClick={() => keGuideAtauClarify(s)}
-                  className="group flex flex-col items-start gap-2 rounded-[20px] bg-white px-3.5 pb-[15px] pt-4 text-left sm:px-4 transition hover:-translate-y-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="group flex w-[156px] flex-none flex-col items-start gap-2 rounded-[20px] bg-white px-3.5 pb-[15px] pt-4 text-left sm:px-4 md:w-auto transition hover:-translate-y-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ boxShadow: '0 18px 40px -34px rgba(90,50,70,.55)', outlineColor: ink }}>
                   <Stem c={ink} h={28} />
                   <span className="font-fredoka text-[16.5px] font-semibold" style={{ color: '#6E3B57' }}>{s.label}</span>
@@ -523,65 +518,86 @@ export default function BantuPage() {
     );
   };
 
-  // -- B3/B4: Guide + Action --
+  // -- B3/B4: Guide + Action -- (Phase 38: tata letak mockup "Panduan + coba seminggu")
   const Guide = () => {
     if (!pilih) return null;
     const r = pilih.respons;
+    const tanam = { stem: '#8FB84A', stemDark: '#6F9E3F', leaf: '#A7C63E', leaf2: '#8FB84A' };
     return (
-      <div className="mx-auto w-full max-w-5xl">
-        <button onClick={keHub} className="mb-3 inline-flex items-center gap-1 font-nunito text-[13px] text-pekat/70"><ArrowLeft className="h-4 w-4" /> Kembali</button>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <p className="font-shantell text-base" style={{ color: PLUM }}>{pilih.label}</p>
-            <div className="mt-2 rounded-2xl border p-4" style={{ borderColor: '#E0CBE9', background: '#F6EEFA' }}>
-              <p className="font-nunito text-[13.5px] leading-relaxed text-pekat">{r.validasi}</p>
-            </div>
+      <div className="mx-auto w-full max-w-2xl">
+        <button onClick={keHub} className="mb-1 inline-flex min-h-[44px] items-center gap-1 font-nunito text-[14px] font-extrabold" style={{ color: '#B4477F' }}><ArrowLeft className="h-4 w-4" aria-hidden /> Bantu</button>
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-nunito text-[11.5px] font-extrabold" style={{ background: '#EFE9FD', color: '#5B3FAF' }}><Dot c="#8B6FD6" s={7} />{pilih.label}</span>
+        </div>
+        <h1 className="mt-2 font-fredoka text-[22px] font-semibold leading-tight" style={{ color: '#6E3B57' }}>{r.validasi}</h1>
 
-            <p className="mt-4 font-nunito text-[13px] font-extrabold text-pekat">Coba sekarang</p>
-            <ol className="mt-1 space-y-2">
-              {r.langkah.map((l, i) => (
-                <li key={i} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 flex h-6 w-6 flex-none items-center justify-center rounded-full text-[12px] font-extrabold text-white" style={{ background: PLUM }}>{i + 1}</span>
-                  <span className="font-nunito text-[13.5px] leading-snug text-pekat">{l}</span>
-                </li>
-              ))}
-            </ol>
+        <span className="mt-4 inline-block rounded-full px-3 py-1 font-nunito text-[12px] font-extrabold" style={{ background: '#DEEAFB', color: '#2F5BB7' }}>Yang bisa Anda lakukan</span>
+        <ol className="mt-2 space-y-2">
+          {r.langkah.map((l, i) => (
+            <li key={i} className="flex items-center gap-3 rounded-[18px] bg-white px-3.5 py-3" style={{ boxShadow: '0 18px 40px -34px rgba(90,50,70,.55)' }}>
+              <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full font-fredoka text-[15px] font-semibold" style={{ background: '#DEEAFB', color: '#2F5BB7' }}>{i + 1}</span>
+              <span className="font-nunito text-[14.5px] font-bold leading-snug" style={{ color: '#6E3B57' }}>{l}</span>
+            </li>
+          ))}
+        </ol>
 
-            {r.yangDiamati && (
-              <div className="mt-3 flex items-start gap-2 rounded-2xl border border-[#cfe2f2] bg-langit/20 px-3 py-2.5 text-[12.5px] text-pekat">
-                <Eye className="mt-0.5 h-4 w-4 flex-none" aria-hidden /> <span>Yang diamati: {r.yangDiamati}</span>
-              </div>
-            )}
+        {r.yangDiamati && (
+          <div className="mt-3 flex items-start gap-2 rounded-[18px] px-3.5 py-3 font-nunito text-[13px] font-semibold" style={{ background: '#EEF4FE', border: '1.5px solid #D5E4FB', color: '#5B6E93' }}>
+            <Eye className="mt-0.5 h-4 w-4 flex-none" aria-hidden /> <span>Yang diamati: {r.yangDiamati}</span>
+          </div>
+        )}
 
-            {r.kenapaSederhana && (
-              <div className="mt-3 border-l-[3px] pl-3" style={{ borderColor: PLUM }}>
-                <button onClick={() => setWhyOpen(o => !o)} aria-expanded={whyOpen} className="flex items-center gap-1.5 font-nunito text-[12.5px] font-extrabold" style={{ color: PLUM }}>
-                  <ChevronRight className={`h-4 w-4 transition ${whyOpen ? 'rotate-90' : ''}`} aria-hidden /> Kenapa ini membantu?
-                </button>
-                {whyOpen && (
-                  <div className="mt-2 font-nunito text-[12.5px] leading-relaxed text-pekat/75">
-                    {r.kenapaSederhana}
-                    {r.kenapaSumber ? <div className="mt-2"><span className="rounded-md bg-langit/30 px-1.5 py-0.5 text-[9px] font-extrabold uppercase">sumber</span> <TautanSumber sumber={r.kenapaSumber} /></div> : null}
-                  </div>
-                )}
+        {r.kenapaSederhana && (
+          <div className="mt-3">
+            <button onClick={() => setWhyOpen(o => !o)} aria-expanded={whyOpen} className="inline-flex min-h-[44px] items-center gap-1.5 font-nunito text-[14px] font-extrabold" style={{ color: '#2F5BB7' }}>
+              <ChevronRight className={`h-4 w-4 transition ${whyOpen ? 'rotate-90' : ''}`} aria-hidden /> Kenapa ini membantu?
+            </button>
+            {whyOpen && (
+              <div className="font-nunito text-[13.5px] leading-relaxed" style={{ color: '#7A4A64' }}>
+                {r.kenapaSederhana}
+                {r.kenapaSumber ? <div className="mt-2"><span className="rounded-md bg-langit/30 px-1.5 py-0.5 text-[11px] font-extrabold uppercase">sumber</span> <TautanSumber sumber={r.kenapaSumber} /></div> : null}
               </div>
             )}
           </div>
+        )}
 
-          <aside className="space-y-3">
-            {toast && (
-              <div className="flex items-center gap-2 rounded-2xl border border-[#c3ddba] bg-[#EAF6E4] px-3 py-2.5 text-[13px] font-bold text-[#4d7a47]"><Check className="h-4 w-4" /> {toast}</div>
-            )}
-            <button onClick={() => { void tambahKeKelola(); }} className={`w-full ${plumBtn}`} style={{ background: PLUM }}>Tambahkan ke Kelola</button>
-            <div className="grid grid-cols-2 gap-2">
-              <button onClick={simpanStrategi} className={plumOutlineBtn} style={{ borderColor: PLUM, color: PLUM }}><Bookmark className="h-4 w-4" aria-hidden /> Simpan</button>
-              <button onClick={() => { void bagikan(); }} className={plumOutlineBtn} style={{ borderColor: PLUM, color: PLUM }}><Share2 className="h-4 w-4" aria-hidden /> Bagikan</button>
+        {/* Coba seminggu */}
+        <section className="relative mt-5 overflow-hidden rounded-[28px]" style={{ background: 'linear-gradient(135deg,#FDE3EF 0%,#FBEAF4 48%,#FFF1DC 100%)', border: '2px solid #FBDDEC', boxShadow: '0 22px 48px -40px rgba(90,50,70,.55)' }}>
+          <div className="pointer-events-none absolute -bottom-3.5 -right-2.5" style={{ opacity: 0.28 }}><Sprig cfg={{ type: 'daisy', bloom: '#F8B9D4', bloom2: '#FFF1F7', center: '#FFE29A', ...tanam }} w={96} h={136} /></div>
+          <div className="relative flex gap-3.5 p-[18px]">
+            <Sprig cfg={{ type: 'fivepetal', bloom: '#F06BA8', bloom2: '#FFF1F7', center: '#FFE29A', ...tanam }} w={44} h={66} className="flex-none" />
+            <div className="min-w-0 flex-1">
+              <div className="font-nunito text-[11.5px] font-extrabold uppercase" style={{ letterSpacing: '1.2px', color: '#B4477F' }}>Coba seminggu</div>
+              <h2 className="mt-1 font-fredoka text-[20px] font-semibold leading-tight" style={{ color: '#6E3B57' }}>Mau coba ini selama seminggu?</h2>
+              {coba === 'masuk' ? (
+                <p role="status" className="mt-2 flex items-start gap-2 font-nunito text-[13.5px] font-bold leading-snug" style={{ color: '#3F7A57' }}><Check className="mt-0.5 h-4 w-4 flex-none" aria-hidden /> Sudah masuk ke Untuk dikelola selama 7 hari. Terlihat di Rencana hari ini dan di Kelola.</p>
+              ) : coba === 'lewat' ? (
+                <p className="mt-2 font-nunito text-[13.5px] font-semibold leading-snug" style={{ color: '#6E3B57' }}>Baik. Panduan ini bisa dibuka lagi kapan saja.</p>
+              ) : (
+                <>
+                  <p className="mt-1.5 font-nunito text-[13.5px] font-semibold leading-snug" style={{ color: '#6E3B57' }}>Rekah menaruh pengingatnya di rencanamu selama 7 hari, lalu menanyakan kabarmu di hari ke-7.</p>
+                  <div className="mt-3 flex flex-col items-start gap-0.5">
+                    <button onClick={cobaSeminggu} disabled={coba === 'menyimpan'} className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-[22px] font-nunito text-[15px] font-extrabold text-white" style={{ background: '#F0479B', boxShadow: '0 18px 32px -20px rgba(240,71,155,.95)', opacity: coba === 'menyimpan' ? 0.7 : 1 }}>
+                      <Dot c="#FFE29A" s={8} /> {coba === 'menyimpan' ? 'Menyimpan…' : 'Ya, masukkan ke rencana'}
+                    </button>
+                    <button onClick={() => setCoba('lewat')} className="inline-flex min-h-[44px] items-center font-nunito text-[14.5px] font-extrabold" style={{ color: '#B4477F' }}>Tidak sekarang</button>
+                  </div>
+                </>
+              )}
             </div>
-            <div className="rounded-2xl border p-3" style={{ borderColor: '#E0CBE9', background: '#F6EEFA' }}>
-              <div className="flex items-center gap-2"><Lightbulb className="h-4 w-4" style={{ color: PLUM }} aria-hidden /><span className="font-nunito text-[12.5px] font-extrabold text-pekat">Tips cepat</span></div>
-              <p className="mt-1.5 font-nunito text-[12px] leading-relaxed text-pekat/75">Tenangkan dirimu dulu sebelum merespons — satu tarikan napas sering cukup untuk mengubah reaksi menjadi respons.</p>
-            </div>
-          </aside>
+          </div>
+        </section>
+
+        {toast && (
+          <div className="mt-3 flex items-center gap-2 rounded-2xl border border-[#c3ddba] bg-[#EAF6E4] px-3 py-2.5 text-[13px] font-bold text-[#4d7a47]"><Check className="h-4 w-4" /> {toast}</div>
+        )}
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <button onClick={simpanStrategi} className={plumOutlineBtn} style={{ borderColor: PLUM, color: PLUM }}><Bookmark className="h-4 w-4" aria-hidden /> Simpan</button>
+          <button onClick={() => { void bagikan(); }} className={plumOutlineBtn} style={{ borderColor: PLUM, color: PLUM }}><Share2 className="h-4 w-4" aria-hidden /> Bagikan</button>
+        </div>
+        <div className="mt-3 rounded-2xl border p-3" style={{ borderColor: '#E0CBE9', background: '#F6EEFA' }}>
+          <div className="flex items-center gap-2"><Lightbulb className="h-4 w-4" style={{ color: PLUM }} aria-hidden /><span className="font-nunito text-[12.5px] font-extrabold text-pekat">Tips cepat</span></div>
+          <p className="mt-1.5 font-nunito text-[12.5px] leading-relaxed text-pekat/75">Tenangkan dirimu dulu sebelum merespons — satu tarikan napas sering cukup untuk mengubah reaksi menjadi respons.</p>
         </div>
       </div>
     );

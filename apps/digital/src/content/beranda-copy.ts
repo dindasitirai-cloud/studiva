@@ -210,4 +210,60 @@ export const RENCANA_HARI_INI = {
   siang: 'Siang',
   malam: 'Malam',
   kosong: 'Belum ada rencana untuk bagian hari ini.',
+  // DRAFT — menunggu review Psikolog Fitri Effendy.
+  ajakan: 'Ini rangkuman hari ini. Sudah ada yang dilakukan? Ketuk kartunya untuk menandainya di Kelola.',
+};
+
+// ── Beranda versi HP (Phase 38) ──────────────────────────────────────────────
+// DRAFT — menunggu review Psikolog Fitri Effendy.
+export const BERANDA_HP = {
+  bekal: {
+    label: 'Bekal',
+    judul: (nama: string) => `Apa saja yang bisa dilakukan dengan ${nama} dan dipelajari?`,
+    rekomendasi: (nama: string) => `Rekomendasi untuk ${nama}`,
+    telusuri: 'Telusuri kegiatan lainnya',
+  },
+  jurnal: {
+    label: 'Jurnal',
+    judul: (nama: string) => `Bagaimana hari ini bersama ${nama}?`,
+    placeholder: 'Tulis satu kalimat tentang hari ini',
+    labelIsian: 'Satu kalimat tentang hari ini',
+    simpan: 'Simpan ke Jurnal',
+    menyimpan: 'Menyimpan…',
+    foto: 'Tambah foto',
+    tersimpan: 'Tersimpan di Jurnal hari ini.',
+    gagal: 'Belum tersimpan. Coba lagi sebentar lagi.',
+  },
+  bantu: {
+    label: 'Bantu',
+    judul: 'Butuh bantuan?',
+    sekarang: 'Bisa dilakukan sekarang',
+    forum: 'Tanya di forum',
+    konsultasi: 'Konsultasi psikolog',
+  },
+};
+
+// ── Perkenalan fitur setelah onboarding (Phase 38) ───────────────────────────
+// DRAFT — menunggu review Psikolog Fitri Effendy.
+export const KENALAN_FITUR = {
+  judul: 'Rekah untukmu',
+  sub: 'Dari yang kamu pilih, ini tempat untuk memulai.',
+  catatan: 'Fitur lain tetap ada, bisa dijelajahi kapan saja.',
+  tutup: 'Mengerti',
+};
+
+// ── Hari ke-7 "coba seminggu" dari Bantu (Phase 38) ──────────────────────────
+// DRAFT — menunggu review Psikolog Fitri Effendy.
+export const CEK_SEMINGGU = {
+  chip: (hari: number, label: string) => `Hari ke-${hari} · ${label}`,
+  judul: 'Bagaimana rasanya minggu ini?',
+  rasa: { ringan: 'Terasa lebih ringan', sama: 'Kurang lebih sama', berat: 'Masih terasa berat' },
+  labelCerita: 'Mau cerita sedikit? Boleh dilewati.',
+  simpan: 'Simpan ke Jurnal',
+  menyimpan: 'Menyimpan…',
+  lanjut: 'Lanjutkan seminggu lagi',
+  tersimpan: 'Tersimpan di Jurnal hari ini. Terima kasih sudah mencoba seminggu ini.',
+  dilanjutkan: 'Dilanjutkan seminggu lagi. Pengingatnya ada di Untuk dikelola.',
+  gagal: 'Belum tersimpan. Coba lagi sebentar lagi.',
+  kalimatJurnal: (label: string, rasa: string, cerita: string) => `Coba seminggu (${label}): ${rasa.toLowerCase()}.${cerita ? ` ${cerita}` : ''}`,
 };

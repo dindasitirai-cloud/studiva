@@ -12,6 +12,7 @@ import type { NilaiAkar } from '../akar-keluarga/content';
 import type { CentangKebiasaan } from '@studiva/shared';
 import { useAnak } from '../../context/AnakContext';
 import { useRencanaMinggu, awalMinggu, localISO, hariIndex } from './rencanaData';
+import KategoriDikelola, { type KategoriKelola } from './KategoriDikelola';
 import type { PlanItem } from './rencanaData';
 import { useCentangHari, buatMekar } from './dayPlanData';
 import PapanKegiatan from './PapanKegiatan';
@@ -22,14 +23,19 @@ const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'O
 
 // ─── Untuk Dikelola per hari (dari store rencana) ─────────────────────────────
 
-export function UntukDikelolaHari({ items, onAdd, onToggle, onDel }: {
+export function UntukDikelolaHari({ items, onAdd, onToggle, onDel, agenda }: {
   items: PlanItem[]; onAdd: (teks: string) => void; onToggle: (id: string) => void; onDel: (id: string) => void;
+  /** Isi kategori "Agenda" (agenda keluarga + imunisasi). */
+  agenda?: React.ReactNode;
 }) {
   const [teks, setTeks] = useState('');
+  const [kat, setKat] = useState<KategoriKelola>('todo');
   const submit = () => { const t = teks.trim(); if (!t) return; onAdd(t); setTeks(''); };
   return (
     <div className="animate-fade-in-up" style={{ background: '#fff', border: '2.5px dotted #F06BA8', borderRadius: 22, padding: '16px 18px 18px', boxShadow: '0 16px 36px -34px rgba(90,50,70,.5)' }}>
       <h3 style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 600, fontSize: 18, color: '#6E3B57', margin: 0 }}>Untuk Dikelola</h3>
+      {agenda && <KategoriDikelola nilai={kat} onPilih={setKat} />}
+      {agenda && kat === 'agenda' ? <div style={{ marginTop: 12 }}>{agenda}</div> : (<>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 12 }}>
         {items.length === 0 ? (
           <p style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 12.5, color: '#A98BA0', margin: '2px 0', textAlign: 'center' }}>Belum ada.</p>
@@ -49,6 +55,7 @@ export function UntukDikelolaHari({ items, onAdd, onToggle, onDel }: {
           style={{ flex: 1, minWidth: 0, background: 'none', border: 'none', outline: 'none', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 12.5, color: '#6E3B57' }} />
         {teks.trim() && <button type="button" onClick={submit} style={{ flexShrink: 0, borderRadius: 9, border: 'none', background: '#C6407F', color: '#fff', padding: '6px 12px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11.5, cursor: 'pointer' }}>Tambah</button>}
       </div>
+      </>)}
     </div>
   );
 }

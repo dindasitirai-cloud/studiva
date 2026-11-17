@@ -123,7 +123,7 @@ export const COPY_PROFIL = {
   },
 
   mendatang: {
-    judul: 'Yang akan datang',
+    judul: 'Agenda',
     sub: 'Dari jadwal Buku KIA dan peristiwa keluarga',
     tautan: 'Lihat semua',
     imunisasi: (label: string) => `Imunisasi ${label}`,

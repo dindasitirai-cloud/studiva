@@ -4,15 +4,15 @@
 import Papa from 'papaparse';
 import { cekKata } from '../../temani/admin/temaniImport';
 import { normalisasiBantu, LABEL_KATEGORI, rentangUsia } from '../../../lib/supabase/bantu';
-import type { IsiBantu, KategoriBantu, ClarifyBantu } from '../../../lib/supabase/bantu';
+import type { IsiBantu, KategoriBantu, ClarifyBantu, VarianUsiaBantu } from '../../../lib/supabase/bantu';
 import { OPSI_MEMICU_B5 } from '../bantuSeed';
-import { labelUsia } from '../../irama-hari/kebiasaanSeed';
+import { kelompokDariTeks, labelKelompokUsia } from '../../../lib/kelompokUsia';
 
 export const MAKS_LANGKAH = 6;
 export const MAKS_CLARIFY = 2;
 
 export const KOLOM_BANTU = [
-  'slug', 'label', 'ringkas', 'kategori', 'sensitif_keselamatan', 'urutan', 'usia_min_bulan', 'usia_max_bulan', 'validasi',
+  'slug', 'label', 'ringkas', 'kategori', 'sensitif_keselamatan', 'urutan', 'kelompok_usia', 'usia_min_bulan', 'usia_max_bulan', 'varian_usia_json', 'validasi',
   ...Array.from({ length: MAKS_LANGKAH }, (_, i) => `langkah_${i + 1}`),
   ...Array.from({ length: MAKS_CLARIFY }, (_, i) => [`pertanyaan_${i + 1}`, `opsi_${i + 1}`, `opsi_keselamatan_${i + 1}`]).flat(),
   'yang_diamati', 'kenapa_sederhana', 'kenapa_sumber',
@@ -33,6 +33,12 @@ export function periksaKataBantu(isi: IsiBantu): string[] {
   isi.langkah.forEach((l, i) => cek(`Langkah ${i + 1}`, l));
   cek('Yang diamati', isi.yang_diamati);
   cek('Kenapa', isi.kenapa_sederhana);
+  isi.varian_usia.forEach(v => {
+    const lb = `Versi ${labelKelompokUsia(v.kelompok_usia)}`;
+    cek(`${lb} · validasi`, v.validasi);
+    v.langkah.forEach((l, i) => cek(`${lb} · langkah ${i + 1}`, l));
+    cek(`${lb} · yang diamati`, v.yang_diamati);
+  });
   return out;
 }
 
@@ -42,6 +48,7 @@ export function periksaKelengkapanBantu(isi: IsiBantu): string[] {
   if (!isi.label) out.push('Label situasi belum diisi.');
   if (isi.kategori !== 'meta' && !isi.ringkas) out.push('Ringkasan satu baris untuk kartu belum diisi.');
   if (!isi.validasi) out.push('Kalimat validasi belum diisi.');
+  if (!isi.kelompok_usia.length) out.push('Pilih minimal satu kelompok usia.');
   if (isi.langkah.length < 2) out.push('Isi minimal 2 langkah.');
   if (isi.langkah.length > MAKS_LANGKAH) out.push(`Maksimal ${MAKS_LANGKAH} langkah.`);
   if (!isi.kenapa_sederhana) out.push('Penjelasan "kenapa" sederhana belum diisi.');
@@ -50,6 +57,12 @@ export function periksaKelengkapanBantu(isi: IsiBantu): string[] {
     if (c.opsi.length < 2) out.push(`Pertanyaan ${i + 1}: isi minimal 2 pilihan jawaban.`);
   });
   if (isi.clarify.length > MAKS_CLARIFY) out.push(`Maksimal ${MAKS_CLARIFY} pertanyaan.`);
+  const dipakai = new Set<string>();
+  isi.varian_usia.forEach((v, i) => {
+    if (!v.kelompok_usia.length) out.push(`Versi usia ${i + 1}: pilih kelompok usianya.`);
+    if (v.langkah.length < 2) out.push(`Versi usia ${i + 1}: isi minimal 2 langkah.`);
+    v.kelompok_usia.forEach(k => { if (dipakai.has(k)) out.push(`Versi usia ${i + 1}: kelompok ${labelKelompokUsia([k])} sudah dipakai versi lain.`); dipakai.add(k); });
+  });
   return out;
 }
 
@@ -136,6 +149,14 @@ export function validasiImportBantu(data: Baris[]): BarisImportBantu[] {
       const v = r[k];
       if (v && (Number.isNaN(Number(v)) || Number(v) < 0 || Number(v) > 71)) E.push(`${b}: ${k} perlu angka 0–71.`);
     }
+    // kelompok_usia (mis. "u34; u45" atau "3–4 thn") menang atas usia_min/max bila diisi.
+    let varian: VarianUsiaBantu[] = [];
+    if (r.varian_usia_json) {
+      try { const v = JSON.parse(r.varian_usia_json); if (Array.isArray(v)) varian = v; else E.push(`${b}: varian_usia_json perlu berupa daftar JSON.`); }
+      catch { E.push(`${b}: varian_usia_json bukan JSON yang valid.`); }
+    }
+    const kel = kelompokDariTeks(r.kelompok_usia);
+    kel.takDikenal.forEach(x => E.push(`${b}: kelompok usia "${x}" tidak dikenal. Pakai mis. u34 atau 3–4 thn.`));
 
     const langkah = Array.from({ length: MAKS_LANGKAH }, (_, i) => r[`langkah_${i + 1}`] ?? '').filter(Boolean);
     const clarify: ClarifyBantu[] = [];
@@ -151,7 +172,7 @@ export function validasiImportBantu(data: Baris[]): BarisImportBantu[] {
     const isi = normalisasiBantu({
       slug, label: r.label, ringkas: r.ringkas, kategori: kategori ?? 'perilaku_anak',
       sensitif_keselamatan: bool(r.sensitif_keselamatan), urutan: r.urutan ? Number(r.urutan) : 100,
-      ...rentangUsia(r.usia_min_bulan, r.usia_max_bulan),
+      ...rentangUsia(r.usia_min_bulan, r.usia_max_bulan), kelompok_usia: kel.ids, varian_usia: varian,
       clarify, validasi: r.validasi, langkah, yang_diamati: r.yang_diamati,
       kenapa_sederhana: r.kenapa_sederhana, kenapa_sumber: r.kenapa_sumber,
     });
@@ -172,7 +193,7 @@ export function keCSVBantu(daftar: IsiBantu[]): string {
     const r: Record<string, string> = {
       slug: s.slug, label: s.label, ringkas: s.ringkas, kategori: s.kategori,
       sensitif_keselamatan: s.sensitif_keselamatan ? 'ya' : 'tidak', urutan: String(s.urutan),
-      usia_min_bulan: String(s.usia_min_bulan), usia_max_bulan: String(s.usia_max_bulan), validasi: s.validasi,
+      kelompok_usia: s.kelompok_usia.join(';'), varian_usia_json: s.varian_usia.length ? JSON.stringify(s.varian_usia) : '', usia_min_bulan: String(s.usia_min_bulan), usia_max_bulan: String(s.usia_max_bulan), validasi: s.validasi,
       yang_diamati: s.yang_diamati, kenapa_sederhana: s.kenapa_sederhana, kenapa_sumber: s.kenapa_sumber,
     };
     s.langkah.forEach((l, i) => { r[`langkah_${i + 1}`] = l; });
@@ -195,7 +216,7 @@ export function bandingkanBantu(lama: IsiBantu, baru: IsiBantu): Array<{ bagian:
   cek('Kategori', LABEL_KATEGORI[lama.kategori], LABEL_KATEGORI[baru.kategori]);
   cek('Sensitif keselamatan', lama.sensitif_keselamatan, baru.sensitif_keselamatan);
   cek('Urutan', lama.urutan, baru.urutan);
-  cek('Usia anak', labelUsia(lama.usia_min_bulan, lama.usia_max_bulan), labelUsia(baru.usia_min_bulan, baru.usia_max_bulan));
+  cek('Usia anak', labelKelompokUsia(lama.kelompok_usia), labelKelompokUsia(baru.kelompok_usia));
   cek('Validasi', lama.validasi, baru.validasi);
   for (let i = 0; i < Math.max(lama.langkah.length, baru.langkah.length); i++) cek(`Langkah ${i + 1}`, lama.langkah[i] ?? '', baru.langkah[i] ?? '');
   for (let i = 0; i < Math.max(lama.clarify.length, baru.clarify.length); i++) {
@@ -207,5 +228,11 @@ export function bandingkanBantu(lama: IsiBantu, baru: IsiBantu): Array<{ bagian:
   cek('Yang diamati', lama.yang_diamati, baru.yang_diamati);
   cek('Kenapa · sederhana', lama.kenapa_sederhana, baru.kenapa_sederhana);
   cek('Sumber', lama.kenapa_sumber, baru.kenapa_sumber);
+  const teksVarian = (v: VarianUsiaBantu | undefined) => (v ? [v.validasi, ...v.langkah.map((l, i) => `${i + 1}. ${l}`), v.yang_diamati && `Diamati: ${v.yang_diamati}`].filter(Boolean).join('\n') : '');
+  for (let i = 0; i < Math.max(lama.varian_usia.length, baru.varian_usia.length); i++) {
+    const a = lama.varian_usia[i], c = baru.varian_usia[i];
+    cek(`Versi usia ${i + 1} · usia`, a ? labelKelompokUsia(a.kelompok_usia) : '', c ? labelKelompokUsia(c.kelompok_usia) : '');
+    cek(`Versi usia ${i + 1} · isi`, teksVarian(a), teksVarian(c));
+  }
   return out;
 }

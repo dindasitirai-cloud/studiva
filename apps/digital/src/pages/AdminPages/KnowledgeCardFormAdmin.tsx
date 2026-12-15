@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Plus, X, ArrowLeft, AlertCircle, Send, Info, Eye } from 'lucide-react';
 import { api } from '../../api/client';
-import { AGE_RANGES, DOMAIN_MAP, AgeKey, DomainCode, CARDS, KnowledgeCard } from '@studiva/shared';
+import { DOMAIN_MAP, AgeKey, DomainCode, CARDS, KnowledgeCard, ageKeysKartu } from '@studiva/shared';
 import { useAuth } from '../../context/AuthContext';
 import { useKnowledgeLibrary } from '../../context/KnowledgeLibraryContext';
 import { buatDanAjukan } from '../../lib/supabase/pipeline';
@@ -11,6 +11,8 @@ import { composeScientific } from '../../lib/composeScientific';
 import { FIGURE_REGISTRY } from '../../components/figures';
 import { SCI_DATA } from '../DashboardPages/Tier2/scienceDetailData';
 import PreviewBuku from './PreviewBuku';
+import PilihKelompokUsia from '../../components/PilihKelompokUsia';
+import { ageKeyDariId, idDariAgeKey } from '../../lib/kelompokUsia';
 
 interface KnowledgeCardDetail {
   id: number;
@@ -42,6 +44,8 @@ interface SciFigure { id: string; caption: string; after: number; }
 interface FormState {
   slug: string;
   age_key: AgeKey;
+  /** Phase 43: semua rentang usia (age_key = yang pertama). */
+  age_keys: AgeKey[];
   domain: DomainCode;
   title: string;
   photo_src: string;
@@ -65,6 +69,7 @@ interface FormState {
 const EMPTY_FORM: FormState = {
   slug: '',
   age_key: '0-3m',
+  age_keys: ['0-3m'],
   domain: 'FM',
   title: '',
   photo_src: '',
@@ -276,6 +281,7 @@ function fromKcManaged(card: KnowledgeCard): FormState {
   return {
     slug: card.id,
     age_key: card.ageKey,
+    age_keys: ageKeysKartu(card),
     domain: card.domain,
     title: card.title,
     photo_src: card.photo?.src ?? '',
@@ -333,6 +339,7 @@ function formToCard(form: FormState): KnowledgeCard {
   return {
     id: form.slug || 'preview',
     ageKey: form.age_key,
+    ageKeys: form.age_keys,
     domain: form.domain,
     title: form.title || '(Judul belum diisi)',
     photo: { src: form.photo_src, alt: form.photo_alt, credit: form.photo_credit || undefined },
@@ -447,6 +454,7 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
         const base: FormState = {
           slug: card.slug,
           age_key: card.age_key as AgeKey,
+          age_keys: (Array.isArray((card as { age_keys?: unknown }).age_keys) && ((card as { age_keys?: AgeKey[] }).age_keys ?? []).length ? (card as { age_keys?: AgeKey[] }).age_keys! : [card.age_key as AgeKey]),
           domain: card.domain as DomainCode,
           title: card.title,
           photo_src: card.photo_src ?? '',
@@ -505,6 +513,7 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
   async function ajukanKePipeline() {
     setError('');
     if (!form.slug.trim()) { setError('Slug wajib diisi.'); return; }
+    if (form.age_keys.length === 0) { setError('Pilih minimal satu rentang usia.'); return; }
     if (!form.title.trim()) { setError('Judul wajib diisi.'); return; }
 
     const filteredSources = form.sources.filter(s => s.trim());
@@ -519,7 +528,7 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
     }));
 
     const payload = {
-      slug: form.slug.trim(), age_key: form.age_key, domain: form.domain,
+      slug: form.slug.trim(), age_key: form.age_key, age_keys: form.age_keys, domain: form.domain,
       title: form.title.trim(), photo_src: form.photo_src.trim() || null,
       photo_alt: form.photo_alt.trim() || null, photo_credit: form.photo_credit.trim() || null,
       read_minutes: form.read_minutes, is_medical: form.is_medical,
@@ -656,11 +665,12 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
           <div className="flex flex-col gap-4">
             <div className="grid grid-cols-2 gap-4">
               <Field label="Rentang Usia" required>
-                <select value={form.age_key} onChange={e => setField('age_key', e.target.value as AgeKey)} className={selectClass}>
-                  {AGE_RANGES.map(ar => (
-                    <option key={ar.key} value={ar.key}>{ar.label}</option>
-                  ))}
-                </select>
+                <PilihKelompokUsia
+                  nilai={form.age_keys.map(k => idDariAgeKey(k) ?? k)}
+                  onUbah={ids => {
+                    const keys = ids.map(id => ageKeyDariId(id)).filter((k): k is string => !!k) as AgeKey[];
+                    setForm(f => ({ ...f, age_keys: keys, age_key: keys[0] ?? f.age_key }));
+                  }} />
               </Field>
               <Field label="Domain" required>
                 <select value={form.domain} onChange={e => setField('domain', e.target.value as DomainCode)} className={selectClass}>

@@ -4,6 +4,8 @@ import { Plus, Pencil, Search, Trash2 } from 'lucide-react';
 import { useKnowledgeLibrary } from '../../context/KnowledgeLibraryContext';
 import { AGE_RANGES, DOMAIN_MAP, AgeKey, DomainCode } from '@studiva/shared';
 import { HeroAdmin, TEMA } from './tema/temaAdmin';
+import { kartuUntukUsia, ageKeysKartu } from '@studiva/shared';
+import { labelKelompokUsia, idDariAgeKey } from '../../lib/kelompokUsia';
 
 export default function WawasanTumbuhAdmin() {
   const { managedCards, apiLoaded, adminDeleteCard, slugSupabase } = useKnowledgeLibrary();
@@ -17,7 +19,7 @@ export default function WawasanTumbuhAdmin() {
     const q = search.toLowerCase();
     return managedCards.filter(c =>
       (!search || c.title.toLowerCase().includes(q)) &&
-      (filterAge === 'semua' || c.ageKey === filterAge) &&
+      (filterAge === 'semua' || kartuUntukUsia(c, filterAge)) &&
       (filterDomain === 'semua' || c.domain === filterDomain)
     );
   }, [managedCards, search, filterAge, filterDomain]);
@@ -98,7 +100,7 @@ export default function WawasanTumbuhAdmin() {
         <div className="flex flex-col gap-2">
           {filtered.map(card => {
             const domain = DOMAIN_MAP[card.domain as DomainCode];
-            const ageLabel = AGE_RANGES.find(r => r.key === card.ageKey)?.label ?? card.ageKey;
+            const ageLabel = labelKelompokUsia(ageKeysKartu(card).map(k => idDariAgeKey(k) ?? k));
             const isPlaceholder = !card.summary;
             const isDraft = card.adminStatus === 'draft';
 

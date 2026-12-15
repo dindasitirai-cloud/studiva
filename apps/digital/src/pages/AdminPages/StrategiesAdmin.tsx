@@ -38,6 +38,9 @@ import {
   DownloadModal as DownloadDetailModal,
   DomIcon,
 } from '../DashboardPages/Tier2/LearningStrategiesTier2';
+import { aktivitasUntukKelompok, idUsiaAktivitas } from '../../data/learningStrategies';
+import { labelKelompokUsia, rapikanKelompok } from '../../lib/kelompokUsia';
+import PilihKelompokUsia from '../../components/PilihKelompokUsia';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 
@@ -186,7 +189,7 @@ type AForm = Omit<Activity, 'id' | 'bahan' | 'langkah' | 'domain'> & {
 };
 
 const EMPTY_AFORM: AForm = {
-  icon: '', judul: '', ageId: 'b03', domain: ['mk'],
+  icon: '', judul: '', ageId: 'b03', ageIds: ['b03'], domain: ['mk'],
   durasiMenit: 15, isDIY: true,
   deskripsi: '', sci: '', sumber: '', tujuan: '',
   bahanItems: [], langkahItems: [''],
@@ -197,6 +200,7 @@ const EMPTY_AFORM: AForm = {
 function toAForm(a: Activity): AForm {
   return {
     ...a,
+    ageIds: idUsiaAktivitas(a),
     bahanItems: a.bahan.map(b => ({ nama: b.nama, affiliateUrl: b.affiliateUrl ?? '' })),
     langkahItems: a.langkah.length > 0 ? a.langkah : [''],
   };
@@ -205,7 +209,7 @@ function toAForm(a: Activity): AForm {
 function fromAForm(f: AForm, id?: number): Activity {
   return {
     id: id ?? 0,
-    icon: f.icon, judul: f.judul, ageId: f.ageId, domain: f.domain,
+    icon: f.icon, judul: f.judul, ageId: rapikanKelompok(f.ageIds)[0] ?? f.ageId, ageIds: rapikanKelompok(f.ageIds), domain: f.domain,
     durasiMenit: f.durasiMenit, isDIY: f.isDIY,
     deskripsi: f.deskripsi, sci: f.sci, sumber: f.sumber, tujuan: f.tujuan,
     bahan: f.bahanItems.filter(b => b.nama.trim()).map(b => ({ nama: b.nama.trim(), affiliateUrl: b.affiliateUrl || undefined })),
@@ -316,9 +320,8 @@ function ActivityModal({ initial, id, onClose, pipelineOnly = false }: { initial
         </Field>
 
         <Field label="Kelompok Usia" required>
-          <select value={form.ageId} onChange={e => setForm(f => ({ ...f, ageId: e.target.value }))} className={inp}>
-            {AGE_RANGES.map(r => <option key={r.id} value={r.id}>{r.label}</option>)}
-          </select>
+          <PilihKelompokUsia nilai={form.ageIds ?? [form.ageId]}
+            onUbah={ids => setForm(f => ({ ...f, ageIds: ids, ageId: ids[0] ?? f.ageId }))} />
         </Field>
 
         <Field label="Domain (pilih satu atau lebih)">
@@ -921,8 +924,8 @@ function CoverageMatrix({ activities }: { activities: Activity[] }) {
           </thead>
           <tbody>
             {AGE_RANGES.map(r => {
-              const total = activities.filter(a => a.ageId === r.id).length;
-              const published = activities.filter(a => a.ageId === r.id && (a.status === 'published' || a.status === undefined)).length;
+              const total = activities.filter(a => aktivitasUntukKelompok(a, r.id)).length;
+              const published = activities.filter(a => aktivitasUntukKelompok(a, r.id) && (a.status === 'published' || a.status === undefined)).length;
               const low = published < 8;
               return (
                 <tr key={r.id} className={`border-b border-slate-50 ${low ? 'bg-yellow-50' : ''}`}>
@@ -1190,7 +1193,7 @@ export default function StrategiesAdmin({ pipelineOnly = false }: { pipelineOnly
     const qs = search.toLowerCase();
     return managedActivities.filter(a =>
       (!search || a.judul.toLowerCase().includes(qs) || a.deskripsi.toLowerCase().includes(qs)) &&
-      (filterAge === 'all' || a.ageId === filterAge) &&
+      (filterAge === 'all' || aktivitasUntukKelompok(a, filterAge)) &&
       (filterStatus === 'all' || (a.status ?? 'published') === filterStatus)
     );
   }, [managedActivities, search, filterAge, filterStatus]);
@@ -1363,7 +1366,7 @@ export default function StrategiesAdmin({ pipelineOnly = false }: { pipelineOnly
             : filteredActs.map(a => (
               <Row key={a.id}
                 icon={<DomIcon domain={a.domain[0] ?? 'kog'} size={20} />} title={a.judul} status={a.status}
-                meta={[AGE_RANGES.find(r => r.id === a.ageId)?.label ?? a.ageId, `${a.durasiMenit} mnt`, a.isDIY ? 'DIY' : 'Perlu Alat', a.domain.map(d => DOMAIN_META[d]?.label ?? d).join(', ')]}
+                meta={[labelKelompokUsia(idUsiaAktivitas(a)), `${a.durasiMenit} mnt`, a.isDIY ? 'DIY' : 'Perlu Alat', a.domain.map(d => DOMAIN_META[d]?.label ?? d).join(', ')]}
                 onEdit={() => setActivityModal({ form: toAForm(a), id: a.id })}
                 onDelete={() => confirmDelete(a.judul, () => adminDeleteActivity(a.id))}
                 onDuplicate={() => adminDuplicateActivity(a.id)}

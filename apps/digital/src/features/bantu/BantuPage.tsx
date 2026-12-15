@@ -4,7 +4,7 @@
 // "Isi forum"), footer quote. SEMUA SISTEM tetap: alur topik→cerita, panduan tersimpan,
 // forum Supabase + moderasi, CTA WA, pemindai keselamatan. Sub-alur Clarify/Guide/Safety
 // tidak termasuk handoff → dipertahankan. STATUS copy: DRAFT (menunggu Fitri); nomor WA: KONFIRMASI.
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import TautanSumber from '../../components/TautanSumber';
 import { ArrowLeft, Check, Eye, Heart, ChevronRight, Bookmark, Share2, Lightbulb } from 'lucide-react';
 import BotanicalStem from '../../components/BotanicalStem';
@@ -16,12 +16,14 @@ import { useAkarStateSync } from '../akar-keluarga/state';
 import type { NilaiAkar } from '../akar-keluarga/content';
 import { useChildProfile } from '../beranda-usia/useChildProfile';
 import { tanggalDariTimestampWIB } from '@studiva/shared';
-import { mulaiCoba } from './cobaSeminggu';
+import { catatCoba } from './cobaSeminggu';
+import { tambahPanduanKePapan } from '../irama-hari/dayPlanData';
+import type { Waktu } from '../irama-hari/dayPlanData';
 import { dispatchRekahError } from '../../utils/rekahApiError';
 import {
   adaSinyalBahaya, RUJUKAN_KESELAMATAN,
 } from './bantuSeed';
-import { useBantuKatalog, opsiMemicuB5, cocokUsiaBantu } from './bantuKatalog'; // katalog admin (025) → fallback seed
+import { useBantuKatalog, opsiMemicuB5, cocokUsiaBantu, responsUntukUsia } from './bantuKatalog'; // katalog admin (025) → fallback seed
 import type { BantuSituasi } from './bantuSeed';
 
 type Layar = 'hub' | 'clarify' | 'guide' | 'safety';
@@ -92,8 +94,11 @@ export default function BantuPage() {
   const BANTU_SITUASI = useBantuKatalog();
   const [whyOpen, setWhyOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
-  // Phase 38: tawaran "coba seminggu" di akhir panduan.
+  // Tawaran memasukkan panduan ke planner di akhir panduan.
   const [coba, setCoba] = useState<'tawar' | 'menyimpan' | 'masuk' | 'lewat'>('tawar');
+  // Phase 43b: panduan masuk ke planner (papan Pagi/Siang/Malam), bukan Untuk dikelola.
+  const [slotPlanner, setSlotPlanner] = useState<Waktu>('pagi');
+  const [rutinPlanner, setRutinPlanner] = useState(false);
   const [savedTick, setSavedTick] = useState(0);
 
   // Forum
@@ -137,6 +142,13 @@ export default function BantuPage() {
     if (th <= 0) return `${bl} bln`;
     return bl === 0 ? `${th} thn` : `${th} thn ${bl} bln`;
   }, [usiaBulan]);
+
+  // Waktu awal yang paling masuk akal untuk situasinya; orang tua tetap bisa mengganti.
+  useEffect(() => {
+    if (!pilih) return;
+    setSlotPlanner(pilih.slug === 'sulit_tidur' ? 'malam' : pilih.slug === 'tidak_mau_makan' || pilih.slug === 'dapur_berantakan' ? 'siang' : 'pagi');
+    setRutinPlanner(false);
+  }, [pilih]);
 
   const keHub = () => { setLayar('hub'); setWhyOpen(false); setToast(null); setCoba('tawar'); setSavedTick(t => t + 1); };
 
@@ -182,25 +194,25 @@ export default function BantuPage() {
   };
   const laporkan = (id: string) => { reportThread(id); setForumMsg('Terima kasih. Laporanmu membantu kami menjaga ruang ini tetap aman.'); };
 
-  // Phase 38 — "Coba seminggu": pengingat strategi ditaruh di "Untuk dikelola" untuk hari ini + 6 hari
-  // berikutnya (tampil di Kelola dan Rencana hari ini), dan di hari ke-7 Beranda menanyakan kabarnya.
-  // Menggantikan "Tambahkan ke Kelola" yang hanya satu hari. Aman diulang: ID per tanggal.
+  // Phase 43b — panduan masuk ke planner (papan Pagi/Siang/Malam di Kelola) sebagai satu kegiatan
+  // dengan langkah sebagai checklist; bisa dijadikan rutinitas setiap hari (lalu ditanya kabarnya di hari ke-7).
   const cobaSeminggu = () => {
     if (!pilih) return;
     setCoba('menyimpan');
     try {
-      mulaiCoba(idAnak, pilih.slug, pilih.label, tanggalHariIni);
+      tambahPanduanKePapan(idAnak, tanggalHariIni, { slot: slotPlanner, nm: pilih.label, langkah: responsUntukUsia(pilih, usiaBulan).langkah, rutin: rutinPlanner });
+      if (rutinPlanner) catatCoba(idAnak, pilih.slug, pilih.label, tanggalHariIni);
       setCoba('masuk');
     } catch (e) {
-      console.error('[Bantu] gagal menyimpan rencana seminggu:', e);
+      console.error('[Bantu] gagal memasukkan panduan ke planner:', e);
       setCoba('tawar');
-      dispatchRekahError('Rencana seminggu belum tersimpan. Coba lagi ya.');
+      dispatchRekahError('Panduan belum masuk ke planner. Coba lagi ya.');
     }
   };
 
   const simpanStrategi = () => {
     if (!pilih) return;
-    const entry: Tersimpan = { slug: pilih.slug, label: pilih.label, langkah: pilih.respons.langkah, disimpanPada: new Date().toISOString() };
+    const entry: Tersimpan = { slug: pilih.slug, label: pilih.label, langkah: responsUntukUsia(pilih, usiaBulan).langkah, disimpanPada: new Date().toISOString() };
     const next = [entry, ...bacaTersimpan(idAnak).filter(x => x.slug !== pilih.slug)].slice(0, 50);
     tulisTersimpan(idAnak, next);
     setSavedTick(t => t + 1);
@@ -518,10 +530,12 @@ export default function BantuPage() {
     );
   };
 
+  const LABEL_SLOT: Record<Waktu, string> = { pagi: 'Pagi', siang: 'Siang', malam: 'Malam' };
+
   // -- B3/B4: Guide + Action -- (Phase 38: tata letak mockup "Panduan + coba seminggu")
   const Guide = () => {
     if (!pilih) return null;
-    const r = pilih.respons;
+    const r = responsUntukUsia(pilih, usiaBulan);
     const tanam = { stem: '#8FB84A', stemDark: '#6F9E3F', leaf: '#A7C63E', leaf2: '#8FB84A' };
     return (
       <div className="mx-auto w-full max-w-2xl">
@@ -561,24 +575,38 @@ export default function BantuPage() {
           </div>
         )}
 
-        {/* Coba seminggu */}
+        {/* Masukkan ke planner (Phase 43b) */}
         <section className="relative mt-5 overflow-hidden rounded-[28px]" style={{ background: 'linear-gradient(135deg,#FDE3EF 0%,#FBEAF4 48%,#FFF1DC 100%)', border: '2px solid #FBDDEC', boxShadow: '0 22px 48px -40px rgba(90,50,70,.55)' }}>
           <div className="pointer-events-none absolute -bottom-3.5 -right-2.5" style={{ opacity: 0.28 }}><Sprig cfg={{ type: 'daisy', bloom: '#F8B9D4', bloom2: '#FFF1F7', center: '#FFE29A', ...tanam }} w={96} h={136} /></div>
           <div className="relative flex gap-3.5 p-[18px]">
             <Sprig cfg={{ type: 'fivepetal', bloom: '#F06BA8', bloom2: '#FFF1F7', center: '#FFE29A', ...tanam }} w={44} h={66} className="flex-none" />
             <div className="min-w-0 flex-1">
-              <div className="font-nunito text-[11.5px] font-extrabold uppercase" style={{ letterSpacing: '1.2px', color: '#B4477F' }}>Coba seminggu</div>
-              <h2 className="mt-1 font-fredoka text-[20px] font-semibold leading-tight" style={{ color: '#6E3B57' }}>Mau coba ini selama seminggu?</h2>
+              <div className="font-nunito text-[11.5px] font-extrabold uppercase" style={{ letterSpacing: '1.2px', color: '#B4477F' }}>Masukkan ke planner</div>
+              <h2 className="mt-1 font-fredoka text-[20px] font-semibold leading-tight" style={{ color: '#6E3B57' }}>Mau coba langkah ini bersama anak?</h2>
               {coba === 'masuk' ? (
-                <p role="status" className="mt-2 flex items-start gap-2 font-nunito text-[13.5px] font-bold leading-snug" style={{ color: '#3F7A57' }}><Check className="mt-0.5 h-4 w-4 flex-none" aria-hidden /> Sudah masuk ke Untuk dikelola selama 7 hari. Terlihat di Rencana hari ini dan di Kelola.</p>
+                <p role="status" className="mt-2 flex items-start gap-2 font-nunito text-[13.5px] font-bold leading-snug" style={{ color: '#3F7A57' }}><Check className="mt-0.5 h-4 w-4 flex-none" aria-hidden /> Sudah masuk ke {LABEL_SLOT[slotPlanner]} {rutinPlanner ? 'setiap hari' : 'hari ini'}, lengkap dengan langkah-langkahnya. Lihat di Kelola.</p>
               ) : coba === 'lewat' ? (
                 <p className="mt-2 font-nunito text-[13.5px] font-semibold leading-snug" style={{ color: '#6E3B57' }}>Baik. Panduan ini bisa dibuka lagi kapan saja.</p>
               ) : (
                 <>
-                  <p className="mt-1.5 font-nunito text-[13.5px] font-semibold leading-snug" style={{ color: '#6E3B57' }}>Rekah menaruh pengingatnya di rencanamu selama 7 hari, lalu menanyakan kabarmu di hari ke-7.</p>
+                  <p className="mt-1.5 font-nunito text-[13.5px] font-semibold leading-snug" style={{ color: '#6E3B57' }}>Pilih waktunya. Langkah-langkah di atas masuk sebagai checklist di kegiatan itu.</p>
+                  <div role="radiogroup" aria-label="Waktu di planner" className="mt-3 flex flex-wrap gap-2">
+                    {(['pagi', 'siang', 'malam'] as Waktu[]).map(w => (
+                      <button key={w} type="button" role="radio" aria-checked={slotPlanner === w} onClick={() => setSlotPlanner(w)}
+                        className="min-h-[40px] rounded-full px-4 font-nunito text-[14px] font-extrabold"
+                        style={slotPlanner === w ? { background: '#6E3B57', color: '#fff' } : { background: '#fff', color: '#6E3B57', border: '1.5px solid #F2CFE0' }}>
+                        {LABEL_SLOT[w]}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="mt-3 flex min-h-[40px] items-center gap-2.5 font-nunito text-[14px] font-bold" style={{ color: '#6E3B57' }}>
+                    <input type="checkbox" checked={rutinPlanner} onChange={e => setRutinPlanner(e.target.checked)} className="h-5 w-5 accent-[#F0479B]" />
+                    Jadikan rutinitas setiap hari
+                  </label>
+                  {rutinPlanner && <p className="font-nunito text-[12.5px] font-semibold" style={{ color: '#8A5A74' }}>Di hari ke-7 Rekah akan menanyakan kabarmu.</p>}
                   <div className="mt-3 flex flex-col items-start gap-0.5">
                     <button onClick={cobaSeminggu} disabled={coba === 'menyimpan'} className="inline-flex min-h-[48px] items-center justify-center gap-2.5 rounded-full px-[22px] font-nunito text-[15px] font-extrabold text-white" style={{ background: '#F0479B', boxShadow: '0 18px 32px -20px rgba(240,71,155,.95)', opacity: coba === 'menyimpan' ? 0.7 : 1 }}>
-                      <Dot c="#FFE29A" s={8} /> {coba === 'menyimpan' ? 'Menyimpan…' : 'Ya, masukkan ke rencana'}
+                      <Dot c="#FFE29A" s={8} /> {coba === 'menyimpan' ? 'Menyimpan…' : `Masukkan ke ${LABEL_SLOT[slotPlanner]}`}
                     </button>
                     <button onClick={() => setCoba('lewat')} className="inline-flex min-h-[44px] items-center font-nunito text-[14.5px] font-extrabold" style={{ color: '#B4477F' }}>Tidak sekarang</button>
                   </div>

@@ -15,6 +15,8 @@ import { useAnakAktif, useFotoAnak } from '../../../context/AnakContext';
 import { formatUsia } from '../../../types/anak';
 import BotanicalStem, { BotanicalConfig } from '../../../components/BotanicalStem';
 import FlowerMark from '../../../components/FlowerMark';
+import { aktivitasCocokUsiaBulan, idUsiaAktivitas } from '../../../data/learningStrategies';
+import { labelKelompokUsia } from '../../../lib/kelompokUsia';
 
 // ── helpers ─────────────────────────────────────────────────────────────────
 
@@ -40,11 +42,6 @@ function bestAgeRangeId(ageMonths: number): string {
 
 function matchesAgeMonths(minBulan: number, maxBulan: number, ageMonths: number): boolean {
   return ageMonths >= minBulan && ageMonths < maxBulan;
-}
-
-function activityAgeMonthRange(ageId: string): { min: number; max: number } {
-  const range = AGE_RANGES.find(r => r.id === ageId);
-  return { min: range?.min ?? 0, max: range?.max ?? 72 };
 }
 
 // ── SciBox ───────────────────────────────────────────────────────────────────
@@ -78,11 +75,10 @@ function DomainBadge({ domain }: { domain: DomainKey }) {
 
 // ── AgePill ──────────────────────────────────────────────────────────────────
 
-function AgePill({ ageId }: { ageId: string }) {
-  const range = AGE_RANGES.find(r => r.id === ageId);
+function AgePill({ ids }: { ids: string[] }) {
   return (
     <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-700">
-      {range?.label ?? ageId}
+      {labelKelompokUsia(ids)}
     </span>
   );
 }
@@ -143,7 +139,7 @@ export function ActivityCard({ activity, onOpen, onJadwalkan }: { activity: Acti
       <div className="flex flex-1 flex-col" style={{ padding: '20px 22px 22px' }}>
         <button type="button" onClick={onOpen} className="flex flex-col gap-1.5 text-left focus:outline-none">
           <div className="mb-0.5 flex flex-wrap gap-1">
-            <AgePill ageId={activity.ageId} />
+            <AgePill ids={idUsiaAktivitas(activity)} />
             {activity.isDIY && <span className="rounded-full bg-daun/10 px-2 py-0.5 text-[10px] font-bold text-daun">DIY</span>}
           </div>
           <p className="font-fredoka font-bold text-pekat" style={{ fontSize: 22, lineHeight: 1.2 }}>{activity.judul}</p>
@@ -1053,7 +1049,7 @@ function PersonalView({
 
   // All age-matched content (no slice — used for grid + stats)
   const allActivities = useMemo(() =>
-    managedActivities.filter(a => { const { min, max } = activityAgeMonthRange(a.ageId); return ageMonths >= min && ageMonths < max; }),
+    managedActivities.filter(a => aktivitasCocokUsiaBulan(a, ageMonths)),
   [managedActivities, ageMonths]);
   const allPlans = useMemo(() => managedPlans.filter(p => matchesAgeMonths(p.minBulan, p.maxBulan, ageMonths)), [managedPlans, ageMonths]);
   const allTools = useMemo(() => managedTools.filter(t => matchesAgeMonths(t.minBulan, t.maxBulan, ageMonths)), [managedTools, ageMonths]);

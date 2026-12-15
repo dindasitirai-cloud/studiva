@@ -3,6 +3,7 @@
 import { supabase } from './client';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { KontenDraf } from './pipeline';
+import { SEMUA_ID_KELOMPOK, rapikanKelompok, rentangDariKelompok, kelompokDariRentang } from '../kelompokUsia';
 
 const sb = supabase as unknown as SupabaseClient;
 
@@ -19,6 +20,13 @@ export interface ClarifyBantu {
   opsi_keselamatan: string[];
 }
 
+export interface VarianUsiaBantu {
+  kelompok_usia: string[];
+  validasi: string;
+  langkah: string[];
+  yang_diamati: string;
+}
+
 /** Payload satu situasi (isi draf = baris katalog). */
 export interface IsiBantu {
   slug: string;
@@ -30,6 +38,10 @@ export interface IsiBantu {
   /** Rentang usia anak (bulan, inklusif) tempat situasi ini ditampilkan. 0–71 = semua usia. */
   usia_min_bulan: number;
   usia_max_bulan: number;
+  /** Kelompok usia (b03…u56), boleh tidak bersambung; menang atas rentang bila diisi. */
+  kelompok_usia: string[];
+  /** Phase 43b: validasi + langkah per kelompok usia (opsional). */
+  varian_usia: VarianUsiaBantu[];
   clarify: ClarifyBantu[];
   validasi: string;
   langkah: string[];
@@ -52,7 +64,7 @@ export interface DrafBantu extends Omit<KontenDraf, 'isi'> {
 export function isiBantuKosong(): IsiBantu {
   return {
     slug: '', label: '', ringkas: '', kategori: 'perilaku_anak', sensitif_keselamatan: false, urutan: 100,
-    usia_min_bulan: 0, usia_max_bulan: 71,
+    usia_min_bulan: 0, usia_max_bulan: 71, kelompok_usia: [...SEMUA_ID_KELOMPOK], varian_usia: [],
     clarify: [], validasi: '', langkah: ['', ''], yang_diamati: '', kenapa_sederhana: '', kenapa_sumber: '',
   };
 }
@@ -69,6 +81,14 @@ export function rentangUsia(min: unknown, max: unknown): { usia_min_bulan: numbe
   return a <= b ? { usia_min_bulan: a, usia_max_bulan: b } : { usia_min_bulan: b, usia_max_bulan: a };
 }
 
+/** Usia situasi: kelompok (bila ada) menang; konten lama diturunkan dari rentangnya. */
+function usiaBantu(isi: Partial<IsiBantu>): { usia_min_bulan: number; usia_max_bulan: number; kelompok_usia: string[] } {
+  const kel = rapikanKelompok(isi.kelompok_usia);
+  if (kel.length) { const r = rentangDariKelompok(kel); return { usia_min_bulan: r.min, usia_max_bulan: r.max, kelompok_usia: kel }; }
+  const r = rentangUsia(isi.usia_min_bulan, isi.usia_max_bulan);
+  return { ...r, kelompok_usia: kelompokDariRentang(r.usia_min_bulan, r.usia_max_bulan) };
+}
+
 export function normalisasiBantu(isi: Partial<IsiBantu>): IsiBantu {
   const t = (s: unknown) => (typeof s === 'string' ? s.trim() : '');
   const daftar = (a: unknown) => (Array.isArray(a) ? a.map(t).filter(Boolean) : []);
@@ -79,7 +99,10 @@ export function normalisasiBantu(isi: Partial<IsiBantu>): IsiBantu {
     kategori: KATEGORI.includes(isi.kategori as KategoriBantu) ? (isi.kategori as KategoriBantu) : 'perilaku_anak',
     sensitif_keselamatan: !!isi.sensitif_keselamatan,
     urutan: Number.isFinite(Number(isi.urutan)) ? Number(isi.urutan) : 100,
-    ...rentangUsia(isi.usia_min_bulan, isi.usia_max_bulan),
+    ...usiaBantu(isi),
+    varian_usia: (Array.isArray(isi.varian_usia) ? isi.varian_usia : [])
+      .map(v => ({ kelompok_usia: rapikanKelompok(v?.kelompok_usia), validasi: t(v?.validasi), langkah: daftar(v?.langkah), yang_diamati: t(v?.yang_diamati) }))
+      .filter(v => v.kelompok_usia.length || v.langkah.length || v.validasi),
     clarify: (Array.isArray(isi.clarify) ? isi.clarify : [])
       .map(c => {
         const opsi = daftar(c?.opsi);

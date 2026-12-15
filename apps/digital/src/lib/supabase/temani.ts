@@ -6,6 +6,7 @@
 import { supabase } from './client';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { KontenDraf } from './pipeline';
+import { rapikanKelompok, rentangDariKelompok, kelompokDariRentang } from '../kelompokUsia';
 
 // Tabel Temani belum ada di Database types (generated) → klien untyped khusus modul ini.
 const sb = supabase as unknown as SupabaseClient;
@@ -33,6 +34,8 @@ export interface IsiTemani {
   nilai_terkait: string[];
   usia_min_bulan: number;
   usia_max_bulan: number;
+  /** Kelompok usia (b03…u56), boleh tidak bersambung; menang atas rentang bila diisi. */
+  kelompok_usia: string[];
   kebiasaan_utama: string;
   hari: IsiHariTemani[];
 }
@@ -58,9 +61,17 @@ export function hariKosong(n: number): IsiHariTemani {
 
 export function isiKosong(): IsiTemani {
   return {
-    slug: '', judul: '', deskripsi: '', nilai_terkait: [], usia_min_bulan: 12, usia_max_bulan: 36,
+    slug: '', judul: '', deskripsi: '', nilai_terkait: [], usia_min_bulan: 12, usia_max_bulan: 35, kelompok_usia: ['t1218', 't1824', 'u23'],
     kebiasaan_utama: '', hari: [hariKosong(1)],
   };
+}
+
+/** Usia perjalanan: kelompok (bila ada) menang; konten lama diturunkan dari rentangnya. */
+function usiaTemani(isi: Partial<IsiTemani>): { usia_min_bulan: number; usia_max_bulan: number; kelompok_usia: string[] } {
+  const kel = rapikanKelompok(isi.kelompok_usia);
+  if (kel.length) { const r = rentangDariKelompok(kel); return { usia_min_bulan: r.min, usia_max_bulan: r.max, kelompok_usia: kel }; }
+  const a = Number(isi.usia_min_bulan), b = Number(isi.usia_max_bulan);
+  return { usia_min_bulan: a, usia_max_bulan: b, kelompok_usia: Number.isFinite(a) && Number.isFinite(b) && a <= b ? kelompokDariRentang(a, b) : [] };
 }
 
 /** Rapikan payload: trim teks, nomor hari 1..N berurutan. */
@@ -71,8 +82,7 @@ export function normalisasiIsi(isi: IsiTemani): IsiTemani {
     judul: t(isi.judul),
     deskripsi: t(isi.deskripsi),
     nilai_terkait: (isi.nilai_terkait ?? []).map(t).filter(Boolean),
-    usia_min_bulan: Number(isi.usia_min_bulan),
-    usia_max_bulan: Number(isi.usia_max_bulan),
+    ...usiaTemani(isi),
     kebiasaan_utama: t(isi.kebiasaan_utama),
     hari: (isi.hari ?? []).map((h, i) => ({
       hari: i + 1,
@@ -97,7 +107,7 @@ function isiDariDraf(raw: unknown): IsiTemani {
 export function isiDariKatalog(j: JourneyKatalog): IsiTemani {
   return {
     slug: j.slug, judul: j.judul, deskripsi: j.deskripsi, nilai_terkait: [...j.nilai_terkait],
-    usia_min_bulan: j.usia_min_bulan, usia_max_bulan: j.usia_max_bulan, kebiasaan_utama: j.kebiasaan_utama,
+    usia_min_bulan: j.usia_min_bulan, usia_max_bulan: j.usia_max_bulan, kelompok_usia: [...(j.kelompok_usia ?? [])], kebiasaan_utama: j.kebiasaan_utama,
     hari: j.hari.map(h => ({ ...h })),
   };
 }
@@ -122,6 +132,7 @@ export async function muatKatalogTemani(opsi: { sertakanArsip?: boolean } = {}):
       nilai_terkait: r.nilai_terkait ?? [],
       usia_min_bulan: r.usia_min_bulan,
       usia_max_bulan: r.usia_max_bulan,
+      kelompok_usia: r.kelompok_usia?.length ? r.kelompok_usia : kelompokDariRentang(r.usia_min_bulan ?? 0, r.usia_max_bulan ?? 71),
       kebiasaan_utama: r.kebiasaan_utama ?? '',
       status: r.status,
       versi: r.versi,

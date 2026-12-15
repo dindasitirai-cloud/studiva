@@ -5,10 +5,11 @@ import { AlertTriangle } from 'lucide-react';
 import type { KontenDraf } from '../../../lib/supabase/pipeline';
 import { muatKatalogKebiasaan, muatTemplateIrama, normalisasiKebiasaan, isiDariKebiasaan } from '../../../lib/supabase/kebiasaan';
 import type { IsiKebiasaan, KebiasaanTayang } from '../../../lib/supabase/kebiasaan';
-import { TEMPLATE_SEED, labelUsia } from '../../../features/irama-hari/kebiasaanSeed';
+import { TEMPLATE_SEED } from '../../../features/irama-hari/kebiasaanSeed';
 import type { TemplateIrama } from '../../../features/irama-hari/kebiasaanSeed';
 import { bandingkanKeb, periksaKataKeb } from '../../../features/irama-hari/admin/kebiasaanImport';
 import PratinjauKebiasaan from './PratinjauKebiasaan';
+import { labelKelompokUsia } from '../../../lib/kelompokUsia';
 
 export default function TinjauanKebiasaan({ draf }: { draf: KontenDraf }) {
   const isi: IsiKebiasaan = useMemo(() => normalisasiKebiasaan((draf.isi ?? {}) as Partial<IsiKebiasaan>), [draf.isi]);
@@ -30,7 +31,7 @@ export default function TinjauanKebiasaan({ draf }: { draf: KontenDraf }) {
       <div className="flex min-w-0 flex-col gap-3">
         <p className="text-[13px] text-pekat/70">
           <b className="text-pekat">{isi.kategori === 'rutin' ? `Rutin · ${nama(isi.template_key)}` : `Situasional · ${isi.kapan || '—'}`}</b>
-          {' · '}{labelUsia(isi.usia_min_bulan, isi.usia_max_bulan)} · {isi.nilai.join(', ') || '—'}
+          {' · '}{labelKelompokUsia(isi.kelompok_usia)} · {isi.nilai.join(', ') || '—'}
           <span className="ml-2 font-mono text-[11px] text-pekat/40">{isi.id}</span>
         </p>
         {isi.deskripsi && <p className="rounded-xl bg-kanvas px-4 py-2.5 text-[13px] text-pekat/75">{isi.deskripsi}</p>}

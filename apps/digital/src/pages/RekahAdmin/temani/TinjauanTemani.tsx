@@ -8,6 +8,7 @@ import type { IsiTemani, JourneyKatalog } from '../../../lib/supabase/temani';
 import { bandingkan, periksaKata } from '../../../features/temani/admin/temaniImport';
 import { kebiasaanById } from '../../../features/temani/temaniSeed';
 import PratinjauTemani from './PratinjauTemani';
+import { labelKelompokUsia } from '../../../lib/kelompokUsia';
 
 export default function TinjauanTemani({ draf }: { draf: KontenDraf }) {
   const isi: IsiTemani = useMemo(() => {
@@ -29,7 +30,7 @@ export default function TinjauanTemani({ draf }: { draf: KontenDraf }) {
     <div className="grid gap-5 px-5 py-5 md:grid-cols-[minmax(0,1fr)_260px]">
       <div className="flex min-w-0 flex-col gap-3">
         <div className="text-[13px] text-pekat/70">
-          <p><b className="text-pekat">Nilai:</b> {isi.nilai_terkait.join(', ') || '—'} · <b className="text-pekat">Usia:</b> {isi.usia_min_bulan}–{isi.usia_max_bulan} bulan · <b className="text-pekat">{isi.hari.length} hari</b></p>
+          <p><b className="text-pekat">Nilai:</b> {isi.nilai_terkait.join(', ') || '—'} · <b className="text-pekat">Usia:</b> {labelKelompokUsia(isi.kelompok_usia)} · <b className="text-pekat">{isi.hari.length} hari</b></p>
           {isi.deskripsi && <p className="mt-1">{isi.deskripsi}</p>}
         </div>
 

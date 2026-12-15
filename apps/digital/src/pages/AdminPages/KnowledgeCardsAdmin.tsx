@@ -6,6 +6,7 @@ import {
   AGE_RANGES, DOMAIN_MAP, CARDS as STATIC_CARDS,
 } from '@studiva/shared';
 import { api } from '../../api/client';
+import { kartuUntukUsia } from '@studiva/shared';
 // PARKIR: BookCarousel & BookReader removed with Knowledge feature (build 1)
 // TODO: substituci dengan preview admin baru saat fitur Panduan hadir kembali (build 4)
 
@@ -313,7 +314,7 @@ export default function KnowledgeCardsAdmin() {
     const qs = search.toLowerCase();
     return managedCards.filter(c => {
       if (search && !c.title.toLowerCase().includes(qs) && !c.id.toLowerCase().includes(qs)) return false;
-      if (filterAge !== 'all' && c.ageKey !== filterAge) return false;
+      if (filterAge !== 'all' && !kartuUntukUsia(c, filterAge)) return false;
       if (filterDomain !== 'all' && c.domain !== filterDomain) return false;
       const st = c.adminStatus ?? 'published';
       if (filterStatus !== 'all' && st !== filterStatus) return false;

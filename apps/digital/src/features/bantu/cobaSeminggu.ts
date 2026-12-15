@@ -45,6 +45,11 @@ export function mulaiCoba(idAnak: string, slug: string, label: string, mulai: st
   tulisCoba(idAnak, [{ slug, label, mulai }, ...bacaCoba(idAnak).filter(c => c.slug !== slug)]);
 }
 
+/** Phase 43b: catat percobaan saja (panduan sudah masuk planner sebagai rutinitas). */
+export function catatCoba(idAnak: string, slug: string, label: string, mulai: string): void {
+  tulisCoba(idAnak, [{ slug, label, mulai }, ...bacaCoba(idAnak).filter(c => c.slug !== slug)]);
+}
+
 /** Percobaan yang sudah sampai hari ke-7 dan belum ditanya kabarnya. */
 export function cobaPerluDitanya(idAnak: string, hariIni: string): CobaSeminggu | null {
   const batas = dariISO(hariIni).getTime();

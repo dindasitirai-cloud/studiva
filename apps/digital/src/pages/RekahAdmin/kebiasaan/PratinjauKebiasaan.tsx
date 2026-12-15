@@ -6,9 +6,9 @@ import TautanSumber from '../../../components/TautanSumber';
 import { Check } from 'lucide-react';
 import type { IsiKebiasaan } from '../../../lib/supabase/kebiasaan';
 import type { TemplateIrama } from '../../../features/irama-hari/kebiasaanSeed';
-import { labelUsia } from '../../../features/irama-hari/kebiasaanSeed';
 import IlustrasiKegiatan from '../../../features/irama-hari/IlustrasiKegiatan';
 import { BungaNilai } from '../tema/temaAdmin';
+import { labelKelompokUsia } from '../../../lib/kelompokUsia';
 
 const WARNA: Record<string, string> = { pagi: '#F06BA8', siang: '#E9A93B', malam: '#8B6FD6' };
 
@@ -61,7 +61,7 @@ export default function PratinjauKebiasaan({ isi, templates }: { isi: IsiKebiasa
         </div>
       )}
       <p className="text-[12px] leading-relaxed text-pekat/55">
-        Tampil untuk anak usia <b className="text-pekat/75">{labelUsia(isi.usia_min_bulan, isi.usia_max_bulan)}</b>, bila keluarga memilih
+        Tampil untuk anak usia <b className="text-pekat/75">{labelKelompokUsia(isi.kelompok_usia)}</b>, bila keluarga memilih
         {isi.nilai.length ? <> <b className="text-pekat/75">{isi.nilai.join(' atau ')}</b></> : ' (pilih nilai)'} sebagai nilai fokus.
         {isi.deskripsi && <><br /><span className="text-pekat/45">Deskripsi dipakai di Jejak & materi pendamping.</span></>}
         {isi.sumber.trim() && <><br /><span className="text-pekat/60">Sumber: <TautanSumber sumber={isi.sumber} ringkas /></span></>}

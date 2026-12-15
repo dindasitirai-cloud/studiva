@@ -1,4 +1,4 @@
-import { CARDS } from '@studiva/shared';
+import { CARDS, ageKeysKartu } from '@studiva/shared';
 import type { DomainCode } from '@studiva/shared';
 import type { ItemBekal, SubTahapId } from '../bekal';
 import {
@@ -121,7 +121,7 @@ export function adaptPanduan(): HasilPanduan {
       pemilik: 'orangtua',
       sumberId: card.id,
     };
-    items.push({ subTahapId, item });
+    ageKeysKartu(card).forEach(k => { const st = AGE_KEY_TO_SUBTAHAP[k]; if (st) items.push({ subTahapId: st, item }); });
   }
 
   // Laporkan ringkasan penyaringan DK — peringatan informatif, bukan blokir

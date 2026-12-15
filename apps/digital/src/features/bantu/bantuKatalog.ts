@@ -4,9 +4,10 @@
 // bantuSeed.ts agar halaman Bantu tidak kosong.
 import { useSyncExternalStore } from 'react';
 import { BANTU_SITUASI as SEED, OPSI_MEMICU_B5 } from './bantuSeed';
-import type { BantuSituasi } from './bantuSeed';
+import type { BantuSituasi, BantuRespons } from './bantuSeed';
 import { muatKatalogBantu } from '../../lib/supabase/bantu';
 import type { SituasiKatalog } from '../../lib/supabase/bantu';
+import { cocokKelompokUsia, kelompokDariUsia } from '../../lib/kelompokUsia';
 
 let katalog: BantuSituasi[] = SEED;
 let sedangMemuat: Promise<void> | null = null;
@@ -22,7 +23,9 @@ export function dariKatalogBantu(s: SituasiKatalog): BantuSituasi {
     sensitifKeselamatan: s.sensitif_keselamatan,
     usiaMinBulan: s.usia_min_bulan,
     usiaMaxBulan: s.usia_max_bulan,
+    kelompokUsia: s.kelompok_usia,
     status: 'disetujui',
+    varianUsia: s.varian_usia.length ? s.varian_usia.map(v => ({ kelompok: v.kelompok_usia, validasi: v.validasi || undefined, langkah: v.langkah, yangDiamati: v.yang_diamati || undefined })) : undefined,
     clarify: s.clarify.map(c => ({ pertanyaan: c.pertanyaan, opsi: c.opsi, opsiKeselamatan: c.opsi_keselamatan })),
     respons: {
       validasi: s.validasi,
@@ -53,9 +56,7 @@ function berlangganan(fn: () => void) {
 
 /** Situasi yang cocok dengan usia anak (usia tidak diketahui → semua situasi). */
 export function cocokUsiaBantu(s: BantuSituasi, usiaBulan: number | null): boolean {
-  if (usiaBulan === null) return true;
-  const u = Math.min(Math.max(0, usiaBulan), 71);
-  return u >= (s.usiaMinBulan ?? 0) && u <= (s.usiaMaxBulan ?? 71);
+  return cocokKelompokUsia(usiaBulan, s.kelompokUsia, s.usiaMinBulan ?? 0, s.usiaMaxBulan ?? 71);
 }
 
 export function useBantuKatalog(): BantuSituasi[] {
@@ -66,4 +67,13 @@ export function useBantuKatalog(): BantuSituasi[] {
 export function opsiMemicuB5(situasi: BantuSituasi | null, opsi: string): boolean {
   if (OPSI_MEMICU_B5.includes(opsi)) return true;
   return !!situasi?.clarify.some(c => c.opsiKeselamatan?.includes(opsi));
+}
+
+/** Respons sesuai usia anak: versi kelompok usianya bila ada, selain itu respons dasar. */
+export function responsUntukUsia(s: BantuSituasi, usiaBulan: number | null): BantuRespons {
+  if (usiaBulan === null || !s.varianUsia?.length) return s.respons;
+  const id = kelompokDariUsia(Math.min(Math.max(0, usiaBulan), 71)).id;
+  const v = s.varianUsia.find(x => x.kelompok.includes(id));
+  if (!v) return s.respons;
+  return { ...s.respons, validasi: v.validasi || s.respons.validasi, langkah: v.langkah, yangDiamati: v.yangDiamati || s.respons.yangDiamati };
 }

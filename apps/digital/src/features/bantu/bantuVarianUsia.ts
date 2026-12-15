@@ -1,0 +1,226 @@
+// Bantu — versi respons per kelompok usia (Phase 43b). DRAF, menunggu tinjauan Psikolog Fitri.
+// Satu situasi tetap satu kartu; validasi + langkah menyesuaikan kelompok usia anak.
+// Tidak ada versi yang cocok → respons dasar situasi dipakai.
+// Kelompok: bayi (0–12 bln), batita (1–3 thn), prasekolah (3–6 thn).
+
+export interface BantuVarianUsia {
+  /** Kelompok usia (b03…u56) tempat versi ini dipakai. */
+  kelompok: string[];
+  validasi?: string;
+  langkah: string[];
+  yangDiamati?: string;
+}
+
+const BAYI_AWAL = ['b03', 'b36'];
+const BAYI_LANJUT = ['b69', 'b912'];
+const BAYI = [...BAYI_AWAL, ...BAYI_LANJUT];
+const BATITA = ['t1218', 't1824', 'u23'];
+const PRASEKOLAH = ['u34', 'u45', 'u56'];
+
+export const VARIAN_USIA_BANTU: Record<string, BantuVarianUsia[]> = {
+  sulit_tidur: [
+    {
+      kelompok: BAYI_AWAL,
+      validasi: 'Di bulan-bulan awal, bayi memang sering terbangun karena perutnya kecil dan jam tubuhnya masih terbentuk. Kamu tidak sendirian di malam-malam ini.',
+      langkah: [
+        'Perhatikan tanda mengantuk (menguap, menatap kosong, rewel) dan mulai menidurkan saat tanda itu muncul.',
+        'Bedakan siang dan malam: siang terang dan ramai, malam redup dan tenang.',
+        'Saat bangun malam, susui atau tenangkan dengan lampu redup dan suara pelan.',
+        'Tidurkan telentang di kasur datar tanpa bantal, selimut tebal, atau boneka.',
+      ],
+      yangDiamati: 'Tanda mengantuk apa yang paling sering muncul sebelum ia tertidur?',
+    },
+    {
+      kelompok: BAYI_LANJUT,
+      validasi: 'Di usia ini bayi sedang belajar banyak hal baru, seperti duduk dan merangkak, dan itu bisa membuat tidurnya berubah sementara.',
+      langkah: [
+        'Buat urutan singkat yang sama tiap malam: ganti popok, susu, lagu atau doa, lalu lampu redup.',
+        'Letakkan bayi saat mengantuk tapi masih terjaga, agar ia mengenal cara mulai tidur.',
+        'Saat terbangun, tunggu sebentar sambil menenangkan dengan suara sebelum menggendong.',
+        'Beri banyak waktu lantai di siang hari untuk berlatih gerak barunya.',
+      ],
+      yangDiamati: 'Apakah ia lebih mudah tertidur saat urutannya sama tiap malam?',
+    },
+    {
+      kelompok: BATITA,
+      validasi: 'Batita sedang belajar bahwa ia punya kemauan sendiri, termasuk soal tidur. Menawar dan menolak adalah bagian dari itu.',
+      langkah: [
+        'Beri aba-aba sebelum bersiap tidur ("Satu lagu lagi, lalu kita ke kamar").',
+        'Pakai urutan tetap yang bisa ia lihat: mandi, sikat gigi, buku, lampu redup.',
+        'Tawarkan pilihan kecil ("Mau piyama biru atau kuning?") agar ia merasa ikut memutuskan.',
+        'Bila menolak, akui perasaannya lalu tetap tenang pada urutan.',
+      ],
+      yangDiamati: 'Apakah pilihan kecil membuatnya lebih mau ikut urutan tidur?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      validasi: 'Anak prasekolah sering menunda tidur karena masih ingin bermain, atau karena imajinasinya membuat ia cemas di gelap.',
+      langkah: [
+        'Ajak ia membuat gambar urutan malamnya sendiri dan tempel di kamar.',
+        'Sediakan waktu ngobrol singkat sebelum tidur tentang hal yang ia rasakan hari ini.',
+        'Bila ia takut gelap, dengarkan dengan serius dan tawarkan lampu tidur kecil.',
+        'Sepakati jam tidur bersama dan pegang dengan tenang tiap malam.',
+      ],
+      yangDiamati: 'Apakah ngobrol sebelum tidur membuatnya lebih tenang?',
+    },
+  ],
+
+  tidak_mau_makan: [
+    {
+      kelompok: BAYI_LANJUT,
+      validasi: 'Di awal MPASI, bayi sedang berkenalan dengan rasa dan tekstur baru. Menolak, melepeh, atau hanya mencicipi itu bagian dari belajar.',
+      langkah: [
+        'Tawarkan satu atau dua sendok dulu, lalu ikuti tanda kenyangnya (menoleh, menutup mulut).',
+        'Biarkan ia menyentuh dan memegang makanannya, walau berantakan.',
+        'Tawarkan makanan yang sama lagi di hari lain; bayi sering butuh beberapa kali mencoba.',
+        'Makan bersama di meja agar ia melihat orang lain makan dengan santai.',
+      ],
+      yangDiamati: 'Tekstur atau rasa mana yang ia terima lebih mudah?',
+    },
+    {
+      kelompok: BATITA,
+      validasi: 'Batita sering pilih-pilih dan jumlah makannya naik-turun dari hari ke hari. Ini umum di usia ini.',
+      langkah: [
+        'Sajikan porsi kecil dengan satu makanan yang sudah ia kenal.',
+        'Beri ia sendok, garpu kecil, dan gelasnya sendiri.',
+        'Tawarkan pilihan di antara dua ("Mau wortel atau buncis dulu?").',
+        'Akhiri waktu makan dengan tenang, tanpa membujuk atau menjanjikan hadiah.',
+      ],
+      yangDiamati: 'Apakah ia makan lebih banyak saat memegang alat makannya sendiri?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      validasi: 'Anak prasekolah senang punya peran. Makan sering terasa lebih menarik saat ia ikut menyiapkannya.',
+      langkah: [
+        'Ajak ia ikut memilih sayur saat belanja atau mencuci buah.',
+        'Beri tugas kecil di dapur: mengaduk, menuang, menata piring.',
+        'Biarkan ia mengambil sendiri porsinya dari wadah saji.',
+        'Ngobrol tentang hari kalian di meja makan, bukan tentang berapa banyak yang dimakan.',
+      ],
+      yangDiamati: 'Apakah ia lebih mau mencoba makanan yang ia siapkan sendiri?',
+    },
+  ],
+
+  tantrum: [
+    {
+      kelompok: BATITA,
+      validasi: 'Batita merasakan emosi besar tapi kata-katanya masih sedikit. Tantrum adalah cara tubuhnya meluapkan itu, dan kehadiranmu yang tenang adalah yang paling menolong.',
+      langkah: [
+        'Pastikan ia aman, lalu tetap di dekatnya dengan suara pelan.',
+        'Pakai kata sangat singkat: "Kamu marah. Ibu di sini."',
+        'Tunggu reda tanpa menjelaskan panjang atau menawar.',
+        'Setelah tenang, peluk bila ia mau, lalu lanjutkan kegiatan dengan sederhana.',
+      ],
+      yangDiamati: 'Apa pemicu yang paling sering: lapar, lelah, atau pergantian kegiatan?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      validasi: 'Anak prasekolah sudah punya lebih banyak kata, tapi saat emosinya memuncak kata-kata itu sering hilang sesaat. Ia sedang belajar mengelola perasaannya.',
+      langkah: [
+        'Tetap dekat dan tenang, turunkan badan setara mata anak.',
+        'Namai perasaannya dan batasnya: "Kamu kecewa. Mainannya tetap di rak."',
+        'Setelah reda, ajak ia membicarakan apa yang terjadi dengan kata-katanya sendiri.',
+        'Buat bersama "pojok tenang" atau cara menenangkan diri yang bisa ia pakai lain kali.',
+      ],
+      yangDiamati: 'Apakah ia mulai bisa menyebut perasaannya sebelum emosinya memuncak?',
+    },
+  ],
+
+  memukul: [
+    {
+      kelompok: ['b912'],
+      validasi: 'Di usia ini, bayi sering memukul atau menggigit saat menjelajah atau bersemangat. Ia sedang belajar bahwa gerakan itu bisa menyakiti.',
+      langkah: [
+        'Tahan tangannya dengan lembut: "Pelan-pelan, elus saja."',
+        'Tunjukkan gerakan yang lembut dengan tanganmu sendiri.',
+        'Alihkan ke benda yang boleh dipukul atau digigit, seperti gendang atau mainan gigit.',
+        'Tetap tenang; reaksi yang besar bisa membuatnya mengulang untuk melihat responsmu.',
+      ],
+      yangDiamati: 'Apakah ia lebih sering memukul saat bersemangat, lelah, atau tumbuh gigi?',
+    },
+    {
+      kelompok: BATITA,
+      validasi: 'Di usia ini, memukul sering muncul karena kemampuan bahasa belum secepat perasaannya. Ia butuh bantuan untuk menemukan cara lain.',
+      langkah: [
+        'Hentikan dengan lembut dan tegas: tahan tangannya, "Ibu tidak biarkan memukul."',
+        'Namai perasaannya dan tunjukkan cara lain ("Kamu marah. Hentakkan kaki saja.").',
+        'Pastikan yang dipukul aman dan diperhatikan.',
+        'Latih kata singkat di saat tenang, misalnya "stop" atau "punyaku".',
+      ],
+      yangDiamati: 'Apakah ia mulai memakai kata atau gerakan lain saat marah?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      validasi: 'Anak prasekolah sudah mengerti bahwa memukul menyakiti, tapi saat emosi memuncak pengendalian dirinya masih berkembang.',
+      langkah: [
+        'Hentikan dengan tegas dan tenang, lalu pisahkan sejenak bila perlu.',
+        'Setelah reda, ajak ia menceritakan apa yang terjadi dan apa yang ia rasakan.',
+        'Ajak ia memikirkan cara memperbaiki keadaan, misalnya mengambilkan kompres atau menanyakan kabar temannya.',
+        'Latih bersama kalimat untuk saat marah: "Aku tidak suka. Berhenti."',
+      ],
+      yangDiamati: 'Apakah ia mulai memakai kata-kata sebelum tangannya bergerak?',
+    },
+  ],
+
+  konflik_saudara: [
+    {
+      kelompok: BATITA,
+      validasi: 'Kemampuan berbagi tumbuh bertahap; di usia ini yang bisa dilatih adalah bergiliran dengan bantuan orang dewasa.',
+      langkah: [
+        'Pastikan aman lebih dulu dan pisahkan bila ada yang menyakiti.',
+        'Pakai giliran yang jelas: "Kakak dulu sampai lagu selesai, lalu adik."',
+        'Sediakan dua mainan serupa untuk barang yang sering direbutkan.',
+        'Akui perasaan yang menunggu: "Kamu ingin sekali. Sebentar lagi giliranmu."',
+      ],
+      yangDiamati: 'Apakah tanda giliran yang jelas membuat mereka lebih sabar menunggu?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      validasi: 'Anak prasekolah sudah bisa diajak mencari jalan keluar bersama. Konflik adalah kesempatan mereka belajar bernegosiasi.',
+      langkah: [
+        'Pastikan aman, lalu dengarkan cerita masing-masing secara bergantian.',
+        'Ulangi inti keinginan keduanya tanpa menentukan siapa yang salah.',
+        'Tanyakan: "Apa ide kalian supaya dua-duanya bisa main?"',
+        'Bantu mereka mencoba ide itu dan bicarakan lagi bila perlu ide lain.',
+      ],
+      yangDiamati: 'Apakah mereka mulai menawarkan ide sendiri untuk menyelesaikan rebutan?',
+    },
+  ],
+
+  konflik_caregiver: [
+    {
+      kelompok: BAYI,
+      validasi: 'Di tahun pertama, beda pendapat sering muncul soal tidur, menyusu, dan menggendong. Ini wajar, apalagi saat semua sedang lelah.',
+      langkah: [
+        'Bahas berdua jauh dari bayi, saat keduanya cukup istirahat.',
+        'Sepakati satu rutinitas kecil dulu, misalnya urutan sebelum tidur.',
+        'Tulis kesepakatan singkat agar pengasuh lain bisa mengikutinya.',
+        'Tanyakan ke tenaga kesehatan bila beda pendapatnya soal makan atau kesehatan bayi.',
+      ],
+      yangDiamati: 'Apakah bayi lebih tenang saat rutinitasnya sama dari siapa pun yang menemani?',
+    },
+    {
+      kelompok: [...BATITA, ...PRASEKOLAH],
+      langkah: [
+        'Bahas berdua jauh dari anak.',
+        'Sepakati satu aturan kecil yang sama dulu, misalnya soal layar atau camilan.',
+        'Tuangkan sebagai "cara kita" dan sampaikan ke anak bersama-sama.',
+        'Tinjau ulang setelah beberapa hari dan sesuaikan bila perlu.',
+      ],
+    },
+  ],
+
+  saya_mudah_marah: [
+    {
+      kelompok: BAYI,
+      validasi: 'Merawat bayi, apalagi dengan tidur yang terputus, bisa sangat menguras tenaga. Merasa kehilangan sabar bukan berarti kamu orang tua yang buruk.',
+      langkah: [
+        'Bila tangis bayi membuatmu sangat terpancing, letakkan bayi telentang di tempat tidurnya yang aman, lalu menjauh sebentar.',
+        'Jangan pernah mengguncang bayi. Tarik napas beberapa kali di ruangan lain.',
+        'Minta bantuan pasangan atau orang tepercaya untuk bergantian menemani.',
+        'Bila perasaan ini sering muncul dan terasa berat, bicarakan dengan tenaga kesehatan atau profesional.',
+      ],
+      yangDiamati: 'Kapan biasanya rasa lelah itu memuncak, dan siapa yang bisa membantumu di jam itu?',
+    },
+  ],
+};

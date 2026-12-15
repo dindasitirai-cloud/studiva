@@ -5,9 +5,10 @@ import Papa from 'papaparse';
 import { NILAI } from '../../akar-keluarga/content';
 import { normalisasiIsi } from '../../../lib/supabase/temani';
 import type { IsiTemani, IsiHariTemani } from '../../../lib/supabase/temani';
+import { kelompokDariTeks, labelKelompokUsia } from '../../../lib/kelompokUsia';
 
 export const KOLOM = [
-  'slug', 'judul', 'deskripsi', 'nilai_terkait', 'usia_min_bulan', 'usia_max_bulan', 'durasi_hari',
+  'slug', 'judul', 'deskripsi', 'nilai_terkait', 'kelompok_usia', 'usia_min_bulan', 'usia_max_bulan', 'durasi_hari',
   'kebiasaan_utama', 'hari', 'jenis', 'kebiasaan_id', 'fokus_hari', 'script', 'kenapa_sederhana',
   'kenapa_evidence', 'kenapa_sumber', 'yang_diamati',
 ] as const;
@@ -65,7 +66,8 @@ export function periksaKelengkapan(isi: IsiTemani): string[] {
   if (!isi.nilai_terkait.length) out.push('Pilih minimal satu nilai.');
   isi.nilai_terkait.forEach(n => { if (!(NILAI as readonly string[]).includes(n)) out.push(`Nilai "${n}" tidak ada di daftar 12 nilai.`); });
   const a = isi.usia_min_bulan, b = isi.usia_max_bulan;
-  if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b > 72 || a > b) out.push('Rentang usia belum benar (0–72 bulan, minimal ≤ maksimal).');
+  if (!isi.kelompok_usia.length) out.push('Pilih minimal satu kelompok usia.');
+  else if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0 || b > 72 || a > b) out.push('Rentang usia belum benar (0–72 bulan, minimal ≤ maksimal).');
   if (isi.kebiasaan_utama && !POLA_KB.test(isi.kebiasaan_utama)) out.push('Kebiasaan yang diadopsi perlu berformat kb-000.');
   if (!isi.hari.length) out.push('Tambahkan minimal satu hari.');
   if (isi.hari.length > 30) out.push('Maksimal 30 hari per perjalanan.');
@@ -160,9 +162,12 @@ export function validasiImport(data: Baris[]): GrupImport[] {
     nilai.forEach(n => { if (!(NILAI as readonly string[]).includes(n)) E.push(`Nilai "${n}" tidak ada di daftar 12 nilai.`); });
     if (!nilai.length) W.push('nilai_terkait kosong — perjalanan tidak akan muncul di saran berbasis nilai.');
 
+    const kel = kelompokDariTeks(h.kelompok_usia);
+    kel.takDikenal.forEach(x => E.push(`Kelompok usia "${x}" tidak dikenal. Pakai mis. u34 atau 3–4 thn.`));
     const umin = h.usia_min_bulan ? Number(h.usia_min_bulan) : NaN;
     const umax = h.usia_max_bulan ? Number(h.usia_max_bulan) : NaN;
-    if (Number.isNaN(umin) || Number.isNaN(umax)) E.push('Usia minimal & maksimal (bulan) wajib diisi dengan angka.');
+    if (kel.ids.length) { /* kelompok_usia menang atas usia_min/max */ }
+    else if (Number.isNaN(umin) || Number.isNaN(umax)) E.push('Usia minimal & maksimal (bulan) wajib diisi dengan angka.');
     else if (umin < 0 || umax > 72) E.push('Usia berada di luar 0–72 bulan.');
     else if (umin > umax) E.push(`usia_min_bulan (${umin}) lebih besar dari usia_max_bulan (${umax}).`);
     if (h.kebiasaan_utama && !POLA_KB.test(h.kebiasaan_utama)) E.push(`kebiasaan_utama "${h.kebiasaan_utama}" tidak berformat kb-000.`);
@@ -196,7 +201,7 @@ export function validasiImport(data: Baris[]): GrupImport[] {
 
     const isi = normalisasiIsi({
       slug, judul: h.judul ?? '', deskripsi: h.deskripsi ?? '', nilai_terkait: nilai,
-      usia_min_bulan: umin, usia_max_bulan: umax, kebiasaan_utama: h.kebiasaan_utama ?? '', hari,
+      usia_min_bulan: umin, usia_max_bulan: umax, kelompok_usia: kel.ids, kebiasaan_utama: h.kebiasaan_utama ?? '', hari,
     });
     periksaKata(isi).forEach(k => W.push(`Kata yang perlu ditinjau — ${k}.`));
     return { slug, judul: h.judul || '(tanpa judul)', isi, galat: E, catatan: W };
@@ -215,7 +220,7 @@ export function keCSV(daftar: IsiTemani[]): string {
     };
     if (i === 0) Object.assign(r, {
       judul: j.judul, deskripsi: j.deskripsi, nilai_terkait: j.nilai_terkait.join(';'),
-      usia_min_bulan: j.usia_min_bulan, usia_max_bulan: j.usia_max_bulan, durasi_hari: j.hari.length,
+      kelompok_usia: j.kelompok_usia.join(';'), usia_min_bulan: j.usia_min_bulan, usia_max_bulan: j.usia_max_bulan, durasi_hari: j.hari.length,
       kebiasaan_utama: j.kebiasaan_utama,
     });
     rows.push(KOLOM.map(k => String(r[k] ?? '')));
@@ -243,7 +248,7 @@ export function bandingkan(lama: IsiTemani, baru: IsiTemani): Beda[] {
   cek('Slug', lama.slug, baru.slug);
   cek('Deskripsi', lama.deskripsi, baru.deskripsi);
   cek('Nilai', lama.nilai_terkait, baru.nilai_terkait);
-  cek('Usia (bulan)', `${lama.usia_min_bulan}–${lama.usia_max_bulan}`, `${baru.usia_min_bulan}–${baru.usia_max_bulan}`);
+  cek('Usia anak', labelKelompokUsia(lama.kelompok_usia), labelKelompokUsia(baru.kelompok_usia));
   cek('Kebiasaan diadopsi', lama.kebiasaan_utama, baru.kebiasaan_utama);
   const label: Array<[keyof IsiHariTemani, string]> = [
     ['jenis', 'jenis'], ['kebiasaan_id', 'kebiasaan_id'], ['fokus_hari', 'fokus'], ['script', 'contoh kalimat'],

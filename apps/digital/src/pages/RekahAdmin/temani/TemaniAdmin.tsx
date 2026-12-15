@@ -20,12 +20,14 @@ import {
   bacaFileImport, validasiImport, periksaKelengkapan, periksaKata, keCSV, unduhTeks,
 } from '../../../features/temani/admin/temaniImport';
 import type { GrupImport } from '../../../features/temani/admin/temaniImport';
+import { labelKelompokUsia, kelompokDariRentang } from '../../../lib/kelompokUsia';
 
 /** Seed lama (temaniSeed.ts) → payload draf, agar bisa ditinjau & ditayangkan lewat pipeline. */
 function isiDariSeed(j: TemaniJourney): IsiTemani {
   return {
     slug: j.slug, judul: j.judul, deskripsi: j.deskripsi, nilai_terkait: [...j.nilaiTerkait],
-    usia_min_bulan: j.usiaMinBulan, usia_max_bulan: j.usiaMaxBulan, kebiasaan_utama: j.kebiasaanUtama ?? '',
+    usia_min_bulan: j.usiaMinBulan, usia_max_bulan: j.usiaMaxBulan,
+    kelompok_usia: j.kelompokUsia?.length ? j.kelompokUsia : kelompokDariRentang(j.usiaMinBulan, j.usiaMaxBulan), kebiasaan_utama: j.kebiasaanUtama ?? '',
     hari: j.hari.map((h, i) => ({
       hari: i + 1, jenis: h.jenis ?? 'perancah', kebiasaan_id: h.kebiasaanId ?? '', fokus_hari: h.fokus,
       script: h.script ?? '', kenapa_sederhana: h.kenapaSederhana ?? '', kenapa_evidence: h.kenapaEvidence ?? '',
@@ -56,10 +58,6 @@ const WARNA: Record<Status, string> = {
 function statusBaris(b: Baris): Status {
   if (b.draf) return b.draf.status as Status;
   return (b.live?.status ?? 'draf') as Status;
-}
-function usia(a: number, b: number) {
-  const f = (m: number) => (m >= 24 && m % 12 === 0 ? `${m / 12} th` : `${m} bl`);
-  return `${f(a)} – ${f(b)}`;
 }
 const btnKecil = 'inline-flex items-center gap-1 rounded-full border border-rekah/20 bg-white px-3 py-1.5 text-[12px] font-semibold text-pekat/70 transition hover:border-rekah/50 disabled:opacity-40';
 
@@ -322,7 +320,7 @@ export default function TemaniAdmin() {
                             {b.isi.nilai_terkait.map(n => <span key={n} className="rounded-md bg-langit/20 px-2 py-0.5 text-[11px] font-semibold text-pekat/70">{n}</span>)}
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-3 py-3.5 text-[13px] tabular-nums text-pekat/60">{usia(b.isi.usia_min_bulan, b.isi.usia_max_bulan)}</td>
+                        <td className="whitespace-nowrap px-3 py-3.5 text-[13px] tabular-nums text-pekat/60">{labelKelompokUsia(b.isi.kelompok_usia)}</td>
                         <td className="px-3 py-3.5 text-[13px] tabular-nums text-pekat/60">{b.isi.hari.length}</td>
                         <td className="px-3 py-3.5">
                           <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ${WARNA[s]}`}>

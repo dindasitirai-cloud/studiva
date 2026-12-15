@@ -37,6 +37,8 @@ import { COPY_TAG } from './kehidupanData';
 import type { KnowledgeCard, DomainCode } from '@studiva/shared';
 import type { TemaniJourney } from '../temani/temaniSeed';
 import type { Item, Waktu, Store } from './dayPlanData';
+import { aktivitasUntukKelompok } from '../../data/learningStrategies';
+import { kartuUntukUsia } from '@studiva/shared';
 
 /** Kegiatan template yang menerima saran Ajak Main pilihan Rekah. */
 export const KEG_SARAN_REKAH = 'main';
@@ -126,7 +128,7 @@ export function kurasiMainBersama(k: KonteksKurasi): Item[] {
   // Sama dengan Bekal Ajak Main: tahun pertama memakai sub tahap usia (b03/b36/b69/b912).
   const band = k.usiaBulan < 12 ? new Set<string>([resolveSubUsia(k.usiaBulan)]) : bandAjakMain(k.usiaBulan);
   const sudah = k.sudahAda ?? new Set<string>();
-  let kolam = tanpaDiganti(k.kegiatan.filter(a => band.has(a.ageId) && !sudah.has(a.judul.trim().toLowerCase())), a => `${AWALAN_REKAH}${a.id}`, k.hindari);
+  let kolam = tanpaDiganti(k.kegiatan.filter(a => aktivitasUntukKelompok(a, band) && !sudah.has(a.judul.trim().toLowerCase())), a => `${AWALAN_REKAH}${a.id}`, k.hindari);
   // Phase 25: saring konten yang mengandung alergen yang dihindari (konten tak-bertag tak terpengaruh).
   if (k.hindariAlergen && k.hindariAlergen.size > 0) kolam = kolam.filter(a => !kontenKenaAlergi(a.meta?.allergens, k.hindariAlergen!));
   if (kolam.length === 0) return [];
@@ -259,7 +261,7 @@ export function kurasiWawasan(k: KonteksWawasan): SaranPapan[] {
   const usia = kunciUsiaWawasan(k.usiaBulan);
   const sudah = k.sudahAda ?? new Set<string>();
   const kolam = tanpaDiganti([...k.kartu]
-    .filter(c => usia.has(c.ageKey) && !!c.summary && c.domain !== 'DK' && !c.isMedical && !sudah.has(c.title.trim().toLowerCase()))
+    .filter(c => kartuUntukUsia(c, usia) && !!c.summary && c.domain !== 'DK' && !c.isMedical && !sudah.has(c.title.trim().toLowerCase()))
     .sort((a, b) => a.id.localeCompare(b.id)), c => `${AWALAN_REKAH}wt-${c.id}`, k.hindari);
   if (kolam.length === 0) return [];
 

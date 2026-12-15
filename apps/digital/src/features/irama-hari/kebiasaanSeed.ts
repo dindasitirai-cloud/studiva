@@ -13,6 +13,7 @@ import { MATERI } from '../akar-keluarga/content';
 import type { NilaiAkar } from '../akar-keluarga/content';
 import type { IkonKey } from './susunanDefault';
 import { MOMEN_SEHARI_HARI } from './momenSehariHari';
+import { SEMUA_ID_KELOMPOK, rentangDariKelompok } from '../../lib/kelompokUsia';
 
 export type Waktu = 'pagi' | 'siang' | 'malam';
 export type KategoriKebiasaan = 'rutin' | 'situasional';
@@ -37,6 +38,8 @@ export interface KebiasaanKatalog {
   nilai: NilaiAkar[];
   usia_min_bulan: number;
   usia_max_bulan: number;
+  /** Kelompok usia (b03…u56), boleh tidak bersambung. Kosong → pakai rentang usia_min/max. */
+  kelompok_usia?: string[];
   kategori: KategoriKebiasaan;
   template_key: string | null;
   kapan: string | null;
@@ -189,10 +192,38 @@ const BAWAAN: Baris[] = [
   { id: 'sit-4', judul: 'Berani coba hal baru',          nilai: ['Keberanian'], kategori: 'situasional', template_key: null, kapan: 'saat ragu',           urutan: 10 },
 ];
 
+/**
+ * Kelompok usia kebiasaan bawaan (Phase 43, menunggu persetujuan). Sebelumnya semuanya 0–71.
+ * Tidak tercantum = semua usia. Sama persis dengan UPDATE di migrasi 037.
+ */
+const DARI = (id: string) => SEMUA_ID_KELOMPOK.slice(SEMUA_ID_KELOMPOK.indexOf(id));
+export const KELOMPOK_BAWAAN: Record<string, string[]> = {
+  'kbd-sarap-1': DARI('b69'),   // cuci tangan sebelum makan — mulai MPASI, dicucikan dulu
+  'kbd-sarap-2': DARI('t1218'), // ucap terima kasih — dicontohkan sejak kata pertama
+  'kbd-mandi-1': DARI('t1824'), // coba pakai baju sendiri
+  'kbd-main-1':  DARI('t1824'), // bermain bergiliran
+  'kbd-main-2':  DARI('t1824'), // tunjukkan perasaan teman
+  'kbd-msiang-1': DARI('b69'),  // makan sendiri — finger food
+  'kbd-mmalam-1': DARI('t1824'),// bantu siapkan meja
+  'kbd-beres-1': DARI('t1218'), // rapikan mainan sendiri
+  'kbd-tidur-1': DARI('t1824'), // sikat gigi sendiri (orang tua menuntaskan)
+  'msh-002': DARI('t1824'),     // tunjukkan perasaan orang lain
+  'msh-003': DARI('u23'),       // hargai saat ia bercerita
+  'msh-004': DARI('b36'),       // permainan sederhana bersama
+  'sit-2': DARI('u34'),         // berbagi mainan (di bawah 3 thn: bergiliran)
+  'sit-3': DARI('u23'),         // minta maaf saat berbuat salah (2 thn: dicontohkan)
+  'sit-4': DARI('t1218'),       // berani coba hal baru
+};
+
 function bangunSeed(): KebiasaanKatalog[] {
-  const out: KebiasaanKatalog[] = BAWAAN.map(b => ({
-    deskripsi: '', usia_min_bulan: 0, usia_max_bulan: USIA_MAKS, status: 'tayang', sumber: sumberUntuk(b.id), ...b,
-  } as KebiasaanKatalog));
+  const out: KebiasaanKatalog[] = BAWAAN.map(b => {
+    const kel = KELOMPOK_BAWAAN[b.id] ?? [...SEMUA_ID_KELOMPOK];
+    const r = rentangDariKelompok(kel);
+    return {
+      deskripsi: '', status: 'tayang', sumber: sumberUntuk(b.id), ...b,
+      usia_min_bulan: r.min, usia_max_bulan: r.max, kelompok_usia: kel,
+    } as KebiasaanKatalog;
+  });
   MATERI.forEach((band, i) => {
     const u = BAND_USIA[i];
     band.forEach(m => {

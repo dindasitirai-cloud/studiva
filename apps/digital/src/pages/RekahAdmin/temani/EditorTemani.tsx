@@ -19,6 +19,8 @@ import {
 import type { IsiTemani, IsiHariTemani, DrafTemani, JourneyKatalog } from '../../../lib/supabase/temani';
 import { periksaKata, periksaKelengkapan } from '../../../features/temani/admin/temaniImport';
 import PratinjauTemani from './PratinjauTemani';
+import PilihKelompokUsia from '../../../components/PilihKelompokUsia';
+import { rentangDariKelompok } from '../../../lib/kelompokUsia';
 
 const input = 'w-full rounded-xl border border-rekah/15 bg-white px-3.5 py-2.5 text-[14px] text-pekat placeholder:text-pekat/30 focus:border-rekah focus:outline-none focus:ring-2 focus:ring-rekah/20 disabled:bg-pekat/5 disabled:text-pekat/50';
 
@@ -225,13 +227,11 @@ export default function EditorTemani() {
                 ))}
               </div>
             </div>
+            <Kolom label="Usia anak" htmlFor="t-usia" bantuan="Boleh pilih lebih dari satu kelompok, termasuk yang tidak bersambung.">
+              <PilihKelompokUsia id="t-usia" nilai={isi.kelompok_usia} disabled={!bisaDiubah}
+                onUbah={ids => { const r = rentangDariKelompok(ids); setIsi(p => ({ ...p, kelompok_usia: ids, usia_min_bulan: r.min, usia_max_bulan: r.max })); }} />
+            </Kolom>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Kolom label="Usia minimal (bulan)" htmlFor="t-umin">
-                <input id="t-umin" type="number" min={0} max={72} className={input} value={Number.isFinite(isi.usia_min_bulan) ? isi.usia_min_bulan : ''} disabled={!bisaDiubah} onChange={e => atur('usia_min_bulan', e.target.value === '' ? NaN : Number(e.target.value))} />
-              </Kolom>
-              <Kolom label="Usia maksimal (bulan)" htmlFor="t-umax">
-                <input id="t-umax" type="number" min={0} max={72} className={input} value={Number.isFinite(isi.usia_max_bulan) ? isi.usia_max_bulan : ''} disabled={!bisaDiubah} onChange={e => atur('usia_max_bulan', e.target.value === '' ? NaN : Number(e.target.value))} />
-              </Kolom>
               <Kolom label="Kebiasaan diadopsi di akhir" htmlFor="t-kbu" bantuan={isi.kebiasaan_utama ? (kebiasaanById(isi.kebiasaan_utama)?.judul ?? 'kb-id belum dikenali') : 'Opsional, mis. kb-030'}>
                 <input id="t-kbu" className={`${input} font-mono`} value={isi.kebiasaan_utama} disabled={!bisaDiubah} onChange={e => atur('kebiasaan_utama', e.target.value.trim())} placeholder="kb-030" />
               </Kolom>

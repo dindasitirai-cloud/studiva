@@ -64,7 +64,10 @@ export interface ScientificData {
 }
 export interface KnowledgeCard {
     id: string;
+    /** Rentang usia utama (= ageKeys[0] bila ageKeys diisi). */
     ageKey: AgeKey;
+    /** Phase 43: rentang usia lain (boleh tidak bersambung). Kosong = hanya ageKey. */
+    ageKeys?: AgeKey[];
     domain: DomainCode;
     title: string;
     photo: {
@@ -87,6 +90,10 @@ export interface KnowledgeCard {
 }
 /** Derived content-fill status — NOT stored as data, computed from field presence. */
 export type CardContentStatus = 'segera-hadir' | 'ringkasan-saja' | 'lengkap';
+/** Semua rentang usia sebuah kartu (ageKeys bila diisi, selain itu [ageKey]). */
+export declare function ageKeysKartu(c: Pick<KnowledgeCard, 'ageKey' | 'ageKeys'>): AgeKey[];
+/** Kartu tampil untuk salah satu rentang usia di `keys`. */
+export declare function kartuUntukUsia(c: Pick<KnowledgeCard, 'ageKey' | 'ageKeys'>, keys: string | ReadonlySet<string>): boolean;
 export declare function getCardContentStatus(card: KnowledgeCard): CardContentStatus;
 export declare const AGE_RANGES: {
     key: AgeKey;

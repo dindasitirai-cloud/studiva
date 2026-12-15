@@ -4,9 +4,10 @@
 // tujuan, deskripsi, domain, dan tag nilai kegiatan — dibatasi ke usia anak.
 // Pencocokan sederhana berbasis kata (bukan AI), transparan & deterministik.
 // =============================================================
-import { ACTIVITIES, AGE_RANGES, DOMAIN_META } from '../../data/learningStrategies';
+import { ACTIVITIES, DOMAIN_META } from '../../data/learningStrategies';
 import type { Activity } from '../../data/learningStrategies';
 import { TAG_NILAI } from '../../data/tagNilai';
+import { aktivitasCocokUsiaBulan } from '../../data/learningStrategies';
 
 const STOPWORDS = new Set<string>([
   'dan', 'yang', 'untuk', 'saya', 'anak', 'sudah', 'mulai', 'bisa', 'akan', 'dengan',
@@ -25,9 +26,7 @@ function tokenize(teks: string): string[] {
 }
 
 function sesuaiUsia(a: Activity, usiaBulan: number): boolean {
-  const r = AGE_RANGES.find(x => x.id === a.ageId);
-  if (!r) return true;
-  return usiaBulan >= r.min && usiaBulan < r.max;
+  return aktivitasCocokUsiaBulan(a, usiaBulan);
 }
 
 function terpublikasi(a: Activity): boolean {

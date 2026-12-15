@@ -20,7 +20,7 @@ import {
 } from '../../../lib/supabase/kebiasaan';
 import type { DrafKebiasaan, IsiKebiasaan, KebiasaanTayang } from '../../../lib/supabase/kebiasaan';
 import {
-  TEMPLATE_SEED, KEBIASAAN_SEED, BAND_USIA, IKON_TEMPLATE, LABEL_WAKTU, labelUsia,
+  TEMPLATE_SEED, KEBIASAAN_SEED, BAND_USIA, IKON_TEMPLATE, LABEL_WAKTU,
 } from '../../../features/irama-hari/kebiasaanSeed';
 import type { TemplateIrama, Waktu, KategoriKebiasaan } from '../../../features/irama-hari/kebiasaanSeed';
 import { muatUlangKatalogIrama } from '../../../features/irama-hari/iramaKatalog';
@@ -30,6 +30,7 @@ import {
 } from '../../../features/irama-hari/admin/kebiasaanImport';
 import type { BarisImportKeb } from '../../../features/irama-hari/admin/kebiasaanImport';
 import { unduhTeks } from '../../../features/temani/admin/temaniImport';
+import { labelKelompokUsia, KELOMPOK_USIA } from '../../../lib/kelompokUsia';
 
 const URL_TEMPLATE = '/templates/Rekah_Template_Import_Kebiasaan_v1.xlsx';
 const DRAF_TERBUKA = ['draf', 'diajukan', 'disetujui', 'ditolak'];
@@ -114,7 +115,7 @@ export default function KebiasaanAdmin() {
     const s = statusBaris(b);
     if (fStatus === 'aktif' ? s === 'diarsipkan' : s !== fStatus) return false;
     if (fNilai !== 'semua' && !b.isi.nilai.includes(fNilai)) return false;
-    if (fUsia >= 0) { const u = BAND_USIA[fUsia]; if (b.isi.usia_max_bulan < u.min || b.isi.usia_min_bulan > u.max) return false; }
+    if (fUsia >= 0 && !(b.isi.kelompok_usia ?? []).includes(KELOMPOK_USIA[fUsia].id)) return false;
     if (q && !`${b.isi.judul} ${b.isi.id} ${b.isi.deskripsi} ${b.isi.kapan ?? ''}`.toLowerCase().includes(q.toLowerCase())) return false;
     return true;
   };
@@ -184,7 +185,7 @@ export default function KebiasaanAdmin() {
           {b.isi.deskripsi && <p className="mt-0.5 text-[12.5px] leading-snug text-pekat/60">{b.isi.deskripsi}</p>}
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {b.isi.kategori === 'situasional' && <span className="rounded-full bg-kuning/60 px-2 py-0.5 text-[11px] font-bold text-pekat"><Zap className="-mt-0.5 mr-0.5 inline h-3 w-3" />{b.isi.kapan || 'kapan saja'}</span>}
-            <span className="rounded-full bg-langit/20 px-2 py-0.5 text-[11px] font-semibold text-pekat/75">{labelUsia(b.isi.usia_min_bulan, b.isi.usia_max_bulan)}</span>
+            <span className="rounded-full bg-langit/20 px-2 py-0.5 text-[11px] font-semibold text-pekat/75">{labelKelompokUsia(b.isi.kelompok_usia)}</span>
             {b.isi.nilai.map(n => <span key={n} className="rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: T.tint, color: T.teks }}>{n}</span>)}
             <span className="font-mono text-[10.5px] text-pekat/35">{b.isi.id}</span>
           </div>
@@ -663,7 +664,7 @@ function PanelImport({ baris, drafs, uid, kunciTemplate, namaKegiatan, idBaru, o
                 <div>
                   <b className="text-[14px] text-pekat">{g.isi.judul || '(tanpa judul)'}</b>
                   <span className="ml-2 font-mono text-[12px] text-pekat/40">{g.isi.id || 'ID baru'} · baris {g.baris}</span>
-                  <span className="ml-2 text-[12px] text-pekat/55">{g.isi.kategori === 'rutin' ? `Rutin · ${namaKegiatan(g.isi.template_key)}` : `Situasional · ${g.isi.kapan || '—'}`} · {labelUsia(g.isi.usia_min_bulan, g.isi.usia_max_bulan)}</span>
+                  <span className="ml-2 text-[12px] text-pekat/55">{g.isi.kategori === 'rutin' ? `Rutin · ${namaKegiatan(g.isi.template_key)}` : `Situasional · ${g.isi.kapan || '—'}`} · {labelKelompokUsia(g.isi.kelompok_usia)}</span>
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${g.galat.length ? 'bg-rekah/15 text-rekah-tua' : g.catatan.length ? 'bg-madu/20 text-pekat' : 'bg-daun/15 text-daun'}`}>
                   {g.galat.length ? `${g.galat.length} kesalahan · dilewati` : g.catatan.length ? `${g.catatan.length} catatan` : 'Siap'}

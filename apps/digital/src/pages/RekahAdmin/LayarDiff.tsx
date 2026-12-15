@@ -8,7 +8,7 @@ import {
 } from '../../lib/supabase/pipeline';
 import { pindaiFields } from '../../lib/pemindaiKata';
 import { api } from '../../api/client';
-import { KnowledgeCard, AgeKey, DomainCode } from '@studiva/shared';
+import { KnowledgeCard, AgeKey, DomainCode, DOMAIN_MAP } from '@studiva/shared';
 import PreviewBuku from '../AdminPages/PreviewBuku';
 import TinjauanTemani from './temani/TinjauanTemani';
 import TinjauanBantu from './bantu/TinjauanBantu';
@@ -28,6 +28,9 @@ import { TEMA, BungaNilai } from './tema/temaAdmin';
 import KebunFlat from './peninjau/KebunFlat';
 import { TEMA_JENIS } from './peninjau/BerandaPeninjau';
 import { PERIKSA_UMUM, PERIKSA_JENIS, CATATAN_CEPAT, LABEL_TINDAKAN, lamaMenunggu } from './peninjau/panduanTinjauan';
+import { labelKelompokUsia, idDariAgeKey } from '../../lib/kelompokUsia';
+import { idUsiaAktivitas, DOMAIN_META } from '../../data/learningStrategies';
+import type { DomainKey } from '../../data/learningStrategies';
 
 // ── Konversi draf panduan_tumbuh → KnowledgeCard untuk preview ───────────────
 
@@ -41,6 +44,7 @@ function drafToCard(draf: KontenDraf): KnowledgeCard | null {
   return {
     id: String(isi.slug ?? 'preview'),
     ageKey: (isi.age_key as AgeKey) ?? '0-3m',
+    ageKeys: Array.isArray(isi.age_keys) ? (isi.age_keys as AgeKey[]) : undefined,
     domain: (isi.domain as DomainCode) ?? 'FM',
     title: String(isi.title ?? ''),
     photo: {
@@ -63,6 +67,12 @@ function drafToCard(draf: KontenDraf): KnowledgeCard | null {
     },
     sources: Array.isArray(isi.sources) ? (isi.sources as unknown[]).map(String) : [],
   };
+}
+
+/** Label usia kartu Wawasan dari isi draf (age_keys bila ada, selain itu age_key). */
+function labelUsiaKartu(isi: Record<string, unknown>): string {
+  const keys = Array.isArray(isi.age_keys) && isi.age_keys.length ? (isi.age_keys as string[]) : [String(isi.age_key ?? '')];
+  return labelKelompokUsia(keys.map(k => idDariAgeKey(k) ?? k));
 }
 
 // ── Komponen tampilan field ───────────────────────────────────────────────────
@@ -115,8 +125,8 @@ function PratampilanIsi({ draf }: { draf: KontenDraf }) {
     return (
       <>
         <Baris label="Judul" nilai={isi.title} />
-        <Baris label="Usia" nilai={isi.age_key} />
-        <Baris label="Domain" nilai={isi.domain} />
+        <Baris label="Usia" nilai={labelUsiaKartu(isi)} />
+        <Baris label="Domain" nilai={DOMAIN_MAP[isi.domain as DomainCode]?.label ?? isi.domain} />
         <Baris label="Terjadi" nilai={isi.terjadi} />
         <Baris label="Penting" nilai={isi.penting} />
         <Baris label="Yang dilakukan" nilai={isi.lakukan} />
@@ -142,8 +152,8 @@ function PratampilanIsi({ draf }: { draf: KontenDraf }) {
     <>
       <Baris label="Judul" nilai={isi.judul} />
       <Baris label="Deskripsi" nilai={isi.deskripsi} />
-      <Baris label="Usia" nilai={isi.ageId} />
-      <Baris label="Domain" nilai={isi.domain} />
+      <Baris label="Usia" nilai={labelKelompokUsia(idUsiaAktivitas({ ageId: String(isi.ageId ?? ''), ageIds: Array.isArray(isi.ageIds) ? (isi.ageIds as string[]) : undefined }))} />
+      <Baris label="Domain" nilai={Array.isArray(isi.domain) ? (isi.domain as DomainKey[]).map(d => DOMAIN_META[d]?.label ?? d) : isi.domain} />
       <Baris label="Durasi (menit)" nilai={isi.durasiMenit} />
       <Baris label="Tujuan" nilai={isi.tujuan} />
       <Baris label="Langkah" nilai={isi.langkah} />

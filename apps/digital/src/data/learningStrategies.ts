@@ -65,7 +65,10 @@ export interface Activity {
   id: number;
   icon: string;
   judul: string;
+  /** Kelompok usia utama (= ageIds[0] bila ageIds diisi). */
   ageId: string;
+  /** Phase 43: kelompok usia lain (boleh tidak bersambung). Kosong = hanya ageId. */
+  ageIds?: string[];
   domain: DomainKey[];
   durasiMenit: number;
   isDIY: boolean;
@@ -166,6 +169,25 @@ export const AGE_RANGES = [
   { id: 'u45',   label: '4-5 thn',   min: 48, max: 60 },
   { id: 'u56',   label: '5-6 thn',   min: 60, max: 72 },
 ];
+
+/** Semua kelompok usia sebuah aktivitas (ageIds bila diisi, selain itu [ageId]). */
+export function idUsiaAktivitas(a: Pick<Activity, 'ageId' | 'ageIds'>): string[] {
+  return a.ageIds && a.ageIds.length > 0 ? a.ageIds : a.ageId ? [a.ageId] : [];
+}
+
+/** Aktivitas tampil untuk salah satu kelompok usia di `ids`. */
+export function aktivitasUntukKelompok(a: Pick<Activity, 'ageId' | 'ageIds'>, ids: string | ReadonlySet<string>): boolean {
+  const daftar = idUsiaAktivitas(a);
+  return typeof ids === 'string' ? daftar.includes(ids) : daftar.some(id => ids.has(id));
+}
+
+/** Aktivitas cocok untuk usia anak (bulan); tanpa kelompok usia = semua usia. */
+export function aktivitasCocokUsiaBulan(a: Pick<Activity, 'ageId' | 'ageIds'>, usiaBulan: number): boolean {
+  const daftar = idUsiaAktivitas(a);
+  if (daftar.length === 0) return true;
+  return daftar.some(id => { const r = AGE_RANGES.find(x => x.id === id); return !r || (usiaBulan >= r.min && usiaBulan < r.max); });
+}
+
 
 export const ACTIVITIES: Activity[] = [
   // ── 0-3 bulan ──────────────────────────────────────────────────────────────

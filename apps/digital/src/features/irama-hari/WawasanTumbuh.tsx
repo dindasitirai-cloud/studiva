@@ -8,6 +8,7 @@ import type { KnowledgeCard } from '../../pages/DashboardPages/Tier2/knowledgeCa
 import { getBookColors, DOMAIN_CODE_LABEL } from '../../pages/DashboardPages/Tier2/bekalDomainTokens';
 import { usePilihanHarian } from './PilihanHarianContext';
 import BotanicalStem from '../../components/BotanicalStem';
+import { kartuUntukUsia } from '@studiva/shared';
 
 const SPRIG_CFG = { type: 'sprig' as const, bloom: '#C79020', bloom2: '#FFE29A' };
 
@@ -89,7 +90,7 @@ export default function WawasanTumbuh({ usiaBulan, idAnak }: PropsWawasanTumbuh)
 
   const kartuSesuaiUsia = useMemo(() => {
     const allowed = allowedAgeKeys(usiaBulan);
-    return CARDS.filter(c => allowed.has(c.ageKey) && c.summary);
+    return CARDS.filter(c => kartuUntukUsia(c, allowed) && c.summary);
   }, [usiaBulan, CARDS]);
 
   const kartuTerpilih = useMemo(
@@ -196,7 +197,7 @@ function BrowsePopup({ kartu, terpilihIds, usiaBulan, onPilih, onTutup }: PropsB
   const kartuFiltered = useMemo(() => {
     if (!isYearOne) return kartu;
     const targetKey = SUB_USIA_TO_AGE_KEY[subUsia];
-    return kartu.filter(c => c.ageKey === targetKey);
+    return kartu.filter(c => kartuUntukUsia(c, targetKey));
   }, [kartu, isYearOne, subUsia]);
 
   return (

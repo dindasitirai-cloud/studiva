@@ -22,6 +22,7 @@ export function isiKeKartu(isi: Isi): KnowledgeCard {
   return {
     id: slug,
     ageKey: teks(isi.age_key) as AgeKey,
+    ageKeys: Array.isArray(isi.age_keys) ? (isi.age_keys as unknown[]).map(teks).filter(Boolean) as AgeKey[] : undefined,
     domain: teks(isi.domain) as DomainCode,
     title: teks(isi.title),
     photo: {

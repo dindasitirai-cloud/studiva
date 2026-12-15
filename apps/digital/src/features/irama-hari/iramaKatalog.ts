@@ -4,6 +4,7 @@
 //   rutin        → item "Kebiasaan baik" di kartu kegiatan template (disaring usia + nilai fokus)
 //   situasional  → daftar "kapan saja" di Kelola (disaring usia + nilai fokus)
 import { useSyncExternalStore } from 'react';
+import { cocokKelompokUsia } from '../../lib/kelompokUsia';
 import type { NilaiAkar } from '../akar-keluarga/content';
 import type { Item, KegDef, Waktu } from './dayPlanData';
 import { TEMPLATE_SEED, KEBIASAAN_SEED, USIA_MAKS, sumberUntuk } from './kebiasaanSeed';
@@ -69,7 +70,7 @@ export function sumberKebiasaan(id: string, k: KatalogIrama = katalog): string {
 
 /** Butir kebiasaan rutin → item papan (n diisi saat disaring sesuai fokus). */
 export function keItem(k: KebiasaanKatalog): Item {
-  return { id: k.id, tipe: 'kebiasaan', t: k.judul, n: k.nilai[0], nilaiList: k.nilai, usiaMin: k.usia_min_bulan, usiaMax: k.usia_max_bulan, sumber: sumberDari(k) };
+  return { id: k.id, tipe: 'kebiasaan', t: k.judul, n: k.nilai[0], nilaiList: k.nilai, usiaMin: k.usia_min_bulan, usiaMax: k.usia_max_bulan, kelompokUsia: k.kelompok_usia, sumber: sumberDari(k) };
 }
 
 /** Kegiatan template aktif untuk satu bagian waktu, lengkap dengan kebiasaan rutinnya. */
@@ -91,10 +92,8 @@ export function kegTemplate(waktu: Waktu, k: KatalogIrama = katalog): KegDef[] {
     }));
 }
 
-const cocokUsia = (usiaBulan: number, min = 0, max = USIA_MAKS) => {
-  const u = Math.min(Math.max(0, usiaBulan), USIA_MAKS);
-  return u >= min && u <= max;
-};
+const cocokUsia = (usiaBulan: number, min = 0, max = USIA_MAKS, kelompok?: readonly string[]) =>
+  cocokKelompokUsia(Math.min(Math.max(0, usiaBulan), USIA_MAKS), kelompok, min, max);
 
 /** Nilai pertama butir yang sedang jadi fokus keluarga (dipakai untuk centang & bunga). */
 export function nilaiCocok(nilai: readonly NilaiAkar[] | undefined, fokus: ReadonlySet<NilaiAkar>): NilaiAkar | undefined {
@@ -109,7 +108,7 @@ export function saringKebiasaanKartu(items: Item[], usiaBulan: number, fokus: Re
   const out: Item[] = [];
   for (const it of items) {
     if (it.tipe !== 'kebiasaan' || !it.nilaiList) { out.push(it); continue; }
-    if (!cocokUsia(usiaBulan, it.usiaMin, it.usiaMax)) continue;
+    if (!cocokUsia(usiaBulan, it.usiaMin, it.usiaMax, it.kelompokUsia)) continue;
     const n = nilaiCocok(it.nilaiList, fokus);
     if (n) out.push({ ...it, n });
   }
@@ -122,7 +121,7 @@ export interface ItemSituasional { id: string; t: string; n: NilaiAkar; kapan: s
 export function situasionalUntuk(usiaBulan: number, fokus: ReadonlySet<NilaiAkar>, k: KatalogIrama = katalog): ItemSituasional[] {
   const out: ItemSituasional[] = [];
   for (const b of [...k.kebiasaan].sort((a, c) => a.urutan - c.urutan)) {
-    if (!tayang(b) || b.kategori !== 'situasional' || !cocokUsia(usiaBulan, b.usia_min_bulan, b.usia_max_bulan)) continue;
+    if (!tayang(b) || b.kategori !== 'situasional' || !cocokUsia(usiaBulan, b.usia_min_bulan, b.usia_max_bulan, b.kelompok_usia)) continue;
     const n = nilaiCocok(b.nilai, fokus);
     if (n) out.push({ id: b.id, t: b.judul, n, kapan: b.kapan || 'kapan saja', deskripsi: b.deskripsi, sumber: sumberDari(b) });
   }

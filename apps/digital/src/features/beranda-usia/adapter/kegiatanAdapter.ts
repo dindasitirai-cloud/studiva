@@ -9,6 +9,7 @@ import {
 } from './laporan';
 import type { Temuan } from './laporan';
 import { TAG_NILAI } from '../../../data/tagNilai';
+import { idUsiaAktivitas } from '../../../data/learningStrategies';
 
 export interface ItemDenganTahap {
   subTahapId: SubTahapId;
@@ -95,7 +96,7 @@ export function adaptKegiatan(): HasilKegiatan {
       pemilik: 'anak',
       sumberId: String(act.id),
     };
-    items.push({ subTahapId: act.ageId, item });
+    idUsiaAktivitas(act).forEach(id => items.push({ subTahapId: id, item }));
   }
 
   // ── EduTool (minBulan/maxBulan → kemungkinan banyak sub-tahap) ───────────

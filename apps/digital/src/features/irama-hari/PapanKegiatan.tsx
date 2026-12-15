@@ -9,6 +9,7 @@
 import { DOMAIN_META } from '../../data/learningStrategies';
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { cocokKelompokUsia } from '../../lib/kelompokUsia';
 import TautanSumber from '../../components/TautanSumber';
 import FilterSubUsia, { resolveSubUsia, SUB_USIA_TO_AGE_KEY } from '../../components/FilterSubUsia';
 import type { IdSubUsia } from '../../components/FilterSubUsia';
@@ -35,6 +36,8 @@ import { saranRekahPerKeg, bacaProgresTemani, bandAjakMain, AWALAN_REKAH, idTema
 import { useTemaniKatalog } from '../temani/temaniKatalog';
 import { useTemaniSelesaiHari, tandaiLangkahTemani } from '../temani/temaniKelola';
 import { dispatchRekahError } from '../../utils/rekahApiError';
+import { aktivitasUntukKelompok, idUsiaAktivitas } from '../../data/learningStrategies';
+import { kartuUntukUsia, ageKeysKartu } from '@studiva/shared';
 
 // ─── Kepala botani per slot (seragam dengan Beranda · RencanaHariIni) ─────────
 
@@ -67,7 +70,9 @@ function MarkerNon({ tipe }: { tipe: 'main' | 'buku' | 'lainnya' }) {
 
 // ─── Bekal picker (grid) ──────────────────────────────────────────────────────
 
-interface PilihanBekal { id: string; judul: string; sub?: string; ageKey?: string; nilai?: NilaiAkar;
+interface PilihanBekal { id: string; judul: string; sub?: string; ageKey?: string;
+  /** Semua kelompok usia item (Phase 43); dipakai pemilah sub tahap tahun pertama. */
+  ageKeys?: string[]; nilai?: NilaiAkar;
   /** Tab tempat item ini muncul di pop-up: domain (Ajak Main / Wawasan Tumbuh) atau nilai (Kebiasaan Baik). */
   grup?: string[] }
 
@@ -104,7 +109,7 @@ function BekalPicker({ tipe, items: semuaItem, onPick, onClose, usiaBulan, ganti
   const [subUsia, setSubUsia] = useState<IdSubUsia>(() => resolveSubUsia(usiaBulan ?? 0));
   const kunciSub = tipe === 'main' ? subUsia : SUB_USIA_TO_AGE_KEY[subUsia];
   const itemsUsia = semuaItem.filter(it =>
-    (!subTahun || it.ageKey === kunciSub)
+    (!subTahun || (it.ageKeys ? it.ageKeys.includes(kunciSub) : it.ageKey === kunciSub))
     && (!ganti || it.judul.trim().toLowerCase() !== ganti.trim().toLowerCase()));
   // Tab per domain (Ajak Main, Wawasan Tumbuh) atau per nilai (Kebiasaan Baik), dari isi usia terpilih.
   // Kebiasaan Baik tanpa tab "Semua" supaya tiap kebiasaan jelas nilainya.
@@ -542,13 +547,13 @@ export default function PapanKegiatan({ idAnak, tanggal, nilaiFokus, centangHari
 
   const ajakMainList = useMemo<PilihanBekal[]>(() => {
     const band = bandAjakMain(usia);
-    return publishedActivities.filter(a => band.has(a.ageId)).map(a => ({ id: `am-${a.id}`, judul: a.judul, ageKey: a.ageId, grup: a.domain.map(d => DOMAIN_META[d]?.label).filter((x): x is string => !!x) }));
+    return publishedActivities.filter(a => aktivitasUntukKelompok(a, band)).map(a => ({ id: `am-${a.id}`, judul: a.judul, ageKey: a.ageId, ageKeys: idUsiaAktivitas(a), grup: a.domain.map(d => DOMAIN_META[d]?.label).filter((x): x is string => !!x) }));
   }, [publishedActivities, usia]);
   // Kebiasaan Baik untuk pop-up tambah (Phase 38): sesuai usia, yang cocok dengan nilai fokus didahulukan.
   const { kebiasaan: katalogKebiasaan } = useIramaKatalog();
   const kebiasaanList = useMemo<PilihanBekal[]>(() => {
     const fokus = new Set(nilaiFokus);
-    const cocokUsia = katalogKebiasaan.filter(k => k.status !== 'diarsipkan' && usia >= k.usia_min_bulan && usia <= k.usia_max_bulan);
+    const cocokUsia = katalogKebiasaan.filter(k => k.status !== 'diarsipkan' && cocokKelompokUsia(usia, k.kelompok_usia, k.usia_min_bulan, k.usia_max_bulan));
     const urut = [...cocokUsia.filter(k => k.nilai.some(n => fokus.has(n))), ...cocokUsia.filter(k => !k.nilai.some(n => fokus.has(n)))];
     return urut.map(k => {
       const nilai = k.nilai.find(n => fokus.has(n)) ?? k.nilai[0];
@@ -559,7 +564,7 @@ export default function PapanKegiatan({ idAnak, tanggal, nilaiFokus, centangHari
   }, [katalogKebiasaan, usia, nilaiFokus]);
   const wawasanList = useMemo<PilihanBekal[]>(() => {
     const keys = wawasanKeys(usia);
-    return CARDS.filter(c => keys.has(c.ageKey) && c.summary).map(c => ({ id: `wt-${c.id}`, judul: c.title, ageKey: c.ageKey, grup: [LABEL_DOMAIN_KARTU[c.domain] ?? c.domain] }));
+    return CARDS.filter(c => kartuUntukUsia(c, keys) && c.summary).map(c => ({ id: `wt-${c.id}`, judul: c.title, ageKey: c.ageKey, ageKeys: ageKeysKartu(c), grup: [LABEL_DOMAIN_KARTU[c.domain] ?? c.domain] }));
   }, [usia, CARDS]);
 
   return (

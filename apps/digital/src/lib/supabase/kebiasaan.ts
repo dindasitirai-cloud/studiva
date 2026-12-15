@@ -10,6 +10,7 @@ import type {
   KebiasaanKatalog, KategoriKebiasaan, TemplateIrama, SaranTemplate, Waktu,
 } from '../../features/irama-hari/kebiasaanSeed';
 import { USIA_MAKS, IKON_TEMPLATE } from '../../features/irama-hari/kebiasaanSeed';
+import { SEMUA_ID_KELOMPOK, rapikanKelompok, kelompokDariRentang, rentangDariKelompok } from '../kelompokUsia';
 import type { IkonKey } from '../../features/irama-hari/susunanDefault';
 
 const sb = supabase as unknown as SupabaseClient;
@@ -25,7 +26,7 @@ export interface DrafKebiasaan extends Omit<KontenDraf, 'isi'> { isi: IsiKebiasa
 
 export function isiKebiasaanKosong(kategori: KategoriKebiasaan = 'rutin', template_key: string | null = null): IsiKebiasaan {
   return {
-    id: '', judul: '', deskripsi: '', nilai: [], usia_min_bulan: 0, usia_max_bulan: USIA_MAKS,
+    id: '', judul: '', deskripsi: '', nilai: [], usia_min_bulan: 0, usia_max_bulan: USIA_MAKS, kelompok_usia: [...SEMUA_ID_KELOMPOK],
     kategori, template_key: kategori === 'rutin' ? template_key : null, kapan: kategori === 'situasional' ? '' : null, urutan: 100,
     sumber: '',
   };
@@ -44,6 +45,10 @@ export function normalisasiKebiasaan(isi: Partial<IsiKebiasaan>): IsiKebiasaan {
   let min = jepit(bulat(isi.usia_min_bulan, 0));
   let max = jepit(bulat(isi.usia_max_bulan, USIA_MAKS));
   if (min > max) [min, max] = [max, min];
+  // Kelompok usia menang atas rentang; konten lama (tanpa kelompok) diturunkan dari rentangnya.
+  const kelompok = rapikanKelompok(isi.kelompok_usia);
+  const kelompok_usia = kelompok.length ? kelompok : kelompokDariRentang(min, max);
+  if (kelompok.length) ({ min, max } = rentangDariKelompok(kelompok));
   return {
     id: t(isi.id).toLowerCase(),
     judul: t(isi.judul),
@@ -51,6 +56,7 @@ export function normalisasiKebiasaan(isi: Partial<IsiKebiasaan>): IsiKebiasaan {
     nilai,
     usia_min_bulan: min,
     usia_max_bulan: max,
+    kelompok_usia,
     kategori,
     template_key: kategori === 'rutin' ? (t(isi.template_key) || null) : null,
     kapan: kategori === 'situasional' ? t(isi.kapan) : null,

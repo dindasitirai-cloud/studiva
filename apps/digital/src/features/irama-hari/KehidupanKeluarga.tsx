@@ -256,7 +256,7 @@ export function konfirmasiPeta(qid: string, sel: string[]): string | undefined {
     return al.length ? `Rekah akan menghindari ide main yang memakai ${al.map(x => x.toLowerCase()).join(', ')} di sarannya.` : undefined;
   }
   if (qid === 'c_bahasa') {
-    const dw = sel.includes('Dwibahasa') || (sel.includes('Indonesia') && sel.includes('Bahasa daerah'));
+    const dw = sel.includes('Dwibahasa') || (sel.includes('Indonesia') && (sel.includes('Bahasa ibu') || sel.includes('Bahasa daerah')));
     return dw ? 'Rekah akan mengutamakan ide yang ramah dua bahasa.' : undefined;
   }
   if (qid === 'c_ibu') {

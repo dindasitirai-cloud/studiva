@@ -14,7 +14,9 @@ import {
   isiKebiasaanKosong, isiDariKebiasaan, idKebiasaanBerikutnya,
 } from '../../../lib/supabase/kebiasaan';
 import type { IsiKebiasaan, DrafKebiasaan, KebiasaanTayang } from '../../../lib/supabase/kebiasaan';
-import { BAND_USIA, USIA_MAKS, TEMPLATE_SEED, LABEL_WAKTU } from '../../../features/irama-hari/kebiasaanSeed';
+import { TEMPLATE_SEED, LABEL_WAKTU } from '../../../features/irama-hari/kebiasaanSeed';
+import PilihKelompokUsia from '../../../components/PilihKelompokUsia';
+import { rentangDariKelompok } from '../../../lib/kelompokUsia';
 import type { TemplateIrama, Waktu, KategoriKebiasaan } from '../../../features/irama-hari/kebiasaanSeed';
 import { periksaKelengkapanKeb, periksaKataKeb, POLA_ID } from '../../../features/irama-hari/admin/kebiasaanImport';
 import { TEMA, BungaNilai } from '../tema/temaAdmin';
@@ -135,8 +137,8 @@ export default function EditorKebiasaan() {
 
   if (memuat) return <div className="flex h-48 items-center justify-center text-pekat/40">Memuat...</div>;
 
-  const bandAktif = BAND_USIA.findIndex(b => b.min === isi.usia_min_bulan && b.max === isi.usia_max_bulan);
-  const semuaUsia = isi.usia_min_bulan === 0 && isi.usia_max_bulan === USIA_MAKS;
+  // Kelompok usia boleh lebih dari satu dan tidak bersambung; usia_min/max ikut diisi sebagai pembungkus.
+  const aturKelompok = (ids: string[]) => setIsi(p => { const r = rentangDariKelompok(ids); return { ...p, kelompok_usia: ids, usia_min_bulan: r.min, usia_max_bulan: r.max }; });
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
@@ -258,22 +260,8 @@ export default function EditorKebiasaan() {
 
           <section className="flex flex-col gap-3 rounded-2xl border border-rekah/10 bg-white p-5">
             <h2 className="font-bricolage text-[16px] font-bold text-pekat">Usia anak</h2>
-            <div className="flex flex-wrap gap-1.5">
-              <button type="button" disabled={!bisaDiubah} onClick={() => setIsi(p => ({ ...p, usia_min_bulan: 0, usia_max_bulan: USIA_MAKS }))}
-                className={`rounded-full px-3 py-1 text-[12.5px] font-semibold ${semuaUsia ? 'text-white' : 'border border-rekah/20 text-pekat/65'}`} style={semuaUsia ? { background: T.teks } : undefined}>Semua usia</button>
-              {BAND_USIA.map((b, i) => (
-                <button key={b.label} type="button" disabled={!bisaDiubah} onClick={() => setIsi(p => ({ ...p, usia_min_bulan: b.min, usia_max_bulan: b.max }))}
-                  className={`rounded-full px-3 py-1 text-[12.5px] font-semibold ${bandAktif === i ? 'text-white' : 'border border-rekah/20 text-pekat/65'}`} style={bandAktif === i ? { background: T.teks } : undefined}>{b.label}</button>
-              ))}
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:max-w-sm">
-              <Kolom label="Dari (bulan)" htmlFor="k-umin">
-                <input id="k-umin" type="number" min={0} max={USIA_MAKS} className={input} value={isi.usia_min_bulan} disabled={!bisaDiubah} onChange={e => atur('usia_min_bulan', Number(e.target.value))} />
-              </Kolom>
-              <Kolom label="Sampai (bulan)" htmlFor="k-umax">
-                <input id="k-umax" type="number" min={0} max={USIA_MAKS} className={input} value={isi.usia_max_bulan} disabled={!bisaDiubah} onChange={e => atur('usia_max_bulan', Number(e.target.value))} />
-              </Kolom>
-            </div>
+            <p className="text-[12.5px] text-pekat/55">Boleh pilih lebih dari satu kelompok, termasuk yang tidak bersambung.</p>
+            <PilihKelompokUsia nilai={isi.kelompok_usia ?? []} onUbah={aturKelompok} disabled={!bisaDiubah} warnaAktif={T.teks} />
             <Kolom label="Urutan dalam kegiatan" htmlFor="k-urut" bantuan="Angka kecil tampil lebih dulu.">
               <input id="k-urut" type="number" className={`${input} sm:max-w-[140px]`} value={isi.urutan} disabled={!bisaDiubah} onChange={e => atur('urutan', Number(e.target.value))} />
             </Kolom>

@@ -49,6 +49,7 @@ import {
   BEKAL_HEAD,
   BEKAL_FOOTER_TAB,
 } from './content';
+import { aktivitasUntukKelompok } from '../../data/learningStrategies';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -874,9 +875,9 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
 
   const activitiesUsia = useMemo(
     () => {
-      const base = publishedActivities.filter(a => ageIdSet.has(a.ageId));
+      const base = publishedActivities.filter(a => aktivitasUntukKelompok(a, ageIdSet));
       if (!isYearOne) return base;
-      return base.filter(a => a.ageId === subUsia);
+      return base.filter(a => aktivitasUntukKelompok(a, subUsia));
     },
     [publishedActivities, ageIdSet, isYearOne, subUsia],
   );

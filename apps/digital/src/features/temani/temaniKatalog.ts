@@ -8,6 +8,7 @@ import { TEMANI_JOURNEYS as SEED } from './temaniSeed';
 import type { TemaniJourney } from './temaniSeed';
 import { muatKatalogTemani } from '../../lib/supabase/temani';
 import type { JourneyKatalog } from '../../lib/supabase/temani';
+import { cocokKelompokUsia } from '../../lib/kelompokUsia';
 
 let katalog: TemaniJourney[] = SEED;
 let sumber: 'seed' | 'supabase' = 'seed';
@@ -22,6 +23,7 @@ export function dariKatalog(j: JourneyKatalog): TemaniJourney {
     nilaiTerkait: j.nilai_terkait as NilaiAkar[],
     usiaMinBulan: j.usia_min_bulan,
     usiaMaxBulan: j.usia_max_bulan,
+    kelompokUsia: j.kelompok_usia,
     durasiHari: j.hari.length,
     status: 'disetujui',
     kebiasaanUtama: j.kebiasaan_utama || undefined,
@@ -76,7 +78,7 @@ export function sumberKatalog(): 'seed' | 'supabase' { return sumber; }
 /** Perjalanan yang cocok untuk usia anak & (bila ada) nilai keluarga. */
 export function journeysUntuk(daftar: TemaniJourney[], usiaBulan: number | null, nilaiKeluarga: readonly NilaiAkar[]): TemaniJourney[] {
   return daftar.filter(j => {
-    const cocokUsia = usiaBulan === null ? true : usiaBulan >= j.usiaMinBulan && usiaBulan <= j.usiaMaxBulan;
+    const cocokUsia = cocokKelompokUsia(usiaBulan, j.kelompokUsia, j.usiaMinBulan, j.usiaMaxBulan);
     const cocokNilai = nilaiKeluarga.length === 0 ? true : j.nilaiTerkait.some(n => nilaiKeluarga.includes(n));
     return cocokUsia && cocokNilai;
   });

@@ -10,9 +10,20 @@
 // Konten sudah divalidasi terhadap sumber; jangan mengubah kalimat tanpa review.
 // ============================================================================
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.CARDS = exports.SUMMARY_LABEL_STYLES = exports.DOMAIN_MAP = exports.AGE_RANGES = exports.getCardContentStatus = void 0;
+exports.CARDS = exports.SUMMARY_LABEL_STYLES = exports.DOMAIN_MAP = exports.AGE_RANGES = exports.getCardContentStatus = exports.kartuUntukUsia = exports.ageKeysKartu = void 0;
 const domains_1 = require("./domains");
 const kartuMontessori36_1 = require("./kartuMontessori36");
+/** Semua rentang usia sebuah kartu (ageKeys bila diisi, selain itu [ageKey]). */
+function ageKeysKartu(c) {
+    return c.ageKeys && c.ageKeys.length > 0 ? c.ageKeys : [c.ageKey];
+}
+exports.ageKeysKartu = ageKeysKartu;
+/** Kartu tampil untuk salah satu rentang usia di `keys`. */
+function kartuUntukUsia(c, keys) {
+    const daftar = ageKeysKartu(c);
+    return typeof keys === 'string' ? daftar.includes(keys) : daftar.some(k => keys.has(k));
+}
+exports.kartuUntukUsia = kartuUntukUsia;
 function getCardContentStatus(card) {
     if (!card.summary)
         return 'segera-hadir';

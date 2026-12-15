@@ -11,8 +11,9 @@ import {
   buatDrafBantu, perbaruiDrafBantu, muatSatuDrafBantu, muatDrafBantu, muatKatalogBantu,
   isiBantuKosong, isiDariSituasi, LABEL_KATEGORI,
 } from '../../../lib/supabase/bantu';
-import { labelUsia } from '../../../features/irama-hari/kebiasaanSeed';
-import type { IsiBantu, DrafBantu, SituasiKatalog, KategoriBantu, ClarifyBantu } from '../../../lib/supabase/bantu';
+import PilihKelompokUsia from '../../../components/PilihKelompokUsia';
+import { rentangDariKelompok, labelKelompokUsia } from '../../../lib/kelompokUsia';
+import type { IsiBantu, DrafBantu, SituasiKatalog, KategoriBantu, ClarifyBantu, VarianUsiaBantu } from '../../../lib/supabase/bantu';
 import {
   periksaKelengkapanBantu, periksaKataBantu, catatanKeselamatan, MAKS_LANGKAH, MAKS_CLARIFY,
 } from '../../../features/bantu/admin/bantuImport';
@@ -201,12 +202,12 @@ export default function EditorBantu() {
               <Kolom label="Urutan tampil" htmlFor="b-urut" bantuan="Angka kecil tampil lebih dulu.">
                 <input id="b-urut" type="number" className={input} value={isi.urutan} disabled={!bisaDiubah} onChange={e => atur('urutan', Number(e.target.value))} />
               </Kolom>
-              <Kolom label="Usia anak dari (bulan)" htmlFor="b-umin" bantuan="0 = sejak lahir.">
-                <input id="b-umin" type="number" min={0} max={71} className={input} value={isi.usia_min_bulan} disabled={!bisaDiubah} onChange={e => atur('usia_min_bulan', Number(e.target.value))} />
-              </Kolom>
-              <Kolom label="Sampai (bulan)" htmlFor="b-umax" bantuan={`71 = sampai 6 tahun. Tampil untuk: ${labelUsia(isi.usia_min_bulan, isi.usia_max_bulan)}.`}>
-                <input id="b-umax" type="number" min={0} max={71} className={input} value={isi.usia_max_bulan} disabled={!bisaDiubah} onChange={e => atur('usia_max_bulan', Number(e.target.value))} />
-              </Kolom>
+              <div className="sm:col-span-3">
+                <Kolom label="Usia anak" htmlFor="b-usia" bantuan="Boleh pilih lebih dari satu kelompok, termasuk yang tidak bersambung.">
+                  <PilihKelompokUsia id="b-usia" nilai={isi.kelompok_usia} disabled={!bisaDiubah}
+                    onUbah={ids => { const r = rentangDariKelompok(ids); setIsi(p => ({ ...p, kelompok_usia: ids, usia_min_bulan: r.min, usia_max_bulan: r.max })); }} />
+                </Kolom>
+              </div>
               <label htmlFor="b-sensitif" className="flex items-start gap-2 pt-6 text-[13px] text-pekat/80">
                 <input id="b-sensitif" type="checkbox" className="mt-0.5" checked={isi.sensitif_keselamatan} disabled={!bisaDiubah} onChange={e => atur('sensitif_keselamatan', e.target.checked)} />
                 <span><b className="text-pekat">Sensitif keselamatan</b><br /><span className="text-[12px] text-pekat/55">Situasi yang bisa menyangkut cedera atau bahaya.</span></span>
@@ -297,6 +298,47 @@ export default function EditorBantu() {
             <Kolom label="Sumber" htmlFor="b-sum" bantuan="Kosongkan bila belum ada. Kosong = tidak ada klaim ilmiah yang ditampilkan.">
               <input id="b-sum" className={input} value={isi.kenapa_sumber} disabled={!bisaDiubah} onChange={e => atur('kenapa_sumber', e.target.value)} />
             </Kolom>
+          </section>
+
+          {/* Phase 43b — versi respons per kelompok usia */}
+          <section className="flex flex-col gap-4 rounded-2xl border border-rekah/10 bg-white p-5">
+            <div>
+              <h2 className="text-[15px] font-bold text-pekat">Versi per usia</h2>
+              <p className="mt-1 text-[12.5px] text-pekat/55">Validasi dan langkah yang lebih pas untuk kelompok usia tertentu. Usia yang tidak punya versi memakai respons di atas.</p>
+            </div>
+            {isi.varian_usia.map((v, vi) => {
+              const ubahV = (patch: Partial<VarianUsiaBantu>) => atur('varian_usia', isi.varian_usia.map((x, j) => (j === vi ? { ...x, ...patch } : x)));
+              const lain = new Set(isi.varian_usia.filter((_, j) => j !== vi).flatMap(x => x.kelompok_usia));
+              return (
+                <div key={vi} className="flex flex-col gap-3 rounded-xl border border-rekah/10 bg-rekah/[0.03] p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[13px] font-bold text-pekat">Versi {vi + 1} · {labelKelompokUsia(v.kelompok_usia)}</p>
+                    {bisaDiubah && (
+                      <button type="button" onClick={() => atur('varian_usia', isi.varian_usia.filter((_, j) => j !== vi))} className={btnKecil}><Trash2 className="h-3.5 w-3.5" /> Hapus versi</button>
+                    )}
+                  </div>
+                  <Kolom label="Untuk usia" htmlFor={`b-v${vi}-usia`} bantuan={lain.size ? 'Satu kelompok usia hanya boleh dipakai satu versi.' : undefined}>
+                    <PilihKelompokUsia id={`b-v${vi}-usia`} nilai={v.kelompok_usia} disabled={!bisaDiubah} onUbah={ids => ubahV({ kelompok_usia: ids })} />
+                  </Kolom>
+                  <Kolom label="Validasi (kosongkan untuk memakai validasi utama)" htmlFor={`b-v${vi}-val`}>
+                    <textarea id={`b-v${vi}-val`} rows={2} className={input} value={v.validasi} disabled={!bisaDiubah} onChange={e => ubahV({ validasi: e.target.value })} />
+                  </Kolom>
+                  <Kolom label="Langkah (satu per baris)" htmlFor={`b-v${vi}-lk`}>
+                    <textarea id={`b-v${vi}-lk`} rows={5} className={input} value={v.langkah.join('\n')} disabled={!bisaDiubah}
+                      onChange={e => ubahV({ langkah: e.target.value.split('\n') })} />
+                  </Kolom>
+                  <Kolom label="Yang bisa diamati" htmlFor={`b-v${vi}-diam`}>
+                    <textarea id={`b-v${vi}-diam`} rows={2} className={input} value={v.yang_diamati} disabled={!bisaDiubah} onChange={e => ubahV({ yang_diamati: e.target.value })} />
+                  </Kolom>
+                </div>
+              );
+            })}
+            {bisaDiubah && (
+              <button type="button" className={`${btnKecil} self-start`}
+                onClick={() => atur('varian_usia', [...isi.varian_usia, { kelompok_usia: [], validasi: '', langkah: ['', ''], yang_diamati: '' }])}>
+                <Plus className="h-3.5 w-3.5" /> Tambah versi usia
+              </button>
+            )}
           </section>
 
           {bisaDiubah && (

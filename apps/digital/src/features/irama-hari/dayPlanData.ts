@@ -29,6 +29,8 @@ export interface Item {
   id: string; tipe: Tipe; t: string; n?: NilaiAkar;
   /** Butir katalog Kebiasaan Baik (Phase 19): semua nilai + rentang usia (bulan, inklusif). */
   nilaiList?: NilaiAkar[]; usiaMin?: number; usiaMax?: number;
+  /** Kelompok usia butir katalog (b03…u56); bila diisi menang atas usiaMin/usiaMax. */
+  kelompokUsia?: string[];
   /** Rujukan butir Kebiasaan Baik (teks; tampil sebagai tautan). */
   sumber?: string;
   /** Phase 21C: 'rekah' = saran yang dipilih Rekah (kurasiPapan), bukan ditambah pengguna. */
@@ -117,6 +119,8 @@ function tulisDefaultKeg(idAnak: string, v: Record<string, UbahKeg>): void {
 // menghapusnya dari semua hari.
 export interface RutinKeg {
   id: string; nm: string; wk?: string;
+  /** Label asal (mis. "Dari Bantu"); bawaan "Momen sehari-hari" bila ada items. */
+  lb?: string;
   /** Kebiasaan Baik yang ikut muncul setiap hari (mis. dari Momen sehari-hari). */
   items?: Item[];
 }
@@ -156,7 +160,7 @@ export interface KegRingkas {
 
 function susunKeg(store: Store, slot: Waktu, katalog?: KatalogIrama, ubahDefault: Record<string, UbahKeg> = {}, rutin: RutinKeg[] = []): KegRingkas[] {
   const idRutin = new Set(rutin.map(r => r.id));
-  const sumber: KegDef[] = [...kegTemplate(slot, katalog), ...rutin.map(r => ({ key: r.id, wk: r.wk ?? (r.items?.length ? 'Momen sehari-hari' : ''), ik: 'beres' as IkonKey, nm: r.nm, items: r.items ?? [] }))];
+  const sumber: KegDef[] = [...kegTemplate(slot, katalog), ...rutin.map(r => ({ key: r.id, wk: r.wk ?? r.lb ?? (r.items?.length ? 'Momen sehari-hari' : ''), ik: 'beres' as IkonKey, nm: r.nm, items: r.items ?? [] }))];
   const defaults: KegRingkas[] = sumber.filter(k => !store.hiddenKeg.includes(k.key))
     .map(k => {
       const uh = store.ubahKeg?.[k.key]; const ud = ubahDefault[k.key];
@@ -452,4 +456,28 @@ export const uidItem = (p: string) => uid(p);
 export function slotKegHari(s: Store, slot: Waktu, idAnak?: string): KegRingkas[] {
   // Dengan idAnak: ubahan default (nama/jam) dan rutinitas ikut, sama dengan papan di Kelola.
   return susunKeg(s, slot, undefined, idAnak ? bacaDefaultKeg(idAnak) : undefined, idAnak ? bacaRutin(idAnak)[slot] : undefined);
+}
+
+/**
+ * Phase 43b — panduan Bantu masuk ke planner (papan Pagi/Siang/Malam) sebagai satu kegiatan
+ * dengan langkah-langkahnya sebagai checklist. rutin = muncul setiap hari; selain itu hanya tanggal ini.
+ * Tanpa hook: papan yang terbuka ikut memuat ulang lewat event.
+ */
+export function tambahPanduanKePapan(idAnak: string, tanggal: string, opts: { slot: Waktu; nm: string; langkah: string[]; rutin?: boolean; label?: string }): void {
+  const nm = opts.nm.trim(); if (!nm) return;
+  const lb = opts.label ?? 'Dari Bantu';
+  const items: Item[] = opts.langkah.map(l => l.trim()).filter(Boolean).map(l => ({ id: uid('e'), tipe: 'lainnya' as Tipe, t: l, labelSumber: 'Langkah dari Bantu' }));
+  if (opts.rutin) {
+    const lama = bacaRutin(idAnak);
+    const sudah = (lama[opts.slot] ?? []).filter(r => r.nm !== nm);
+    tulisRutin(idAnak, { ...lama, [opts.slot]: [...sudah, { id: uid('rt'), nm, lb, items }] });
+    return;
+  }
+  const s = loadStore(dayKey(idAnak, tanggal));
+  const id = uid('k');
+  tulisStoreHari(idAnak, tanggal, {
+    ...s,
+    addedKeg: { ...s.addedKeg, [opts.slot]: [...(s.addedKeg[opts.slot] ?? []), { id, nm, lb }] },
+    extra: items.length ? { ...s.extra, [id]: items } : s.extra,
+  });
 }

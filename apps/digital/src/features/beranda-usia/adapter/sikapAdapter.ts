@@ -1,3 +1,4 @@
+import { cocokKelompokUsia } from '../../../lib/kelompokUsia';
 import { NILAI, MATERI } from '../../akar-keluarga/content';
 import type { NilaiAkar } from '../../akar-keluarga/content';
 import {
@@ -20,6 +21,8 @@ export interface ItemSikap {
   /** Opsional: rentang usia persis (bulan, inklusif). Bila diisi, dipakai menggantikan fase. */
   usiaMinBulan?: number;
   usiaMaxBulan?: number;
+  /** Kelompok usia (b03…u56) dari katalog Kebiasaan Baik; bila diisi menang atas rentang. */
+  kelompokUsia?: string[];
 }
 
 export interface HasilSikap {
@@ -81,7 +84,9 @@ export function resolveSikap(
   const fokusSet = new Set<string>(nilaiFokus);
   const terlihat = new Set<string>();
   return katalog.filter(s => {
-    const cocokUsia = s.usiaMinBulan !== undefined && s.usiaMaxBulan !== undefined
+    const cocokUsia = s.kelompokUsia?.length
+      ? cocokKelompokUsia(usiaBulan, s.kelompokUsia)
+      : s.usiaMinBulan !== undefined && s.usiaMaxBulan !== undefined
       ? usiaBulan >= s.usiaMinBulan && usiaBulan <= s.usiaMaxBulan
       : fase >= s.faseMulai && fase <= s.faseSelesai;
     if (!cocokUsia || !s.nilai.some(n => fokusSet.has(n))) return false;
@@ -98,7 +103,7 @@ export function resolveSikap(
  * Kebiasaan Baik di Bekal ikut memakai kebiasaan yang sesuai usia anak.
  */
 export function sikapDariKebiasaan(daftar: readonly {
-  id: string; judul: string; nilai: readonly string[]; usia_min_bulan: number; usia_max_bulan: number; status?: string;
+  id: string; judul: string; nilai: readonly string[]; usia_min_bulan: number; usia_max_bulan: number; kelompok_usia?: string[]; status?: string;
 }[]): ItemSikap[] {
   return daftar
     .filter(k => k.status !== 'diarsipkan')
@@ -113,6 +118,7 @@ export function sikapDariKebiasaan(daftar: readonly {
         faseSelesai: faseDariUsiaBulan(Math.min(k.usia_max_bulan, 71)) ?? 5,
         usiaMinBulan: k.usia_min_bulan,
         usiaMaxBulan: k.usia_max_bulan,
+        kelompokUsia: k.kelompok_usia,
         sumberId: `kebiasaan_baik:${k.id}`,
       };
     })

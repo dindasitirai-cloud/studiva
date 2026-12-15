@@ -4,6 +4,7 @@
 // agar selalu tampil saat menata UI; kelak dipersempit sesuai kurasi.
 import type { NilaiAkar, MateriItem } from '../akar-keluarga/content';
 import { MATERI } from '../akar-keluarga/content';
+import { cocokKelompokUsia } from '../../lib/kelompokUsia';
 
 export type TemaniStatus = 'draft' | 'menunggu_review' | 'disetujui';
 
@@ -28,6 +29,8 @@ export interface TemaniJourney {
   nilaiTerkait: NilaiAkar[];
   usiaMinBulan: number;
   usiaMaxBulan: number;
+  /** Kelompok usia (b03…u56); bila diisi menang atas usiaMin/MaxBulan. */
+  kelompokUsia?: string[];
   durasiHari: number;
   status: TemaniStatus;
   /** Kebiasaan Baik utama yang diadopsi saat kelulusan → kunci dedupe di Kelola. */
@@ -85,7 +88,7 @@ export const TEMANI_JOURNEYS: TemaniJourney[] = [
 /** Perjalanan yang cocok untuk usia anak & (bila ada) nilai keluarga. */
 export function journeysUntuk(usiaBulan: number | null, nilaiKeluarga: readonly NilaiAkar[]): TemaniJourney[] {
   return TEMANI_JOURNEYS.filter(j => {
-    const cocokUsia = usiaBulan === null ? true : usiaBulan >= j.usiaMinBulan && usiaBulan <= j.usiaMaxBulan;
+    const cocokUsia = cocokKelompokUsia(usiaBulan, j.kelompokUsia, j.usiaMinBulan, j.usiaMaxBulan);
     const cocokNilai = nilaiKeluarga.length === 0 ? true : j.nilaiTerkait.some(n => nilaiKeluarga.includes(n));
     return cocokUsia && cocokNilai;
   });

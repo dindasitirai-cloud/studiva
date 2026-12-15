@@ -94,7 +94,7 @@ export interface KonteksBahasaRumah { dwibahasa: boolean; bahasa: string[] }
 /** Dari jawaban Peta `c_bahasa`: apakah rumah dwibahasa + daftar bahasa. */
 export function bahasaRumahDariPeta(jawaban: Record<string, string[]>): KonteksBahasaRumah {
   const j = jawaban['c_bahasa'] ?? [];
-  const dwibahasa = j.includes('Dwibahasa') || (j.includes('Indonesia') && j.includes('Bahasa daerah'));
+  const dwibahasa = j.includes('Dwibahasa') || (j.includes('Indonesia') && (j.includes('Bahasa ibu') || j.includes('Bahasa daerah')));
   return { dwibahasa, bahasa: j };
 }
 
@@ -288,7 +288,7 @@ export interface KontenMetadata {
 // ─── LABEL MAP untuk editor admin (Phase 25) ───────────────────────────────────
 export const BAHASA_LABEL: Record<BahasaKey, string> = {
   id: 'Bahasa Indonesia', min: 'Minangkabau', jv: 'Jawa', su: 'Sunda',
-  bbc: 'Batak Toba', bug: 'Bugis', ban: 'Bali', daerah: 'Bahasa daerah', nonverbal: 'Tanpa kata',
+  bbc: 'Batak Toba', bug: 'Bugis', ban: 'Bali', daerah: 'Bahasa ibu', nonverbal: 'Tanpa kata',
 };
 export const MODE_DWIBAHASA_LABEL: Record<ModeDwibahasa, string> = {
   none: 'Satu bahasa', varian_kembar: 'Varian kembar (paralel)', terjemahan: 'Terjemahan', campuran: 'Campur kode',

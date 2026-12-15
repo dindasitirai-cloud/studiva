@@ -7,10 +7,11 @@ import { NILAI } from '../../akar-keluarga/content';
 import { cekKata } from '../../temani/admin/temaniImport';
 import { normalisasiKebiasaan } from '../../../lib/supabase/kebiasaan';
 import type { IsiKebiasaan } from '../../../lib/supabase/kebiasaan';
-import { USIA_MAKS, labelUsia } from '../kebiasaanSeed';
+import { USIA_MAKS } from '../kebiasaanSeed';
+import { kelompokDariTeks, labelKelompokUsia } from '../../../lib/kelompokUsia';
 
 export const KOLOM_KEB = [
-  'id', 'judul', 'deskripsi', 'nilai', 'usia_min_bulan', 'usia_max_bulan', 'kategori', 'kegiatan', 'kapan', 'urutan', 'sumber',
+  'id', 'judul', 'deskripsi', 'nilai', 'kelompok_usia', 'usia_min_bulan', 'usia_max_bulan', 'kategori', 'kegiatan', 'kapan', 'urutan', 'sumber',
 ] as const;
 type Kolom = typeof KOLOM_KEB[number];
 type Baris = Partial<Record<Kolom, string>> & { _baris: number };
@@ -36,6 +37,7 @@ export function periksaKelengkapanKeb(isi: IsiKebiasaan, kunciTemplate: readonly
   if (isi.judul.length > 90) out.push('Judul maksimal 90 karakter.');
   if (!isi.nilai.length) out.push('Pilih minimal satu nilai.');
   if (isi.usia_min_bulan > isi.usia_max_bulan) out.push('Rentang usia belum benar.');
+  if (!(isi.kelompok_usia ?? []).length) out.push('Pilih minimal satu kelompok usia.');
   if (isi.kategori === 'rutin') {
     if (!isi.template_key) out.push('Kebiasaan rutin perlu ditempelkan ke satu kegiatan Irama Hari.');
     else if (!kunciTemplate.includes(isi.template_key)) out.push(`Kegiatan "${isi.template_key}" tidak ada di daftar kegiatan template.`);
@@ -108,9 +110,12 @@ export function validasiImportKeb(data: Baris[], kunciTemplate: readonly string[
     const angka = (v: string | undefined, d: number) => (v === undefined || v === '' ? d : Number(v));
     const min = angka(r.usia_min_bulan, 0), max = angka(r.usia_max_bulan, USIA_MAKS);
     if (!Number.isFinite(min) || !Number.isFinite(max) || min < 0 || max > USIA_MAKS || min > max) E.push(`Usia belum benar (0–${USIA_MAKS} bulan, minimal ≤ maksimal).`);
+    // kelompok_usia (mis. "u34; u45" atau "3–4 thn; 4–5 thn") menang atas usia_min/max bila diisi.
+    const kel = kelompokDariTeks(r.kelompok_usia);
+    kel.takDikenal.forEach(x => E.push(`Kelompok usia "${x}" tidak dikenal. Pakai mis. u34 atau 3–4 thn.`));
     const isi = normalisasiKebiasaan({
       id: r.id ?? '', judul: r.judul, deskripsi: r.deskripsi, nilai: nilaiMentah as IsiKebiasaan['nilai'],
-      usia_min_bulan: min, usia_max_bulan: max, kategori: kat === 'situasional' ? 'situasional' : 'rutin',
+      usia_min_bulan: min, usia_max_bulan: max, kelompok_usia: kel.ids, kategori: kat === 'situasional' ? 'situasional' : 'rutin',
       template_key: r.kegiatan ?? null, kapan: r.kapan ?? null, urutan: angka(r.urutan, 100), sumber: r.sumber ?? '',
     });
     const idKosong = !isi.id;
@@ -132,7 +137,7 @@ export function validasiImportKeb(data: Baris[], kunciTemplate: readonly string[
 export function keCSVKeb(daftar: IsiKebiasaan[]): string {
   const rows: string[][] = [[...KOLOM_KEB]];
   daftar.forEach(k => rows.push([
-    k.id, k.judul, k.deskripsi, k.nilai.join(';'), String(k.usia_min_bulan), String(k.usia_max_bulan),
+    k.id, k.judul, k.deskripsi, k.nilai.join(';'), (k.kelompok_usia ?? []).join(';'), String(k.usia_min_bulan), String(k.usia_max_bulan),
     k.kategori, k.template_key ?? '', k.kapan ?? '', String(k.urutan), k.sumber,
   ]));
   return '﻿' + Papa.unparse(rows);
@@ -149,7 +154,7 @@ export function bandingkanKeb(lama: IsiKebiasaan, baru: IsiKebiasaan, namaKegiat
   cek('Judul', lama.judul, baru.judul);
   cek('Deskripsi', lama.deskripsi, baru.deskripsi);
   cek('Nilai', lama.nilai, baru.nilai);
-  cek('Usia', labelUsia(lama.usia_min_bulan, lama.usia_max_bulan), labelUsia(baru.usia_min_bulan, baru.usia_max_bulan));
+  cek('Usia', labelKelompokUsia(lama.kelompok_usia), labelKelompokUsia(baru.kelompok_usia));
   cek('Kategori', lama.kategori, baru.kategori);
   cek('Kegiatan', namaKegiatan(lama.template_key), namaKegiatan(baru.template_key));
   cek('Kapan', lama.kapan, baru.kapan);

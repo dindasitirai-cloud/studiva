@@ -35,6 +35,7 @@ import {
   LAYAR_KONTEN_BELUM_SIAP,
 } from './content';
 import { useLearningStrategies } from '../../context/LearningStrategiesContext';
+import { kartuUntukUsia } from '@studiva/shared';
 
 interface PropsKelola {
   nilaiFokus?: readonly NilaiAkar[];
@@ -139,7 +140,7 @@ function PilihDariBekal({ usiaBulan, onTutup }: { usiaBulan: number; onTutup: ()
   const { kolamAnak, pilihanEfektif, tambah, hapus, pilihWawasan, wawasanIds } = usePilihanHarian();
   const [seg, setSeg] = useState<'main' | 'wawasan'>('main');
   const aktivitas = useMemo(() => kolamAnak.filter(i => i.tipe === 'aktivitas'), [kolamAnak]);
-  const wawasan = useMemo(() => { const allow = new Set(ageKeys(usiaBulan)); return CARDS.filter(c => allow.has(c.ageKey) && c.summary); }, [usiaBulan]);
+  const wawasan = useMemo(() => { const allow = new Set(ageKeys(usiaBulan)); return CARDS.filter(c => kartuUntukUsia(c, allow) && c.summary); }, [usiaBulan]);
   const dipilih = new Set(pilihanEfektif.map(i => i.id));
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" style={{ background: 'rgba(110,59,87,0.28)', backdropFilter: 'blur(4px)' }} onClick={e => { if (e.target === e.currentTarget) onTutup(); }}>

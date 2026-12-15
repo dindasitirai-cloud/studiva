@@ -22,6 +22,7 @@ import { CARDS } from '../../pages/DashboardPages/Tier2/knowledgeCardData';
 import type { KnowledgeCard } from '../../pages/DashboardPages/Tier2/knowledgeCardData';
 import { DOMAIN_CODE_LABEL } from '../../pages/DashboardPages/Tier2/bekalDomainTokens';
 import { AGE_RANGES } from '../../data/learningStrategies';
+import { kartuUntukUsia } from '@studiva/shared';
 
 const MAKS_KEGIATAN = 4;
 const MAKS_PENGETAHUAN = 3;
@@ -136,7 +137,7 @@ export default function FokusMingguIni({ idAnak, nilaiKeluarga, namaAnak, usiaBu
   // Pengetahuan untuk caregiver: Wawasan Tumbuh sesuai usia.
   const pengetahuan = useMemo<KnowledgeCard[]>(() => {
     const allowed = allowedAgeKeys(usiaBulan);
-    return CARDS.filter(c => allowed.has(c.ageKey) && c.summary).slice(0, MAKS_PENGETAHUAN);
+    return CARDS.filter(c => kartuUntukUsia(c, allowed) && c.summary).slice(0, MAKS_PENGETAHUAN);
   }, [usiaBulan]);
 
   // Area yang sedang diamati caregiver (konteks, dari Kompas Perkembangan).

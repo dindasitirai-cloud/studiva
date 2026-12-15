@@ -2,6 +2,9 @@
 // situasi, jujur saat tak ada match. DRAFT: kenapaSumber null → layer sumber tak tampil.
 // Pemindai keselamatan + rujukan WAJIB diverifikasi sebelum tayang (Phase 14A §3 / 14O).
 import { BANTU_MONTESSORI_36 } from './bantuMontessori36';
+import { VARIAN_USIA_BANTU } from './bantuVarianUsia';
+import type { BantuVarianUsia } from './bantuVarianUsia';
+export type { BantuVarianUsia } from './bantuVarianUsia';
 
 export type KategoriSituasi = 'perilaku_anak' | 'relasional' | 'caregiver' | 'meta';
 
@@ -28,12 +31,16 @@ export interface BantuSituasi {
   /** Rentang usia anak (bulan, inklusif). Kosong = semua usia 0–71. */
   usiaMinBulan?: number;
   usiaMaxBulan?: number;
+  /** Kelompok usia (b03…u56); bila diisi menang atas usiaMin/MaxBulan. */
+  kelompokUsia?: string[];
   clarify: BantuClarify[];
   respons: BantuRespons;
+  /** Phase 43b: validasi + langkah per kelompok usia; tidak cocok → respons dasar. */
+  varianUsia?: BantuVarianUsia[];
   status: 'menunggu_review' | 'disetujui';
 }
 
-export const BANTU_SITUASI: BantuSituasi[] = [
+const SITUASI_DASAR: BantuSituasi[] = [
   {
     slug: 'tantrum', label: 'Anak tantrum', ringkas: 'Ledakan emosi, sulit menenangkan', kategori: 'perilaku_anak', usiaMinBulan: 12, usiaMaxBulan: 71, status: 'menunggu_review',
     clarify: [{ pertanyaan: 'Biasanya sebelum tantrum ada pemicunya?', opsi: ['Lapar/lelah', 'Transisi', 'Tidak dituruti', 'Tidak yakin'] }],
@@ -125,6 +132,9 @@ export const BANTU_SITUASI: BantuSituasi[] = [
     },
   },
 ];
+
+export const BANTU_SITUASI: BantuSituasi[] = SITUASI_DASAR.map(s =>
+  VARIAN_USIA_BANTU[s.slug] ? { ...s, varianUsia: VARIAN_USIA_BANTU[s.slug] } : s);
 
 // ── Pemindai keselamatan (Phase 14C §4 · daftar Phase 14O v1 — KONSERVATIF).
 // Bias: lebih baik menampilkan B5 saat ragu. Berbasis NIAT & indikasi cedera, bukan

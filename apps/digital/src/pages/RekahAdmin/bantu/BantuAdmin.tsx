@@ -11,7 +11,7 @@ import {
   muatKatalogBantu, muatDrafBantu, ajukanDrafBantu, hapusDrafBantu, terapkanBantu, aturStatusBantu,
   buatDrafBantu, perbaruiDrafBantu, isiDariSituasi, LABEL_KATEGORI, rentangUsia,
 } from '../../../lib/supabase/bantu';
-import { labelUsia } from '../../../features/irama-hari/kebiasaanSeed';
+import { labelKelompokUsia, kelompokDariRentang } from '../../../lib/kelompokUsia';
 import type { DrafBantu, IsiBantu, SituasiKatalog, KategoriBantu } from '../../../lib/supabase/bantu';
 import { muatUlangKatalogBantu } from '../../../features/bantu/bantuKatalog';
 import {
@@ -32,6 +32,8 @@ function isiDariSeed(s: BantuSituasi, i: number): IsiBantu {
     slug: s.slug, label: s.label, ringkas: s.ringkas ?? '', kategori: s.kategori, sensitif_keselamatan: !!s.sensitifKeselamatan,
     urutan: (i + 1) * 10,
     ...rentangUsia(s.usiaMinBulan, s.usiaMaxBulan),
+    kelompok_usia: s.kelompokUsia?.length ? s.kelompokUsia : kelompokDariRentang(s.usiaMinBulan ?? 0, s.usiaMaxBulan ?? 71),
+    varian_usia: (s.varianUsia ?? []).map(v => ({ kelompok_usia: [...v.kelompok], validasi: v.validasi ?? '', langkah: [...v.langkah], yang_diamati: v.yangDiamati ?? '' })),
     clarify: s.clarify.map(c => ({ pertanyaan: c.pertanyaan, opsi: [...c.opsi], opsi_keselamatan: [] })),
     validasi: s.respons.validasi, langkah: [...s.respons.langkah], yang_diamati: s.respons.yangDiamati ?? '',
     kenapa_sederhana: s.respons.kenapaSederhana ?? '', kenapa_sumber: s.respons.kenapaSumber ?? '',
@@ -280,7 +282,7 @@ export default function BantuAdmin() {
                           {b.draf?.catatan_tinjauan && <p className="mt-1 line-clamp-2 text-[12px] text-pekat/55">Catatan peninjau: {b.draf.catatan_tinjauan}</p>}
                         </td>
                         <td className="px-3 py-3.5 text-[13px] text-pekat/60">{LABEL_KATEGORI[b.isi.kategori]}</td>
-                        <td className="px-3 py-3.5 text-[13px] text-pekat/60">{labelUsia(b.isi.usia_min_bulan, b.isi.usia_max_bulan)}</td>
+                        <td className="px-3 py-3.5 text-[13px] text-pekat/60">{labelKelompokUsia(b.isi.kelompok_usia)}</td>
                         <td className="px-3 py-3.5 text-[13px] tabular-nums text-pekat/60">{b.isi.langkah.length}</td>
                         <td className="px-3 py-3.5">
                           <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-bold ${WARNA[s]}`}>{LABEL[s]}{s === 'tayang' && b.live ? ` · v${b.live.versi}` : ''}</span>

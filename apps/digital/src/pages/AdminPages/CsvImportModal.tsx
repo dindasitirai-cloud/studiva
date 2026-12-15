@@ -6,6 +6,7 @@ import {
   AGE_RANGES, DOMAIN_META, PILAR_RISET,
   Activity, WeeklyPlan, EduTool, Downloadable, DomainKey, DownloadKategori, ContentStatus,
 } from '../../data/learningStrategies';
+import { kelompokDariTeks } from '../../lib/kelompokUsia';
 
 type ImportType = 'aktivitas' | 'program' | 'alat' | 'unduhan';
 
@@ -67,8 +68,10 @@ export default function CsvImportModal({ type, onClose }: CsvImportModalProps) {
 
     if (!data.judul?.trim()) errors.push('Judul wajib diisi');
 
-    const ageId = data.ageId?.trim();
-    if (ageId && !VALID_AGE_IDS.has(ageId)) errors.push(`ageId tidak dikenal: "${ageId}"`);
+    // ageId boleh lebih dari satu kelompok, dipisah titik koma (mis. "u34;u45").
+    const usia = kelompokDariTeks(data.ageId);
+    usia.takDikenal.forEach(x => errors.push(`ageId tidak dikenal: "${x}"`));
+    usia.ids.filter(x => !VALID_AGE_IDS.has(x)).forEach(x => errors.push(`ageId tidak dikenal: "${x}"`));
 
     const domainRaw = data.domain?.trim();
     if (domainRaw) {
@@ -180,7 +183,8 @@ export default function CsvImportModal({ type, onClose }: CsvImportModalProps) {
     return {
       icon: data.icon?.trim() || '',
       judul: data.judul?.trim() ?? '',
-      ageId: data.ageId?.trim() || 'b03',
+      ageId: kelompokDariTeks(data.ageId).ids[0] ?? 'b03',
+      ageIds: kelompokDariTeks(data.ageId).ids.length ? kelompokDariTeks(data.ageId).ids : ['b03'],
       domain: domain.length > 0 ? domain : ['mk'],
       durasiMenit: Number(data.durasiMenit) || 15,
       isDIY: data.isDIY?.trim().toUpperCase() === 'YA',
@@ -373,7 +377,7 @@ export default function CsvImportModal({ type, onClose }: CsvImportModalProps) {
             </div>
             <div className="rounded-xl bg-slate-50 p-3">
               <p className="mb-1 text-[12px] font-bold text-stv-navy">Kolom yang diharapkan ({typeLabel[type]}):</p>
-              {type === 'aktivitas' && <p className="text-[11px] text-stv-muted font-mono">id, status, judul, ageId, domain, durasiMenit, isDIY, icon, deskripsi, sci, pilarID, tujuan, langkah1, langkah2, langkah3, langkah4, variasiMudah, variasiMenantang, adaptasiABK, catatanReviewer</p>}
+              {type === 'aktivitas' && <p className="text-[11px] text-stv-muted font-mono">id, status, judul, ageId (boleh lebih dari satu: u34;u45), domain, durasiMenit, isDIY, icon, deskripsi, sci, pilarID, tujuan, langkah1, langkah2, langkah3, langkah4, variasiMudah, variasiMenantang, adaptasiABK, catatanReviewer</p>}
               {type === 'program' && <p className="text-[11px] text-stv-muted font-mono">id, status, judul, ageLabel, minBulan, maxBulan, icon, deskripsi, sci, pilarID, caraPakai, hari1..hari7, catatanReviewer</p>}
               {type === 'alat' && <p className="text-[11px] text-stv-muted font-mono">id, status, nama, ageLabel, minBulan, maxBulan, icon, hargaEstimasi, deskripsi, sci, pilarID, keunggulan1, keunggulan2, keunggulan3, affiliateUrl, statusLink, tanggalCekLink, catatanReviewer</p>}
               {type === 'unduhan' && <p className="text-[11px] text-stv-muted font-mono">id, status, nama, kategori, minBulan, maxBulan, icon, deskripsi, sci, pilarID, caraPakai, halaman, fileUrl, catatanReviewer</p>}

@@ -569,7 +569,7 @@ export const PETA_PERTANYAAN: PetaPertanyaan[] = [
   { id: 'c_utama', bidang: 'caregiver', band: 'all', teks: 'Pengasuh utama di siang hari?', opsi: [o('Bunda'), o('Ayah'), o('Nenek'), o('Pengasuh')] },
   { id: 'c_bunda', bidang: 'caregiver', band: 'all', teks: 'Keseharian Bunda sekarang?', opsi: [o('Di rumah penuh'), o('Kerja dari rumah'), o('Kerja di luar'), o('Baru kembali kerja', { tag: 'kembali_kerja' })] },
   { id: 'c_dukungan', bidang: 'caregiver', band: 'all', teks: 'Dukungan yang tersedia?', opsi: [o('Pasangan hadir'), o('Keluarga dekat'), o('Pengasuh'), o('Mengasuh sendiri / LDM')] },
-  { id: 'c_bahasa', bidang: 'caregiver', band: 'all', multi: true, baru: true, teks: 'Bahasa yang dipakai di rumah?', opsi: [o('Indonesia'), o('Bahasa daerah'), o('Dwibahasa')] },
+  { id: 'c_bahasa', bidang: 'caregiver', band: 'all', multi: true, baru: true, teks: 'Bahasa yang dipakai di rumah?', opsi: [o('Indonesia'), o('Bahasa ibu'), o('Dwibahasa')] },
   { id: 'c_ibu', bidang: 'caregiver', band: 'all', multi: true, teks: 'Kondisi ibu saat ini?', opsi: [o('Sedang nifas', { unlock: 'nifas' }), o('Menyusui', { unlock: 'piring' }), o('Memerah ASI (pumping)', { unlock: 'piring' }), o('Sedang hamil lagi', { unlock: 'piring' }), o('Tidak ada')] },
   // Rumah
   // Phase 39: Rumah sekarang dirampingkan. r_ruang & r_kebutuhan dilepas (kini di Persiapan rumah:
@@ -595,8 +595,13 @@ export interface PetaStore {
 /** Phase 38: jawaban Caregiver (c_*) dan Rumah (r_*) milik keluarga, jadi sama di semua anak. */
 export const kunciBersama = (id: string) => id.startsWith('c_') || id.startsWith('r_');
 const kunciPeta = (idAnak: string) => `rekah_peta_${idAnak}`;
+/** Jawaban lama yang opsinya sudah diganti namanya (Phase 43b: "Bahasa daerah" → "Bahasa ibu"). */
+function rapikanJawabanLama(j: Record<string, string[]>): Record<string, string[]> {
+  if (j.c_bahasa?.includes('Bahasa daerah')) j.c_bahasa = j.c_bahasa.map(v => (v === 'Bahasa daerah' ? 'Bahasa ibu' : v));
+  return j;
+}
 function bacaPeta(idAnak: string): Record<string, string[]> {
-  try { const raw = localStorage.getItem(kunciPeta(idAnak)); if (raw) { const p = JSON.parse(raw) as { jawaban?: Record<string, string[]> }; if (p.jawaban) return p.jawaban; } } catch { /* abaikan */ }
+  try { const raw = localStorage.getItem(kunciPeta(idAnak)); if (raw) { const p = JSON.parse(raw) as { jawaban?: Record<string, string[]> }; if (p.jawaban) return rapikanJawabanLama(p.jawaban); } } catch { /* abaikan */ }
   return {};
 }
 function tulisPeta(idAnak: string, j: Record<string, string[]>) {

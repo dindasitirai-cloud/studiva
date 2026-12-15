@@ -15,6 +15,7 @@ import PilihDomain from '../../../components/PilihDomain';
 import BotanicalStem from '../../../components/BotanicalStem';
 import FilterSubUsia, { resolveSubUsia, SUB_USIA_TO_AGE_KEY } from '../../../components/FilterSubUsia';
 import type { IdSubUsia } from '../../../components/FilterSubUsia';
+import { kartuUntukUsia } from '@studiva/shared';
 
 const ALL_DOMAIN = '__all__' as const;
 type ViewTab = 'semua' | 'dibaca' | 'disimpan';
@@ -216,8 +217,8 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
       if (viewTab === 'disimpan') return isBookmarked(c.id) && domainMatch && qMatch;
 
       const ageMatch = isYearOneGallery
-        ? c.ageKey === SUB_USIA_TO_AGE_KEY[subUsiaGallery]
-        : activeAgeKeys.has(c.ageKey);
+        ? kartuUntukUsia(c, SUB_USIA_TO_AGE_KEY[subUsiaGallery])
+        : kartuUntukUsia(c, activeAgeKeys);
       return ageMatch && domainMatch && qMatch;
     });
   }, [allCards, activeAgeKeys, domainDipilih, viewTab, isRead, isBookmarked, q, isYearOneGallery, subUsiaGallery]);
@@ -257,7 +258,7 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
   // ── Render ──
 
   if (view === 'reader' && selectedCard) {
-    const carouselCards = filteredCards.length > 0 ? filteredCards : allCards.filter(c => activeAgeKeys.has(c.ageKey));
+    const carouselCards = filteredCards.length > 0 ? filteredCards : allCards.filter(c => kartuUntukUsia(c, activeAgeKeys));
     const idx = carouselCards.findIndex(c => c.id === selectedCard.id);
     const prevCard = idx > 0 ? carouselCards[idx - 1] : null;
     const nextCard = idx < carouselCards.length - 1 ? carouselCards[idx + 1] : null;
@@ -279,7 +280,7 @@ export default function KnowledgeGallery({ defaultAgeMonths, onJadwalkanBuku, ta
   if (view === 'carousel') {
     return (
       <BookCarousel
-        cards={filteredCards.length > 0 ? filteredCards : allCards.filter(c => activeAgeKeys.has(c.ageKey))}
+        cards={filteredCards.length > 0 ? filteredCards : allCards.filter(c => kartuUntukUsia(c, activeAgeKeys))}
         selectedId={selectedId ?? filteredCards[0]?.id ?? allCards[0]?.id ?? ''}
         onSelect={setSelectedId}
         onOpen={handleOpenBook}

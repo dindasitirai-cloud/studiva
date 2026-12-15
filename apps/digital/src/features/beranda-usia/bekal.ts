@@ -29,7 +29,7 @@ export interface ItemBekal {
   judul: string;
   tipe: TipeItem;
   /**
-   * kegiatan (Learning Strategies) memakai DomainKey ('mk','mh','bhs','kog','sos','sen').
+   * kegiatan (Learning Strategies) memakai DomainKey ('mk','mh','bhs','kog','sos','sen','fe','mnd').
    * panduan (Panduan Tumbuh Kembang) memakai DomainCode ('FM','KG','BH','SE','KS','PS').
    * Dua sistem domain yang berbeda — jangan dikonversi satu sama lain.
    */

@@ -1,14 +1,14 @@
 // =============================================================
 // usePanenNilai — "mekar" per Nilai Akar Keluarga untuk halaman Panen.
 // Menghitung berapa kali kegiatan yang direfleksikan pekan ini mengangkat
-// tiap nilai (via TAG_NILAI_LS). Menggantikan sistem "musim" lama agar Panen
+// tiap nilai (via TAG_NILAI). Menggantikan sistem "musim" lama agar Panen
 // hidup dari satu sistem nilai yang sama dengan Kompas/Bekal.
 // Supabase (refleksi 7 hari) + fallback cache localStorage.
 // =============================================================
 import { useEffect, useMemo, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getRefleksiRentang } from '../lib/supabase/rekah';
-import { TAG_NILAI_LS } from '../data/tagNilaiLS.generated';
+import { TAG_NILAI } from '../data/tagNilai';
 import type { NilaiAkar } from '../features/akar-keluarga/content';
 
 function fmt(d: Date): string {
@@ -22,7 +22,7 @@ function fmt(d: Date): string {
 function nilaiDari(idKegiatan: string): NilaiAkar[] {
   const m = idKegiatan.match(/^ls-act-(\d+)$/);
   if (!m) return [];
-  return TAG_NILAI_LS[`aktivitas:${m[1]}`]?.nilai ?? [];
+  return TAG_NILAI[`aktivitas:${m[1]}`]?.nilai ?? [];
 }
 
 function bacaLocal(idAnak: string, hari: string[]): Record<string, number> {

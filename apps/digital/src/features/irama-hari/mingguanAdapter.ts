@@ -44,7 +44,7 @@ export function pilihanKeHari(
     // ItemBekal.domain bisa berupa DomainKey ('mk'|...) atau DomainCode ('FM'|...).
     // Untuk Ajak Main (aktivitas), tipenya adalah DomainKey.
     const dk = item.domain as string;
-    const isDomainKey = ['mk','mh','bhs','kog','sos','sen','fe'].includes(dk);
+    const isDomainKey = ['mk','mh','bhs','kog','sos','sen','fe','mnd'].includes(dk);
 
     const iramaItem: ItemIrama = {
       id,

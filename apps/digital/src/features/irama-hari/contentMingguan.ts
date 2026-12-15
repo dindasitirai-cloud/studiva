@@ -101,6 +101,7 @@ export const NAMA_DOMAIN_RAMAH: Record<DomainKeyIrama, string> = {
   sos: 'rasa dan hubungan',
   sen: 'meraba dan merasakan',
   fe:  'mengatur diri',
+  mnd: 'mengurus diri dan rumah',
 };
 
 // ─── Label domain tampil ──────────────────────────────────────────────────────
@@ -113,6 +114,7 @@ export const LABEL_DOMAIN: Record<DomainKeyIrama, string> = {
   sos: 'Sosial-Emosional',
   sen: 'Sensorik',
   fe:  'Fungsi Eksekutif',
+  mnd: 'Kemandirian',
 };
 
 // ─── Navigasi minggu ─────────────────────────────────────────────────────────

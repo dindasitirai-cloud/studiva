@@ -22,6 +22,7 @@ const DOMAIN_STYLE: Record<string, DomainStyle> = {
   KS:  { bg: '#FFF3D9', ink: '#C79020', label: 'Kesehatan' },
   PS:  { bg: '#FCE3EE', ink: '#E0518F', label: 'Seni' },
   fe:  { bg: '#ECFEFF', ink: '#0891B2', label: 'Fungsi Eksekutif' },
+  mnd: { bg: '#E4F1E9', ink: '#4E9C6E', label: 'Kemandirian' },
 };
 
 interface PropsPilihanHariIni {

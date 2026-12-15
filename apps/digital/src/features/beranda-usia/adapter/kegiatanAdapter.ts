@@ -8,7 +8,7 @@ import {
   KODE, blokir, peringatan, POLA_KATA_TERLARANG,
 } from './laporan';
 import type { Temuan } from './laporan';
-import { TAG_NILAI_LS } from '../../../data/tagNilaiLS.generated';
+import { TAG_NILAI } from '../../../data/tagNilai';
 
 export interface ItemDenganTahap {
   subTahapId: SubTahapId;
@@ -54,7 +54,7 @@ export function adaptKegiatan(): HasilKegiatan {
         `Kata terlarang di judul aktivitas: "${act.judul}"`, { lokasi }));
     }
 
-    const tag = TAG_NILAI_LS[lokasi];
+    const tag = TAG_NILAI[lokasi];
     const nilai = tag?.nilai ?? [];
     const tanpaTemaNilai = tag?.tanpaTemaNilai === true || act.tanpaTemaNilai === true;
 
@@ -111,7 +111,7 @@ export function adaptKegiatan(): HasilKegiatan {
         `Kata terlarang di nama alat edukasi: "${edu.nama}"`, { lokasi }));
     }
 
-    const tag = TAG_NILAI_LS[lokasi];
+    const tag = TAG_NILAI[lokasi];
     const nilai = tag?.nilai ?? [];
     const tanpaTemaNilai = tag?.tanpaTemaNilai === true || edu.tanpaTemaNilai === true;
 
@@ -176,7 +176,7 @@ export function adaptKegiatan(): HasilKegiatan {
         `Kata terlarang di nama unduhan: "${dl.nama}"`, { lokasi }));
     }
 
-    const tag = TAG_NILAI_LS[lokasi];
+    const tag = TAG_NILAI[lokasi];
     const nilai = tag?.nilai ?? [];
     const tanpaTemaNilai = tag?.tanpaTemaNilai === true || dl.tanpaTemaNilai === true;
 

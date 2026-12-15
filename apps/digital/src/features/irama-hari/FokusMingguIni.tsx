@@ -54,7 +54,7 @@ const DOMAIN_PERKEMBANGAN_KE_KEGIATAN: Record<string, string[]> = {
   'Language & Communication': ['bhs'],
   'Social-Emotional': ['sos'],
   'Self-Regulation & Executive Function': ['fe'],
-  'Adaptive / Self-Help': ['mh', 'sos'],
+  'Adaptive / Self-Help': ['mnd'],
 };
 
 interface Props {

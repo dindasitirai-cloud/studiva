@@ -1,6 +1,6 @@
 export type BlokWaktu = 'pagi' | 'siang' | 'sore' | 'jelangTidur';
 export declare const BLOK_URUTAN: readonly BlokWaktu[];
-export type DomainKeyIrama = 'mk' | 'mh' | 'bhs' | 'kog' | 'sos' | 'sen' | 'fe';
+export type DomainKeyIrama = 'mk' | 'mh' | 'bhs' | 'kog' | 'sos' | 'sen' | 'fe' | 'mnd';
 export interface ItemIrama {
     id: string;
     jenis: 'ajakMain' | 'wawasanTumbuh';

@@ -2,8 +2,9 @@
 // TODO: replace mock data with API calls when backend endpoints are ready
 
 import type { KontenMetadata } from '../features/irama-hari/kontenMetadata';
+import { AKTIVITAS_MONTESSORI_36 } from './aktivitasMontessori36';
 
-export type DomainKey = 'mk' | 'mh' | 'bhs' | 'kog' | 'sos' | 'sen' | 'fe';
+export type DomainKey = 'mk' | 'mh' | 'bhs' | 'kog' | 'sos' | 'sen' | 'fe' | 'mnd';
 
 export const DOMAIN_META: Record<DomainKey, { label: string; color: string; bg: string }> = {
   mk:  { label: 'Motorik Kasar',     color: '#DC2626', bg: '#FEF2F2' },
@@ -12,8 +13,10 @@ export const DOMAIN_META: Record<DomainKey, { label: string; color: string; bg: 
   kog: { label: 'Kognitif',          color: '#7C3AED', bg: '#F5F3FF' },
   sos: { label: 'Sosial-Emosional',  color: '#DB2777', bg: '#FDF2F8' },
   sen: { label: 'Sensorik',          color: '#059669', bg: '#ECFDF5' },
-  // MENUNGGU REVIEW PSIKOLOG FITRI — domain ke-7, belum ada kegiatan yang ditag
+  // Domain ke-7 — disetujui Psikolog Fitri (2026-12-15)
   fe:  { label: 'Fungsi Eksekutif',  color: '#0891B2', bg: '#ECFEFF' },
+  // Domain ke-8 — keterampilan hidup sehari-hari: merawat diri, merawat rumah, menyiapkan makanan
+  mnd: { label: 'Kemandirian',       color: '#4D7C0F', bg: '#F7FEE7' },
 };
 
 export interface ActivityBahan {
@@ -842,7 +845,7 @@ export const ACTIVITIES: Activity[] = [
     adaptasiABK: 'Untuk anak dengan ADHD, mulai dengan sangat sedikit kartu dan sesi pendek. Berikan jeda gerak antara giliran.',
   },
   {
-    id: 38, icon: '', judul: 'Tanggung Jawab Rumah Sederhana', ageId: 'u56', domain: ['sos'],
+    id: 38, icon: '', judul: 'Tanggung Jawab Rumah Sederhana', ageId: 'u56', domain: ['sos', 'mnd'],
     durasiMenit: 15, isDIY: true,
     deskripsi: 'Berikan tugas rumah sederhana yang konsisten sebagai latihan tanggung jawab dan otonomi.',
     sci: 'Anak yang memiliki tanggung jawab di rumah sejak dini mengembangkan rasa kompetensi, disiplin diri, dan empati sosial yang lebih kuat.',
@@ -1407,7 +1410,7 @@ export const ACTIVITIES: Activity[] = [
     adaptasiABK: 'Untuk anak hipersensitif taktil, sediakan peralatan memasak yang meminimalkan kontak langsung tangan dengan bahan. Untuk anak dengan gangguan atensi, batasi kegiatan pada 1-2 langkah memasak saja per sesi.',
   },
   {
-    id: 69, icon: '', judul: 'Lampu Merah, Lampu Ungu', ageId: 'u34', domain: ['mk', 'sos'],
+    id: 69, icon: '', judul: 'Lampu Merah, Lampu Ungu', ageId: 'u34', domain: ['mk', 'sos', 'fe'],
     durasiMenit: 20, isDIY: true,
     deskripsi: 'Permainan gerak-berhenti dengan aturan yang dibalik-balik untuk melatih regulasi diri dan kontrol impuls.',
     sci: 'Uji coba acak: permainan lingkaran bergerak-berhenti meningkatkan regulasi diri terutama pada anak yang regulasinya masih rendah, dan berdampak pada kemampuan mengenal huruf selanjutnya.',
@@ -1517,7 +1520,7 @@ export const ACTIVITIES: Activity[] = [
   },
   // ── 5-6 tahun (tambahan) ───────────────────────────────────────────────────
   {
-    id: 75, icon: '', judul: 'Simon Berkata (Versi Dibalik)', ageId: 'u56', domain: ['sos', 'kog'],
+    id: 75, icon: '', judul: 'Simon Berkata (Versi Dibalik)', ageId: 'u56', domain: ['sos', 'kog', 'fe'],
     durasiMenit: 15, isDIY: true,
     deskripsi: 'Permainan ikuti instruksi dengan kata kunci; versi lanjut adalah lakukan kebalikan dari yang dikatakan.',
     sci: 'Permainan yang menuntut menahan respons spontan melatih inhibisi yaitu komponen inti fungsi eksekutif; latihan yang menantang secara bertahap terbukti paling efektif untuk anak 4-12 tahun.',
@@ -1589,7 +1592,7 @@ export const ACTIVITIES: Activity[] = [
     adaptasiABK: 'Untuk anak yang kesulitan bermain peran bebas, sediakan skrip visual berisi kartu bergambar urutan skenario. Untuk anak autistik, bermain peran dengan skrip terstruktur adalah praktik berbasis bukti untuk melatih skenario sosial (Steinbrenner et al., 2020).',
   },
   {
-    id: 79, icon: '', judul: 'Estafet Tugas Dua Langkah', ageId: 'u56', domain: ['mk', 'kog'],
+    id: 79, icon: '', judul: 'Estafet Tugas Dua Langkah', ageId: 'u56', domain: ['mk', 'kog', 'fe'],
     durasiMenit: 20, isDIY: true,
     deskripsi: 'Instruksi berantai dua langkah yang makin panjang untuk melatih memori kerja dan eksekusi berurutan.',
     sci: 'Mengingat dan mengeksekusi instruksi berurutan melatih memori kerja yaitu komponen fungsi eksekutif yang penting untuk mengikuti pembelajaran di kelas secara efektif.',
@@ -1606,6 +1609,8 @@ export const ACTIVITIES: Activity[] = [
     variasiMenantang: 'Instruksi empat langkah dengan pilihan yang berbeda di tiap langkah.',
     adaptasiABK: 'Untuk anak dengan kesulitan memori kerja, tulis atau gambar langkah-langkah sebagai panduan visual yang bisa dilihat anak selama mengerjakan. Kurangi jumlah langkah dan tingkatkan sangat bertahap.',
   },
+  // ── Apendiks The Montessori Child, 3–6 tahun (id 1001+, lihat aktivitasMontessori36.ts) ──
+  ...AKTIVITAS_MONTESSORI_36,
 ];
 
 export const WEEKLY_PLANS: WeeklyPlan[] = [

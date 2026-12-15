@@ -219,6 +219,7 @@ export const DOMAIN_KE_STPPA: Record<DomainKey, AspekSTPPA> = {
   bhs: 'bahasa',
   sos: 'sosial_emosional',
   fe: 'sosial_emosional', // regulasi diri = bagian sosial-emosional STPPA
+  mnd: 'sosial_emosional', // kemandirian = bagian sosial-emosional STPPA
 };
 
 export const DOMAIN_KE_SUB_FM: Partial<Record<DomainKey, SubFisikMotorik>> = {

@@ -893,9 +893,10 @@ const STR_DOM: Record<DomainKey, {
          icon:['M12 20s-7-4.6-7-9.6C5 7.9 7 6 9.2 6c1.3 0 2.3.6 2.8 1.4C12.5 6.6 13.5 6 14.8 6 17 6 19 7.9 19 10.4c0 5-7 9.6-7 9.6z'] },
   sen: { soft:'#FDE8DC', softLo:'#F8D3BC', ink:'#D9743A', blob:'#F8CBAC', border:'#F6D0B8',
          icon:['M12 3l1.8 4.9L19 9.5l-5.2 1.6L12 16l-1.8-4.9L5 9.5l5.2-1.6z'] },
-  // MENUNGGU REVIEW PSIKOLOG FITRI — domain ke-7, belum ada kegiatan yang ditag
   fe:  { soft:'#E0F2FE', softLo:'#BAE6FD', ink:'#0369A1', blob:'#7DD3FC', border:'#BAE6FD',
          icon:['M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'] },
+  mnd: { soft:'#ECFCCB', softLo:'#D9F99D', ink:'#4D7C0F', blob:'#BEF264', border:'#D9F99D',
+         icon:['M3 11l9-7 9 7', 'M5 10v10h14V10', 'M10 20v-5h4v5'] },
 };
 
 interface SeedActivity {

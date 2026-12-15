@@ -50,7 +50,7 @@ const DOMAIN_OBS_KE_KEGIATAN: Record<string, DomainKey[]> = {
   'Language & Communication': ['bhs'],
   'Social-Emotional': ['sos'],
   'Self-Regulation & Executive Function': ['fe'],
-  'Adaptive / Self-Help': ['mh', 'sos'],
+  'Adaptive / Self-Help': ['mnd'],
 };
 
 // Minat main anak (Peta · a_main) → domain kegiatan, untuk memprioritaskan Ajak Main.
@@ -214,7 +214,7 @@ export function kunciUsiaWawasan(usiaBulan: number): Set<string> {
 }
 
 const DOMAIN_KEG_KE_KARTU: Record<DomainKey, DomainCode> = {
-  mk: 'FM', mh: 'FM', sen: 'FM', kog: 'KG', bhs: 'BH', sos: 'SE', fe: 'SE',
+  mk: 'FM', mh: 'FM', sen: 'FM', kog: 'KG', bhs: 'BH', sos: 'SE', fe: 'SE', mnd: 'SE',
 };
 const LABEL_KARTU: Record<DomainCode, string> = {
   FM: 'Fisik & Motorik', KG: 'Kognitif', BH: 'Bahasa & Komunikasi', SE: 'Sosial-Emosional',

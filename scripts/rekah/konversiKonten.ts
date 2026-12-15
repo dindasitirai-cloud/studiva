@@ -250,7 +250,9 @@ function prosesSheetUsulanTag(
   const eduRow = rows.filter(r => String(r['Jenis']).trim() === 'Alat edukasi');
   const dlRow  = rows.filter(r => String(r['Jenis']).trim() === 'Unduhan');
 
-  const EXPECTED_AKTIVITAS = ACTIVITIES.length;   // 79
+  // Kartu apendiks The Montessori Child (id 1001+) tidak ada di xlsx; tag nilainya di aktivitasMontessori36.ts.
+  const AKTIVITAS_XLSX = ACTIVITIES.filter(a => a.id < 1000);
+  const EXPECTED_AKTIVITAS = AKTIVITAS_XLSX.length;   // 79
   const EXPECTED_EDU       = EDU_TOOLS.length;    // 14
   // xlsx menyertakan unduhan:1 yang sudah dihapus — toleransi +1
   const EXPECTED_UNDUHAN   = DOWNLOADABLES.length + RUJUKAN_DIHAPUS.size; // 11 + 1 = 12
@@ -269,7 +271,7 @@ function prosesSheetUsulanTag(
   }
 
   // ── Verifikasi judul: satu ketidakcocokan pun → berhenti total ───────────
-  const aktById = new Map(ACTIVITIES.map(a => [a.id, a.judul]));
+  const aktById = new Map(AKTIVITAS_XLSX.map(a => [a.id, a.judul]));
   const eduById = new Map(EDU_TOOLS.map(e => [e.id, e.nama]));
   const dlById  = new Map(DOWNLOADABLES.map(d => [d.id, d.nama]));
 

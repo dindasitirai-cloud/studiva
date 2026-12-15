@@ -6,7 +6,7 @@
 // =============================================================
 import { ACTIVITIES, AGE_RANGES, DOMAIN_META } from '../../data/learningStrategies';
 import type { Activity } from '../../data/learningStrategies';
-import { TAG_NILAI_LS } from '../../data/tagNilaiLS.generated';
+import { TAG_NILAI } from '../../data/tagNilai';
 
 const STOPWORDS = new Set<string>([
   'dan', 'yang', 'untuk', 'saya', 'anak', 'sudah', 'mulai', 'bisa', 'akan', 'dengan',
@@ -35,7 +35,7 @@ function terpublikasi(a: Activity): boolean {
 }
 
 function teksCari(a: Activity): string {
-  const nilai = TAG_NILAI_LS[`aktivitas:${a.id}`]?.nilai ?? [];
+  const nilai = TAG_NILAI[`aktivitas:${a.id}`]?.nilai ?? [];
   const domainLabel = a.domain.map(d => DOMAIN_META[d]?.label ?? d);
   return [a.judul, a.tujuan, a.deskripsi, ...domainLabel, ...nilai].join(' ').toLowerCase();
 }

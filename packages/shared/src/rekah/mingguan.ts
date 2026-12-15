@@ -7,7 +7,7 @@ export const BLOK_URUTAN: readonly BlokWaktu[] = ['pagi', 'siang', 'sore', 'jela
 
 // Mirror dari DomainKey di apps/digital — didefinisikan ulang agar packages/shared
 // tidak bergantung pada apps/digital.
-export type DomainKeyIrama = 'mk' | 'mh' | 'bhs' | 'kog' | 'sos' | 'sen' | 'fe';
+export type DomainKeyIrama = 'mk' | 'mh' | 'bhs' | 'kog' | 'sos' | 'sen' | 'fe' | 'mnd';
 
 export interface ItemIrama {
   id: string;

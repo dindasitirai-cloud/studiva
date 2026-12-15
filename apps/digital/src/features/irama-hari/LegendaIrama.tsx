@@ -8,7 +8,7 @@ import { LABEL_DOMAIN } from './contentMingguan';
 import type { DomainKeyIrama } from './mingguanAdapter';
 import { CARDS } from '../../pages/DashboardPages/Tier2/knowledgeCardData';
 
-const DOMAIN_URUTAN: DomainKeyIrama[] = ['mk', 'mh', 'bhs', 'kog', 'sos', 'sen', 'fe'];
+const DOMAIN_URUTAN: DomainKeyIrama[] = ['mk', 'mh', 'bhs', 'kog', 'sos', 'sen', 'fe', 'mnd'];
 
 // Latar lembut per domain (10% opacity dari warna domain, disesuaikan manual agar terbaca).
 const LATAR_LEMBUT: Record<DomainKeyIrama, string> = {
@@ -19,6 +19,7 @@ const LATAR_LEMBUT: Record<DomainKeyIrama, string> = {
   sos: '#FDEAF2',
   sen: '#FFF6DE',
   fe:  '#EFE4EC',
+  mnd: '#E4F1E9',
 };
 
 // Wawasan Tumbuh — warna konsisten dengan KotakIrama dan Bekal

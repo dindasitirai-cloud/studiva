@@ -33,11 +33,12 @@ const LATAR_AJAK_MAIN: Record<string, string> = {
   sos: '#FDEAF2',
   sen: '#FFF6DE',
   fe:  '#EFE4EC',
+  mnd: '#E4F1E9',
 };
 
 // Label domain yang ramah (kode → nama) untuk subtitle kartu.
 const DOMAIN_LABEL: Record<string, string> = {
-  mk: 'Motorik Kasar', mh: 'Motorik Halus', bhs: 'Bahasa', kog: 'Kognitif', sos: 'Sosial', sen: 'Sensorik', fe: 'Fungsi Eksekutif',
+  mk: 'Motorik Kasar', mh: 'Motorik Halus', bhs: 'Bahasa', kog: 'Kognitif', sos: 'Sosial', sen: 'Sensorik', fe: 'Fungsi Eksekutif', mnd: 'Kemandirian',
 };
 
 export default function SusunanHari({ keBoard = false }: { keBoard?: boolean } = {}) {

@@ -11,7 +11,8 @@ import React, { useMemo, useState } from 'react';
 import TautanSumber from '../../components/TautanSumber';
 import FilterSubUsia, { resolveSubUsia, SUB_USIA_TO_AGE_KEY } from '../../components/FilterSubUsia';
 import type { IdSubUsia } from '../../components/FilterSubUsia';
-import { Trash2, Check, Pencil, X, ChevronUp, ChevronDown, Leaf, RefreshCw } from 'lucide-react';
+import { Trash2, Check, Pencil, X, ChevronUp, ChevronDown, Leaf, RefreshCw, Plus } from 'lucide-react';
+import TambahKegiatanModal from './TambahKegiatanModal';
 import type { NilaiAkar } from '../akar-keluarga/content';
 import BungaNilai from '../../components/BungaNilai';
 import IlustrasiKegiatan from './IlustrasiKegiatan';
@@ -154,56 +155,6 @@ function BekalPicker({ tipe, items: semuaItem, onPick, onClose, usiaBulan, ganti
             </button>
           ))}
         </div>
-      </div>
-    </div>
-  );
-}
-
-// ─── Tambah kegiatan (dengan waktu opsional) ──────────────────────────────────
-
-function TambahKegiatanRow({ onAdd }: { onAdd: (nm: string, wk?: string, rutin?: boolean) => void }) {
-  const [rutin, setRutin] = useState(false);
-  const [hov, setHov] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const [nm, setNm] = useState('');
-  const [wk, setWk] = useState('');
-  const reset = () => { setAdding(false); setNm(''); setWk(''); setRutin(false); };
-  const submit = () => { const t = nm.trim(); if (!t) return; onAdd(t, wk || undefined, rutin); reset(); };
-
-  if (!adding) {
-    return (
-      <button type="button" onClick={() => setAdding(true)} onMouseEnter={() => setHov(true)} onMouseLeave={() => setHov(false)}
-        style={{ border: '1.8px dashed #F4B4D2', borderRadius: 14, padding: '11px 10px', textAlign: 'center', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#D2559A', cursor: 'pointer', background: hov ? '#fff' : 'rgba(255,255,255,.55)', transition: 'background .16s', width: '100%' }}>
-        + tambah kegiatan
-      </button>
-    );
-  }
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, border: '1.8px dashed #F4B4D2', borderRadius: 14, padding: 12, background: '#fff' }}>
-      <div style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11, letterSpacing: '.5px', textTransform: 'uppercase', color: '#D2559A' }}>Kegiatan baru</div>
-      <input autoFocus value={nm} onChange={e => setNm(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') reset(); }} placeholder="mis. Waktu cemilan sore"
-        style={{ width: '100%', boxSizing: 'border-box', borderRadius: 10, border: '1.5px solid #E7CFDD', padding: '9px 11px', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13, color: '#6E3B57', outline: 'none', background: '#FFFDFE' }} />
-      <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-        <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 11.5, color: '#8A5A74', flexShrink: 0 }}>Waktu (opsional)</span>
-        <input type="time" value={wk} onChange={e => setWk(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') reset(); }}
-          style={{ boxSizing: 'border-box', borderRadius: 10, border: '1.5px solid #E7CFDD', padding: '7px 10px', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13, color: '#6E3B57', outline: 'none', background: '#FFFDFE' }} />
-      </label>
-      {/* Phase 38: jadikan rutinitas — muncul di semua hari */}
-      <button type="button" role="switch" aria-checked={rutin} onClick={() => setRutin(v => !v)}
-        style={{ display: 'flex', alignItems: 'center', gap: 9, background: rutin ? '#FFF4F9' : 'none', border: `1.5px solid ${rutin ? '#F4B4D2' : '#F1E3EA'}`, borderRadius: 12, padding: '8px 10px', cursor: 'pointer', textAlign: 'left' }}>
-        <span aria-hidden="true" style={{ position: 'relative', width: 34, height: 20, flex: 'none', borderRadius: 999, background: rutin ? '#C6407F' : '#E3D6DD', transition: 'background .16s' }}>
-          <span style={{ position: 'absolute', top: 3, left: rutin ? 17 : 3, width: 14, height: 14, borderRadius: '50%', background: '#fff', transition: 'left .16s' }} />
-        </span>
-        <span style={{ display: 'flex', flexDirection: 'column' }}>
-          <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#6E3B57' }}>Jadikan rutinitas setiap hari</span>
-          <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 11, color: '#A98BA0' }}>Muncul di semua hari.</span>
-        </span>
-      </button>
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button type="button" onClick={submit} disabled={!nm.trim()}
-          style={{ flex: 1, borderRadius: 10, border: 'none', padding: '9px 0', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#fff', background: nm.trim() ? '#C6407F' : '#E7C4D6', cursor: nm.trim() ? 'pointer' : 'default' }}>Tambah</button>
-        <button type="button" onClick={reset}
-          style={{ borderRadius: 10, border: '1.5px solid #EBD6E2', padding: '9px 14px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12.5, color: '#8A5A74', background: 'none', cursor: 'pointer' }}>Batal</button>
       </div>
     </div>
   );
@@ -528,6 +479,8 @@ export default function PapanKegiatan({ idAnak, tanggal, nilaiFokus, centangHari
   const usia = usiaBulan ?? 0;
   const fokusSet = useMemo(() => new Set(nilaiFokus), [nilaiFokus]);
   const [picker, setPicker] = useState<{ kegKey: string; tipe: 'main' | 'buku' | 'kebiasaan'; ganti?: string } | null>(null);
+  // Pop-up "+ Tambah" di kepala kolom: Momen sehari-hari atau isi sendiri.
+  const [tambahDi, setTambahDi] = useState<Waktu | null>(null);
 
   // Phase 21C/21D — saran yang DIPILIH REKAH (menggantikan saran statis template):
   //   Ajak Main → "Main bersama" · Wawasan Tumbuh → "Tidur siang" (cadangan: sebelum tidur)
@@ -627,9 +580,17 @@ export default function PapanKegiatan({ idAnak, tanggal, nilaiFokus, centangHari
                 </div>
                 {/* Isi slot */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: '10px 12px 14px' }}>
-                  <div>
-                    <div style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 600, fontSize: 18, color: '#6E3B57', lineHeight: 1.15 }}>{col.label}</div>
-                    <div style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 11.5, color: cap.subInk, marginTop: 2 }}>{cap.sub}</div>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 600, fontSize: 18, color: '#6E3B57', lineHeight: 1.15 }}>{col.label}</div>
+                      <div style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 11.5, color: cap.subInk, marginTop: 2 }}>{cap.sub}</div>
+                    </div>
+                    <button type="button" onClick={() => setTambahDi(col.key)} aria-label={`Tambah kegiatan ${col.label}`}
+                      style={{ flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: 4, border: '1.5px solid #F4B4D2', borderRadius: 999, padding: '5px 10px 5px 8px', background: '#fff', cursor: 'pointer', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, color: '#C6407F', transition: 'background .16s' }}
+                      onMouseEnter={e => { e.currentTarget.style.background = '#FFF4F9'; }}
+                      onMouseLeave={e => { e.currentTarget.style.background = '#fff'; }}>
+                      <Plus style={{ width: 14, height: 14 }} strokeWidth={2.6} aria-hidden="true" /> Tambah
+                    </button>
                   </div>
                   {kegs.map((k, idx) => (
                     <KartuAktivitas key={k.key} kegKey={k.key} nm={k.nm} wk={k.wk} accent={col.dot}
@@ -648,13 +609,19 @@ export default function PapanKegiatan({ idAnak, tanggal, nilaiFokus, centangHari
                       canUp={idx > 0} canDown={idx < kegs.length - 1}
                       param={param} />
                   ))}
-                  <TambahKegiatanRow onAdd={(nm, wk, rutin) => (rutin ? plan.addKegRutin(col.key, nm, wk) : plan.addKeg(col.key, nm, wk))} />
                 </div>
               </div>
             );
           })}
         </div>
       </div>
+
+      {tambahDi && (
+        <TambahKegiatanModal waktu={tambahDi} labelWaktu={DEFAULT_KOLOM.find(c => c.key === tambahDi)?.label ?? ''} warnaKepala={SLOT_CAP[tambahDi].bg}
+          onTambahMomen={(nm, wk, todo) => plan.addKegDenganTodo(tambahDi, nm, wk, todo)}
+          onTambahSendiri={(nm, wk, rutin) => (rutin ? plan.addKegRutin(tambahDi, nm, wk) : plan.addKeg(tambahDi, nm, wk))}
+          onClose={() => setTambahDi(null)} />
+      )}
 
       {picker && (
         <BekalPicker tipe={picker.tipe} items={picker.tipe === 'main' ? ajakMainList : picker.tipe === 'buku' ? wawasanList : kebiasaanList} usiaBulan={usia}

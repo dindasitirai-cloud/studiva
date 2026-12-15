@@ -184,6 +184,8 @@ export interface DayPlan {
   addKeg: (slot: Waktu, nm: string, wk?: string) => void;
   /** Tambah kegiatan sebagai rutinitas setiap hari (semua hari). */
   addKegRutin: (slot: Waktu, nm: string, wk?: string) => void;
+  /** Tambah kegiatan hari ini sekaligus to-do-nya (mis. dari Momen sehari-hari). */
+  addKegDenganTodo: (slot: Waktu, nm: string, wk: string | undefined, todo: string[]) => void;
   /** Hentikan rutinitas: hapus dari semua hari. */
   hentikanRutin: (slot: Waktu, id: string) => void;
   delKeg: (slot: Waktu, id: string) => void;
@@ -240,6 +242,16 @@ export function useDayPlan(idAnak: string, tanggal: string): DayPlan {
   // Saran Rekah (rk-) yang dihapus juga disembunyikan, agar tidak muncul lagi dari kurasi hari itu.
   const delExtra = (kegKey: string, id: string) => simpan({ ...store, extra: { ...store.extra, [kegKey]: (store.extra[kegKey] ?? []).filter(e => e.id !== id) }, doneExtra: store.doneExtra.filter(x => x !== id), hidden: id.startsWith('rk-') ? [...new Set([...store.hidden, id])] : store.hidden });
   const addKeg = (slot: Waktu, nm: string, wk?: string) => { const t = nm.trim(); if (!t) return; simpan({ ...store, addedKeg: { ...store.addedKeg, [slot]: [...(store.addedKeg[slot] ?? []), { id: uid('k'), nm: t, wk }] } }); };
+  const addKegDenganTodo = (slot: Waktu, nm: string, wk: string | undefined, todo: string[]) => {
+    const t = nm.trim(); if (!t) return;
+    const id = uid('k');
+    const items: Item[] = todo.map(x => x.trim()).filter(Boolean).map(x => ({ id: uid('e'), tipe: 'lainnya' as Tipe, t: x }));
+    simpan({
+      ...store,
+      addedKeg: { ...store.addedKeg, [slot]: [...(store.addedKeg[slot] ?? []), { id, nm: t, wk }] },
+      extra: items.length ? { ...store.extra, [id]: items } : store.extra,
+    });
+  };
   const delKeg = (slot: Waktu, id: string) => { const ex = { ...store.extra }; delete ex[id]; simpan({ ...store, addedKeg: { ...store.addedKeg, [slot]: (store.addedKeg[slot] ?? []).filter(k => k.id !== id) }, extra: ex }); };
   const addKegRutin = (slot: Waktu, nm: string, wk?: string) => {
     const t = nm.trim(); if (!t) return;
@@ -325,7 +337,7 @@ export function useDayPlan(idAnak: string, tanggal: string): DayPlan {
     tulisDefaultKeg(idAnak, baru); setUbahDefault(baru);
   };
 
-  return { store, orderedKeg: (slot) => susunKeg(store, slot, katalog, ubahDefault, rutin[slot]), addKegRutin, hentikanRutin, ubahKeg, pulihkanKeg, tambahTodoDefault, hapusTodoDefault, addExtra, toggleExtra, hideItem, delExtra, addKeg, delKeg, hideKeg, reorder, adopsi, gantiRekah, gantiExtra };
+  return { store, orderedKeg: (slot) => susunKeg(store, slot, katalog, ubahDefault, rutin[slot]), addKegRutin, addKegDenganTodo, hentikanRutin, ubahKeg, pulihkanKeg, tambahTodoDefault, hapusTodoDefault, addExtra, toggleExtra, hideItem, delExtra, addKeg, delKeg, hideKeg, reorder, adopsi, gantiRekah, gantiExtra };
 }
 
 // ─── Penjadwalan dari Bekal ──────────────────────────────────────────────────

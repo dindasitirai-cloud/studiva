@@ -46,7 +46,8 @@ function Tier2Guard({ children }: { children: React.ReactNode }) {
 }
 
 export default function DashboardShellTier2() {
-  const [melipat, setMelipat] = useState(false);
+  // Desktop: sidebar otomatis dilipat (ikon saja); pengguna bisa membukanya lewat tombol panah.
+  const [melipat, setMelipat] = useState(true);
   // sedangTambahAnak pindah ke AnakContext supaya layar mana pun bisa
   // memintanya — bukan hanya PilihAnak, yang dilewati saat anaknya satu.
   const {

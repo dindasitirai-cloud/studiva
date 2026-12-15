@@ -13,6 +13,7 @@
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type LucideIcon = (props: any) => any;
 import { DOMAIN_CONFIGS } from './domains';
+import { KARTU_MONTESSORI_36 } from './kartuMontessori36';
 import type { DomainCode } from './domains';
 export type { DomainCode } from './domains';
 export type AgeKey =
@@ -1787,4 +1788,8 @@ export const CARDS: KnowledgeCard[] = [
     },
     sources: ["AAP — HealthyChildren.org", "Harvard Center on the Developing Child", "Riset sistem keluarga ABK", "Kemenkes RI, Buku KIA / KPSP"],
   },
+
+  // ===================== Wawasan dari apendiks The Montessori Child (3–6 tahun) =====================
+  // DRAFT, belum ditinjau Psikolog Fitri. Lihat kartuMontessori36.ts.
+  ...KARTU_MONTESSORI_36,
 ];

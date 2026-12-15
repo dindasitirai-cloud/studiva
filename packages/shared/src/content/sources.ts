@@ -36,6 +36,7 @@ export const SOURCES: Record<string, Source> = {
   "erikson": { id: "erikson", label: "Erikson, E. H. Childhood and Society, trust vs mistrust.", type: "karya-klasik" },
   "vygotsky-play": { id: "vygotsky-play", label: "Piaget & Vygotsky — bermain simbolik.", type: "karya-klasik" },
   "montessori": { id: "montessori", label: "Maria Montessori — prepared environment.", type: "karya-klasik" },
+  "davies-uzodike-2024": { id: "davies-uzodike-2024", label: "Simone Davies & Junnifa Uzodike (2024), The Montessori Child — apendiks kegiatan.", type: "karya-klasik" },
   "kuhl-ids": { id: "kuhl-ids", label: "Riset infant-directed speech & 'video deficit' (mis. Kuhl dkk.).", type: "riset" },
   "aap-toilet": { id: "aap-toilet", label: "American Academy of Pediatrics, kesiapan toilet training.", url: "https://www.healthychildren.org", type: "pedoman" },
   "who-idai-mpasi": { id: "who-idai-mpasi", label: "WHO; IDAI, keamanan makanan bayi dan madu.", url: "https://www.idai.or.id", type: "pedoman" },

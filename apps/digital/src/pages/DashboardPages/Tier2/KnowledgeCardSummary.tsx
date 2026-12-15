@@ -154,7 +154,7 @@ export default function KnowledgeCardSummary() {
 
         {/* Hero image */}
         <div className="mb-5 overflow-hidden rounded-2xl" style={{ aspectRatio: '16/10' }}>
-          {!imgError ? (
+          {!imgError && card.photo.src ? (
             <img src={card.photo.src} alt={card.photo.alt} onError={() => setImgError(true)}
               className="h-full w-full object-cover" />
           ) : (

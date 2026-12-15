@@ -12,6 +12,7 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CARDS = exports.SUMMARY_LABEL_STYLES = exports.DOMAIN_MAP = exports.AGE_RANGES = exports.getCardContentStatus = void 0;
 const domains_1 = require("./domains");
+const kartuMontessori36_1 = require("./kartuMontessori36");
 function getCardContentStatus(card) {
     if (!card.summary)
         return 'segera-hadir';
@@ -1685,5 +1686,8 @@ exports.CARDS = [
         },
         sources: ["AAP — HealthyChildren.org", "Harvard Center on the Developing Child", "Riset sistem keluarga ABK", "Kemenkes RI, Buku KIA / KPSP"],
     },
+    // ===================== Wawasan dari apendiks The Montessori Child (3–6 tahun) =====================
+    // DRAFT, belum ditinjau Psikolog Fitri. Lihat kartuMontessori36.ts.
+    ...kartuMontessori36_1.KARTU_MONTESSORI_36,
 ];
 //# sourceMappingURL=knowledgeCardData.js.map

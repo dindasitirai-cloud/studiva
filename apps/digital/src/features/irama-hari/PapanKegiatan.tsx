@@ -8,6 +8,7 @@
 // =============================================================
 import { DOMAIN_META } from '../../data/learningStrategies';
 import React, { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import TautanSumber from '../../components/TautanSumber';
 import FilterSubUsia, { resolveSubUsia, SUB_USIA_TO_AGE_KEY } from '../../components/FilterSubUsia';
 import type { IdSubUsia } from '../../components/FilterSubUsia';
@@ -85,7 +86,8 @@ function wawasanKeys(usiaBulan: number): Set<string> {
     { max: 60, keys: ['4-5y'] },
     { max: Infinity, keys: ['5-6y'] },
   ];
-  for (const b of bands) if (usiaBulan <= b.max) return new Set(b.keys);
+  // Batas atas eksklusif: tepat 36 bulan sudah masuk 3–4 tahun (sama dengan bandAjakMain).
+  for (const b of bands) if (usiaBulan < b.max) return new Set(b.keys);
   return new Set(['5-6y']);
 }
 
@@ -115,7 +117,7 @@ function BekalPicker({ tipe, items: semuaItem, onPick, onClose, usiaBulan, ganti
   const judul = tipe === 'main' ? 'Pilih dari Ajak Main' : tipe === 'buku' ? 'Pilih dari Wawasan Tumbuh' : 'Pilih dari Kebiasaan Baik';
   const sumber = tipe === 'main' ? 'Bekal · Ajak Main' : tipe === 'buku' ? 'Bekal · Wawasan Tumbuh' : 'Bekal · Kebiasaan Baik';
   const accent = tipe === 'main' ? '#D2559A' : tipe === 'buku' ? '#7A5CA6' : '#3F6FD8';
-  return (
+  return createPortal(
     <div role="dialog" aria-label={judul} onClick={onClose}
       style={{ position: 'fixed', inset: 0, zIndex: 90, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(110,59,87,.28)', backdropFilter: 'blur(3px)', padding: '24px 16px' }}>
       <div onClick={e => e.stopPropagation()}
@@ -156,7 +158,8 @@ function BekalPicker({ tipe, items: semuaItem, onPick, onClose, usiaBulan, ganti
           ))}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -617,8 +620,8 @@ export default function PapanKegiatan({ idAnak, tanggal, nilaiFokus, centangHari
       </div>
 
       {tambahDi && (
-        <TambahKegiatanModal waktu={tambahDi} labelWaktu={DEFAULT_KOLOM.find(c => c.key === tambahDi)?.label ?? ''} warnaKepala={SLOT_CAP[tambahDi].bg}
-          onTambahMomen={(nm, wk, todo) => plan.addKegDenganTodo(tambahDi, nm, wk, todo)}
+        <TambahKegiatanModal waktu={tambahDi} labelWaktu={DEFAULT_KOLOM.find(c => c.key === tambahDi)?.label ?? ''} warnaKepala={SLOT_CAP[tambahDi].bg} usiaBulan={usiaBulan ?? null}
+          onTambahMomen={(nm, wk, todo, rutin) => plan.addKegDenganTodo(tambahDi, nm, wk, todo, rutin)}
           onTambahSendiri={(nm, wk, rutin) => (rutin ? plan.addKegRutin(tambahDi, nm, wk) : plan.addKeg(tambahDi, nm, wk))}
           onClose={() => setTambahDi(null)} />
       )}

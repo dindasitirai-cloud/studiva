@@ -1,4 +1,4 @@
-// Bantu — situasi dari apendiks The Montessori Child (Davies & Uzodike), usia 3–6 tahun.
+// Bantu — situasi dari apendiks The Montessori Child (Davies & Uzodike), hanya untuk usia 3–6 tahun (36–71 bulan).
 // DRAFT (menunggu_review), kenapaSumber null → lapisan sumber tidak tampil.
 // Tampil dari seed hanya bila tabel bantu_situasi belum berisi baris tayang. Untuk masuk
 // alur tinjauan Fitri, import bantu_montessori_3-6.csv di /rekah-admin/bantu.
@@ -6,7 +6,7 @@ import type { BantuSituasi } from './bantuSeed';
 
 export const BANTU_MONTESSORI_36: BantuSituasi[] = [
   {
-    slug: "salah_tata_bahasa", label: "Anak salah ucap atau salah kata", ringkas: "Keliru tata bahasa atau pilihan kata", kategori: "perilaku_anak", usiaMinBulan: 24, usiaMaxBulan: 71, status: 'menunggu_review',
+    slug: "salah_tata_bahasa", label: "Anak salah ucap atau salah kata", ringkas: "Keliru tata bahasa atau pilihan kata", kategori: "perilaku_anak", usiaMinBulan: 36, usiaMaxBulan: 71, status: 'menunggu_review',
     clarify: [{ pertanyaan: "Kelirunya seperti apa?", opsi: ["Salah ucap bunyi", "Susunan kalimat", "Salah pilih kata", "Mencampur dua bahasa"] }],
     respons: {
       validasi: "Keliru saat berbicara adalah bagian wajar dari belajar bahasa. Anak sedang mencoba aturan bahasa yang ia tangkap dari sekitarnya.",
@@ -17,7 +17,7 @@ export const BANTU_MONTESSORI_36: BantuSituasi[] = [
     },
   },
   {
-    slug: "jawab_satu_kata", label: "Anak menjawab satu kata saja", ringkas: "Jawaban pendek saat diajak ngobrol", kategori: "perilaku_anak", usiaMinBulan: 30, usiaMaxBulan: 71, status: 'menunggu_review',
+    slug: "jawab_satu_kata", label: "Anak menjawab satu kata saja", ringkas: "Jawaban pendek saat diajak ngobrol", kategori: "perilaku_anak", usiaMinBulan: 36, usiaMaxBulan: 71, status: 'menunggu_review',
     clarify: [{ pertanyaan: "Biasanya terjadi saat...", opsi: ["Ditanya tentang harinya", "Bicara dengan orang baru", "Hampir setiap saat"] }],
     respons: {
       validasi: "Banyak anak menjawab singkat, apalagi saat lelah atau saat pertanyaannya terlalu luas.",
@@ -28,7 +28,7 @@ export const BANTU_MONTESSORI_36: BantuSituasi[] = [
     },
   },
   {
-    slug: "menjawabkan_anak", label: "Ingin menjawabkan untuk anak", ringkas: "Saat anak ditanya orang lain dan lama menjawab", kategori: "relasional", usiaMinBulan: 24, usiaMaxBulan: 71, status: 'menunggu_review',
+    slug: "menjawabkan_anak", label: "Ingin menjawabkan untuk anak", ringkas: "Saat anak ditanya orang lain dan lama menjawab", kategori: "relasional", usiaMinBulan: 36, usiaMaxBulan: 71, status: 'menunggu_review',
     clarify: [{ pertanyaan: "Siapa yang biasanya menjawabkan?", opsi: ["Saya sendiri", "Pasangan atau keluarga", "Orang yang bertanya"] }],
     respons: {
       validasi: "Wajar ingin membantu saat anak diam lama, apalagi di depan orang lain.",
@@ -39,7 +39,7 @@ export const BANTU_MONTESSORI_36: BantuSituasi[] = [
     },
   },
   {
-    slug: "menebak_saat_membaca", label: "Anak menebak-nebak saat membaca", ringkas: "Menebak dari gambar atau hafal isi buku", kategori: "perilaku_anak", usiaMinBulan: 42, usiaMaxBulan: 71, status: 'menunggu_review',
+    slug: "menebak_saat_membaca", label: "Anak menebak-nebak saat membaca", ringkas: "Menebak dari gambar atau hafal isi buku", kategori: "perilaku_anak", usiaMinBulan: 36, usiaMaxBulan: 71, status: 'menunggu_review',
     clarify: [{ pertanyaan: "Yang biasanya terjadi...", opsi: ["Menebak dari gambar", "Hafal isi buku", "Melewatkan kata yang sulit"] }],
     respons: {
       validasi: "Menebak dari gambar dan menghafal isi buku adalah bagian wajar dari belajar membaca. Anak sedang memahami bahwa tulisan punya arti.",
@@ -83,7 +83,7 @@ export const BANTU_MONTESSORI_36: BantuSituasi[] = [
     },
   },
   {
-    slug: "kewalahan_berpakaian", label: "Anak kewalahan berpakaian sendiri", ringkas: "Ingin mandiri, tapi sulit memakai baju", kategori: "perilaku_anak", usiaMinBulan: 30, usiaMaxBulan: 71, status: 'menunggu_review',
+    slug: "kewalahan_berpakaian", label: "Anak kewalahan berpakaian sendiri", ringkas: "Ingin mandiri, tapi sulit memakai baju", kategori: "perilaku_anak", usiaMinBulan: 36, usiaMaxBulan: 71, status: 'menunggu_review',
     clarify: [{ pertanyaan: "Bagian yang paling sulit...", opsi: ["Kancing atau ritsleting", "Memakai celana atau kaus", "Sepatu", "Pagi selalu terburu-buru"] }],
     respons: {
       validasi: "Berpakaian sendiri terdiri dari banyak gerakan berbeda. Wajar bila anak kewalahan, apalagi saat terburu-buru.",

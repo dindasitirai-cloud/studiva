@@ -12,6 +12,7 @@
 import { MATERI } from '../akar-keluarga/content';
 import type { NilaiAkar } from '../akar-keluarga/content';
 import type { IkonKey } from './susunanDefault';
+import { MOMEN_SEHARI_HARI } from './momenSehariHari';
 
 export type Waktu = 'pagi' | 'siang' | 'malam';
 export type KategoriKebiasaan = 'rutin' | 'situasional';
@@ -206,6 +207,22 @@ function bangunSeed(): KebiasaanKatalog[] {
         kapan: rutin ? null : (k as { kapan: string } | undefined)?.kapan ?? 'kapan saja',
         urutan: 100 + Number(m.id.slice(3)),
         sumber: sumberUntuk(m.id),
+        status: 'tayang',
+      });
+    });
+  });
+  // Momen sehari-hari (apendiks The Montessori Child), usia 3–6 tahun: tiap poin "yang bisa
+  // dilakukan" juga menjadi Kebiasaan Baik situasional. Id sama dengan CSV impor admin
+  // (admin/impor/kebiasaan_momen_3-6.csv), jadi data server menimpa seed tanpa duplikat.
+  let urutanMomen = 300;
+  MOMEN_SEHARI_HARI.forEach(m => {
+    m.ide.forEach((ide, i) => {
+      out.push({
+        id: `mom-${m.id.replace(/_/g, '-')}-${i + 1}`, judul: ide.t, deskripsi: '', nilai: [ide.nilai],
+        usia_min_bulan: m.usiaMinBulan, usia_max_bulan: m.usiaMaxBulan,
+        kategori: 'situasional', template_key: null, kapan: `saat ${m.nama.charAt(0).toLowerCase()}${m.nama.slice(1)}`,
+        urutan: urutanMomen++,
+        sumber: 'Davies & Uzodike (2024), The Montessori Child — apendiks kegiatan',
         status: 'tayang',
       });
     });

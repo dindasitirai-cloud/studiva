@@ -7,13 +7,14 @@
 // Copy DRAFT — menunggu tinjauan Psikolog Fitri.
 // =============================================================
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X, ArrowLeft, Check, ShoppingCart, Car, Shirt, CookingPot, Sprout, Footprints, Sun, ClipboardList, DoorOpen, Moon,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Waktu } from './dayPlanData';
 import { momenUntukWaktu } from './momenSehariHari';
-import type { IkonMomen, MomenSehariHari } from './momenSehariHari';
+import type { IdeMomen, IkonMomen, MomenSehariHari } from './momenSehariHari';
 
 const IKON: Record<IkonMomen, LucideIcon> = {
   belanja: ShoppingCart, jalan: Car, cuci: Shirt, masak: CookingPot, siram: Sprout,
@@ -30,23 +31,27 @@ const inputGaya: React.CSSProperties = {
   fontFamily: F, fontWeight: 700, fontSize: 13, color: INK, outline: 'none', background: '#FFFDFE',
 };
 
-export default function TambahKegiatanModal({ waktu, labelWaktu, warnaKepala, onTambahMomen, onTambahSendiri, onClose }: {
+export default function TambahKegiatanModal({ waktu, labelWaktu, warnaKepala, usiaBulan, onTambahMomen, onTambahSendiri, onClose }: {
   waktu: Waktu;
+  /** Usia anak (bulan); saran momen hanya untuk usia yang sudah ada isinya. */
+  usiaBulan: number | null;
   labelWaktu: string;
   /** Warna kepala kolom (pagi/siang/malam) untuk aksen pop-up. */
   warnaKepala: string;
-  onTambahMomen: (nama: string, wk: string | undefined, todo: string[]) => void;
+  /** Ide yang dicentang masuk sebagai Kebiasaan Baik; rutin = muncul di semua hari. */
+  onTambahMomen: (nama: string, wk: string | undefined, todo: IdeMomen[], rutin: boolean) => void;
   onTambahSendiri: (nama: string, wk: string | undefined, rutin: boolean) => void;
   onClose: () => void;
 }) {
-  const [tab, setTab] = useState<'momen' | 'sendiri'>('momen');
+  const { cocok, lain } = momenUntukWaktu(waktu, usiaBulan);
+  const adaMomen = cocok.length + lain.length > 0;
+  const [tab, setTab] = useState<'momen' | 'sendiri'>(adaMomen ? 'momen' : 'sendiri');
   const [momen, setMomen] = useState<MomenSehariHari | null>(null);
   const [ideTerpilih, setIdeTerpilih] = useState<Set<string>>(new Set());
   const [wk, setWk] = useState('');
   const [nm, setNm] = useState('');
   const [rutin, setRutin] = useState(false);
   const tutupRef = useRef<HTMLButtonElement>(null);
-  const { cocok, lain } = momenUntukWaktu(waktu);
 
   useEffect(() => {
     tutupRef.current?.focus();
@@ -57,9 +62,9 @@ export default function TambahKegiatanModal({ waktu, labelWaktu, warnaKepala, on
     return () => { window.removeEventListener('keydown', esc); document.body.style.overflow = lama; };
   }, [onClose]);
 
-  const pilihMomen = (m: MomenSehariHari) => { setMomen(m); setIdeTerpilih(new Set(m.ide)); setWk(''); };
+  const pilihMomen = (m: MomenSehariHari) => { setMomen(m); setIdeTerpilih(new Set(m.ide.map(i => i.t))); setWk(''); setRutin(false); };
   const toggleIde = (ide: string) => setIdeTerpilih(prev => { const n = new Set(prev); if (n.has(ide)) n.delete(ide); else n.add(ide); return n; });
-  const simpanMomen = () => { if (!momen) return; onTambahMomen(momen.nama, wk || undefined, momen.ide.filter(i => ideTerpilih.has(i))); onClose(); };
+  const simpanMomen = () => { if (!momen) return; onTambahMomen(momen.nama, wk || undefined, momen.ide.filter(i => ideTerpilih.has(i.t)), rutin); onClose(); };
   const simpanSendiri = () => { const t = nm.trim(); if (!t) return; onTambahSendiri(t, wk || undefined, rutin); onClose(); };
 
   const kartuMomen = (m: MomenSehariHari) => {
@@ -80,7 +85,7 @@ export default function TambahKegiatanModal({ waktu, labelWaktu, warnaKepala, on
     );
   };
 
-  return (
+  return createPortal(
     <div role="dialog" aria-modal="true" aria-label={`Tambah kegiatan ${labelWaktu}`} onClick={onClose}
       style={{ position: 'fixed', inset: 0, zIndex: 90, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(110,59,87,.28)', backdropFilter: 'blur(3px)', padding: '24px 16px' }}>
       <div onClick={e => e.stopPropagation()}
@@ -114,10 +119,16 @@ export default function TambahKegiatanModal({ waktu, labelWaktu, warnaKepala, on
 
         {/* Isi */}
         <div style={{ overflowY: 'auto', padding: '14px 16px 16px' }}>
-          {tab === 'momen' && !momen && (
+          {tab === 'momen' && !momen && !adaMomen && (
+            <p style={{ margin: '8px 0', fontFamily: F, fontWeight: 700, fontSize: 13, lineHeight: 1.5, color: '#8A5A74', textAlign: 'center' }}>
+              Saran momen sehari-hari untuk usia ini sedang disiapkan. Untuk sekarang, kamu bisa mengisi kegiatan sendiri.
+            </p>
+          )}
+
+          {tab === 'momen' && !momen && adaMomen && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
               <p style={{ margin: 0, fontFamily: F, fontWeight: 600, fontSize: 12.5, lineHeight: 1.5, color: '#8A5A74' }}>
-                Kegiatan yang memang terjadi setiap hari bisa jadi waktu belajar. Pilih satu, lalu centang yang ingin dicoba.
+                Kegiatan yang memang terjadi setiap hari bisa jadi waktu belajar. Pilih dan centang yang ingin dilakukan bersama anak.
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 9 }}>
                 {cocok.map(kartuMomen)}
@@ -143,14 +154,17 @@ export default function TambahKegiatanModal({ waktu, labelWaktu, warnaKepala, on
                 <div style={{ fontFamily: F, fontWeight: 800, fontSize: 11, letterSpacing: '.5px', textTransform: 'uppercase', color: AKSEN, marginBottom: 7 }}>Yang bisa dilakukan</div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
                   {momen.ide.map(ide => {
-                    const on = ideTerpilih.has(ide);
+                    const on = ideTerpilih.has(ide.t);
                     return (
-                      <button key={ide} type="button" role="checkbox" aria-checked={on} onClick={() => toggleIde(ide)}
+                      <button key={ide.t} type="button" role="checkbox" aria-checked={on} onClick={() => toggleIde(ide.t)}
                         style={{ display: 'flex', alignItems: 'flex-start', gap: 10, textAlign: 'left', border: `1.5px solid ${on ? '#F4B4D2' : '#F1E3EA'}`, borderRadius: 12, padding: '10px 11px', background: on ? '#FFF4F9' : '#fff', cursor: 'pointer' }}>
                         <span aria-hidden="true" style={{ flexShrink: 0, marginTop: 1, width: 19, height: 19, borderRadius: 6, border: `1.8px solid ${on ? AKSEN : '#D9C3D0'}`, background: on ? AKSEN : '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           {on && <Check style={{ width: 12, height: 12, color: '#fff' }} strokeWidth={3} />}
                         </span>
-                        <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, lineHeight: 1.4, color: INK }}>{ide}</span>
+                        <span style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0 }}>
+                          <span style={{ fontFamily: F, fontWeight: 700, fontSize: 13, lineHeight: 1.4, color: INK }}>{ide.t}</span>
+                          <span style={{ alignSelf: 'flex-start', fontFamily: F, fontWeight: 800, fontSize: 11, lineHeight: 1.3, color: INK, background: '#FBEFF5', borderRadius: 999, padding: '2px 9px' }}>Menanam: {ide.nilai}</span>
+                        </span>
                       </button>
                     );
                   })}
@@ -160,6 +174,16 @@ export default function TambahKegiatanModal({ waktu, labelWaktu, warnaKepala, on
                 <span style={{ fontFamily: F, fontWeight: 700, fontSize: 11.5, color: '#8A5A74', flexShrink: 0 }}>Waktu (opsional)</span>
                 <input type="time" value={wk} onChange={e => setWk(e.target.value)} style={{ ...inputGaya, padding: '7px 10px' }} />
               </label>
+              <button type="button" role="switch" aria-checked={rutin} onClick={() => setRutin(v => !v)}
+                style={{ display: 'flex', alignItems: 'center', gap: 9, background: rutin ? '#FFF4F9' : 'none', border: `1.5px solid ${rutin ? '#F4B4D2' : '#F1E3EA'}`, borderRadius: 12, padding: '8px 10px', cursor: 'pointer', textAlign: 'left' }}>
+                <span aria-hidden="true" style={{ position: 'relative', width: 34, height: 20, flex: 'none', borderRadius: 999, background: rutin ? AKSEN : '#E3D6DD', transition: 'background .16s' }}>
+                  <span style={{ position: 'absolute', top: 3, left: rutin ? 17 : 3, width: 14, height: 14, borderRadius: '50%', background: '#fff', transition: 'left .16s' }} />
+                </span>
+                <span style={{ display: 'flex', flexDirection: 'column' }}>
+                  <span style={{ fontFamily: F, fontWeight: 800, fontSize: 12.5, color: INK }}>Jadikan rutinitas setiap hari</span>
+                  <span style={{ fontFamily: F, fontWeight: 600, fontSize: 11, color: LEMBUT }}>Muncul di semua hari.</span>
+                </span>
+              </button>
               <button type="button" onClick={simpanMomen}
                 style={{ borderRadius: 12, border: 'none', padding: '11px 0', fontFamily: F, fontWeight: 800, fontSize: 13, color: '#fff', background: AKSEN, cursor: 'pointer' }}>
                 Tambahkan ke {labelWaktu}
@@ -193,6 +217,7 @@ export default function TambahKegiatanModal({ waktu, labelWaktu, warnaKepala, on
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

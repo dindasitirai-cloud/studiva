@@ -336,6 +336,8 @@ export const COPY_PERSIAPAN = {
   suasanaSub: 'Untuk dibaca, bukan dicentang',
   suasanaPembuka: 'Rumah yang tertata membantu anak mandiri. Suasana di dalamnya yang membuatnya merasa aman.',
   sumber: 'Disarikan dari The Montessori Child (Davies & Uzodike) dan panduan keamanan rumah Rekah · DRAFT',
+  /** Tahap di luar prasekolah: daftar belum memakai butir The Montessori Child. */
+  sumberRekah: 'Disarikan dari panduan keamanan rumah Rekah · DRAFT',
 };
 
 /** Semua butir persiapan untuk tahap usia. Prasekolah: daftar per ruangan; baris admin (Supabase)

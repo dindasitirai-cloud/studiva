@@ -3,6 +3,7 @@
 
 import type { KontenMetadata } from '../features/irama-hari/kontenMetadata';
 import { AKTIVITAS_MONTESSORI_36 } from './aktivitasMontessori36';
+import { ALAT_EDUKASI_MONTESSORI_36, UNDUHAN_MONTESSORI_36 } from './alatUnduhanMontessori36';
 
 export type DomainKey = 'mk' | 'mh' | 'bhs' | 'kog' | 'sos' | 'sen' | 'fe' | 'mnd';
 
@@ -112,7 +113,6 @@ export interface EduTool {
   nama: string;
   domain: DomainKey;
   hargaEstimasi: string;
-  pilihanPsikolog: boolean;
   minBulan: number;
   maxBulan: number;
   ageLabel: string;
@@ -1757,7 +1757,7 @@ export const WEEKLY_PLANS: WeeklyPlan[] = [
 export const EDU_TOOLS: EduTool[] = [
   {
     id: 1, icon: '', nama: 'Puzzle Knob Kayu Berhuruf', domain: 'mh', hargaEstimasi: 'Rp 85.000-150.000',
-    pilihanPsikolog: true, minBulan: 18, maxBulan: 48, ageLabel: '18 bln - 4 thn',
+    minBulan: 18, maxBulan: 48, ageLabel: '18 bln - 4 thn',
     deskripsi: 'Puzzle kayu dengan knob yang mudah digenggam, menampilkan huruf dan gambar benda.',
     sci: 'Bermain puzzle secara aktif melatih pengenalan bentuk, persepsi spasial, dan ketekunan dalam memecahkan masalah.',
     sumber: 'Levine et al. (2012), Developmental Psychology',
@@ -1766,7 +1766,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 2, icon: '', nama: 'Set Cat Jari Aman Bayi', domain: 'mh', hargaEstimasi: 'Rp 60.000-120.000',
-    pilihanPsikolog: false, minBulan: 9, maxBulan: 36, ageLabel: '9 bln - 3 thn',
+    minBulan: 9, maxBulan: 36, ageLabel: '9 bln - 3 thn',
     deskripsi: 'Cat jari berbahan dasar air, tidak beracun, dan mudah dibersihkan untuk eksplorasi seni sejak dini.',
     sci: 'Eksplorasi media seni melatih integrasi sensorik multimoda dan mendorong ekspresi diri serta kreativitas awal.',
     sumber: 'Kellogg (1970), Analyzing Childrens Art',
@@ -1775,7 +1775,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 3, icon: '', nama: 'Buku Kain Sensorik Bayi', domain: 'kog', hargaEstimasi: 'Rp 75.000-180.000',
-    pilihanPsikolog: true, minBulan: 0, maxBulan: 18, ageLabel: '0-18 bulan',
+    minBulan: 0, maxBulan: 18, ageLabel: '0-18 bulan',
     deskripsi: 'Buku kain dengan halaman bertekstur berbeda, cermin kecil, dan elemen berbunyi untuk stimulasi multisensori.',
     sci: 'Membaca bersama sejak dini berhubungan dengan pertumbuhan bahasa dan kesiapan membaca; buku sensorik menambahkan dimensi taktil yang memperkaya pengalaman.',
     sumber: 'Bus et al. (1995), Review of Educational Research',
@@ -1784,7 +1784,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 4, icon: '', nama: 'Marakas dan Instrumen Bayi', domain: 'kog', hargaEstimasi: 'Rp 50.000-100.000',
-    pilihanPsikolog: false, minBulan: 6, maxBulan: 36, ageLabel: '6 bln - 3 thn',
+    minBulan: 6, maxBulan: 36, ageLabel: '6 bln - 3 thn',
     deskripsi: 'Set instrumen perkusi aman untuk bayi dan batita: marakas, drum kecil, kastanyet.',
     sci: 'Pengalaman musik aktif meningkatkan kemampuan bayi memproses irama, yang berkorelasi dengan perkembangan bahasa dan matematis.',
     sumber: 'Trainor et al. (2012), Developmental Science',
@@ -1793,7 +1793,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 5, icon: '', nama: 'Set Balok Kayu 50 Pcs', domain: 'kog', hargaEstimasi: 'Rp 150.000-300.000',
-    pilihanPsikolog: true, minBulan: 12, maxBulan: 72, ageLabel: '1-6 tahun',
+    minBulan: 12, maxBulan: 72, ageLabel: '1-6 tahun',
     deskripsi: 'Set balok kayu solid tanpa cat dalam berbagai bentuk geometris untuk konstruksi bebas.',
     sci: 'Bermain balok secara konsisten dikaitkan dengan perkembangan penalaran spasial, matematika awal, dan kreativitas yang lebih tinggi.',
     sumber: 'Casey et al. (2008), Developmental Science',
@@ -1802,7 +1802,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 6, icon: '', nama: 'Cermin Bayi Anti Pecah', domain: 'sos', hargaEstimasi: 'Rp 40.000-80.000',
-    pilihanPsikolog: false, minBulan: 0, maxBulan: 12, ageLabel: '0-12 bulan',
+    minBulan: 0, maxBulan: 12, ageLabel: '0-12 bulan',
     deskripsi: 'Cermin akrilik aman untuk bayi, bisa dipasang di dinding atau play gym.',
     sci: 'Bayi secara bawaan tertarik pada wajah dan refleksinya; bermain cermin mendukung perkembangan kesadaran diri dan interaksi sosial.',
     sumber: 'Fantz (1963), Science',
@@ -1811,7 +1811,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 7, icon: '', nama: 'Puppet Tangan Karakter Binatang', domain: 'bhs', hargaEstimasi: 'Rp 80.000-150.000',
-    pilihanPsikolog: true, minBulan: 12, maxBulan: 60, ageLabel: '1-5 tahun',
+    minBulan: 12, maxBulan: 60, ageLabel: '1-5 tahun',
     deskripsi: 'Puppet tangan berbentuk binatang untuk mendukung bercerita, bermain peran, dan pengenalan emosi.',
     sci: 'Bercerita dan bermain peran dengan puppet mengembangkan kemampuan naratif yang berkorelasi kuat dengan literasi dan pemahaman sosial.',
     sumber: 'Bruner (1990), Acts of Meaning',
@@ -1820,7 +1820,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 8, icon: '', nama: 'Crayon Jumbo Segitiga Anak', domain: 'mh', hargaEstimasi: 'Rp 35.000-70.000',
-    pilihanPsikolog: false, minBulan: 18, maxBulan: 60, ageLabel: '18 bln - 5 thn',
+    minBulan: 18, maxBulan: 60, ageLabel: '18 bln - 5 thn',
     deskripsi: 'Crayon berpenampang segitiga yang secara ergonomis mendorong cara memegang yang benar.',
     sci: 'Crayon segitiga mendorong grip tripod yang merupakan persiapan optimal untuk memegang pensil saat menulis.',
     sumber: 'Schneck & Henderson (1990), American Journal of Occupational Therapy',
@@ -1829,7 +1829,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 9, icon: '', nama: 'Kartu Flash Kata Bergambar', domain: 'bhs', hargaEstimasi: 'Rp 45.000-90.000',
-    pilihanPsikolog: false, minBulan: 12, maxBulan: 48, ageLabel: '1-4 tahun',
+    minBulan: 12, maxBulan: 48, ageLabel: '1-4 tahun',
     deskripsi: 'Kartu flash dengan gambar benda sehari-hari dan nama dalam Bahasa Indonesia.',
     sci: 'Flashcard yang digunakan dalam sesi interaktif dan bermakna lebih efektif untuk pengembangan kosakata daripada penggunaan pasif.',
     sumber: 'Tomasello & Farrar (1986), Child Development',
@@ -1838,7 +1838,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 10, icon: '', nama: 'Timbangan Mainan Montessori', domain: 'kog', hargaEstimasi: 'Rp 120.000-200.000',
-    pilihanPsikolog: true, minBulan: 36, maxBulan: 72, ageLabel: '3-6 tahun',
+    minBulan: 36, maxBulan: 72, ageLabel: '3-6 tahun',
     deskripsi: 'Timbangan mainan untuk eksplorasi konsep berat, keseimbangan, dan perbandingan.',
     sci: 'Eksplorasi konkret konsep berat dan keseimbangan membangun pemahaman fisika intuitif dan matematika awal yang kuat.',
     sumber: 'Kamii (2000), Young Children Reinvent Arithmetic',
@@ -1847,7 +1847,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 11, icon: '', nama: 'Kit Sains Anak Prasekolah', domain: 'kog', hargaEstimasi: 'Rp 130.000-250.000',
-    pilihanPsikolog: true, minBulan: 48, maxBulan: 72, ageLabel: '4-6 tahun',
+    minBulan: 48, maxBulan: 72, ageLabel: '4-6 tahun',
     deskripsi: 'Kit berisi alat-alat sains sederhana: kaca pembesar, magnet, pipet, bahan eksperimen aman.',
     sci: 'Eksplorasi sains hands-on sejak prasekolah membangun pemikiran ilmiah: mengamati, memprediksi, menguji, dan menyimpulkan.',
     sumber: 'Eshach & Fried (2005), Journal of Science Education and Technology',
@@ -1856,7 +1856,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 12, icon: '', nama: 'Play Gym Bayi Multifungsi', domain: 'mk', hargaEstimasi: 'Rp 200.000-450.000',
-    pilihanPsikolog: false, minBulan: 0, maxBulan: 12, ageLabel: '0-12 bulan',
+    minBulan: 0, maxBulan: 12, ageLabel: '0-12 bulan',
     deskripsi: 'Play gym dengan mainan gantung, cermin, dan alas aktivitas berbagai tekstur.',
     sci: 'Play gym yang kaya stimulasi mendukung tummy time, meraih, dan eksplorasi sensorik yang menjadi fondasi perkembangan motorik.',
     sumber: 'Adolph & Hoch (2019), Annual Review of Psychology',
@@ -1865,7 +1865,7 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 13, icon: '', nama: 'Kartu Permainan Emosi', domain: 'sos', hargaEstimasi: 'Rp 65.000-120.000',
-    pilihanPsikolog: true, minBulan: 36, maxBulan: 72, ageLabel: '3-6 tahun',
+    minBulan: 36, maxBulan: 72, ageLabel: '3-6 tahun',
     deskripsi: 'Kartu bergambar ekspresi emosi untuk membantu anak mengenali dan menamai perasaan.',
     sci: 'Literasi emosional yang dikembangkan sejak usia 3 tahun berkorelasi dengan kesehatan mental dan kemampuan sosial yang lebih baik di kemudian hari.',
     sumber: 'Denham et al. (2003), Social Development',
@@ -1874,13 +1874,15 @@ export const EDU_TOOLS: EduTool[] = [
   },
   {
     id: 14, icon: '', nama: 'Abakus Kayu Warna-Warni', domain: 'kog', hargaEstimasi: 'Rp 80.000-140.000',
-    pilihanPsikolog: false, minBulan: 24, maxBulan: 72, ageLabel: '2-6 tahun',
+    minBulan: 24, maxBulan: 72, ageLabel: '2-6 tahun',
     deskripsi: 'Abakus kayu dengan manik-manik warna berbeda untuk berhitung konkret dan pengenalan warna.',
     sci: 'Manipulasi fisik manik-manik abakus memberikan representasi konkret angka yang mendukung pemahaman matematika yang lebih dalam.',
     sumber: 'Kamii (2000), Young Children Reinvent Arithmetic',
     keunggulan: ['Bahan kayu aman tanpa bahan berbahaya', 'Bantu visualisasi konsep angka', 'Sekaligus ajarkan warna dan pola', 'Tahan lama untuk penggunaan bertahun-tahun'],
     affiliateUrl: '#todo',
   },
+  // ── Apendiks The Montessori Child, 3–6 tahun (id 1001+, lihat alatUnduhanMontessori36.ts) ──
+  ...ALAT_EDUKASI_MONTESSORI_36,
 ];
 
 // USULAN DOMAIN — menunggu review Psikolog Fitri.
@@ -1997,4 +1999,6 @@ export const DOWNLOADABLES: Downloadable[] = [
     caraPakai: 'Lakukan bersama orang tua setiap pagi atau sebelum tidur. Mulai dari 2-3 menit saja.',
     halaman: '7 halaman', jumlahUnduhan: 987, fileUrl: '#todo',
   },
+  // ── Apendiks The Montessori Child, 3–6 tahun (id 1001+, lihat alatUnduhanMontessori36.ts) ──
+  ...UNDUHAN_MONTESSORI_36,
 ];

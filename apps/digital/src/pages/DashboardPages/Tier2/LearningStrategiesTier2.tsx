@@ -290,11 +290,6 @@ export function ToolCard({ tool, onOpen, onJadwalkan }: { tool: EduTool; onOpen:
         <button type="button" onClick={onOpen} className="flex flex-col gap-1.5 text-left focus:outline-none">
           <div className="mb-0.5 flex flex-wrap gap-1">
             <span className="rounded-full px-2.5 py-0.5 text-[11px] font-bold" style={{ background: '#FFF3D0', color: '#8A5510' }}>{tool.ageLabel}</span>
-            {tool.pilihanPsikolog && (
-              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold" style={{ background: '#F1EBFB', color: '#8A6DC7' }}>
-                <Star className="h-3 w-3 fill-current" aria-hidden /> Pilihan Psikolog
-              </span>
-            )}
           </div>
           <p className="font-fredoka font-bold text-pekat" style={{ fontSize: 22, lineHeight: 1.2 }}>{tool.nama}</p>
           <p className="font-nunito font-semibold" style={{ fontSize: 14.5, lineHeight: 1.5, color: '#8A6F86', minHeight: 44 }}>{tool.deskripsi}</p>
@@ -715,11 +710,6 @@ export function ToolModal({ tool, onClose }: { tool: EduTool; onClose: () => voi
           </span>
           <div className="min-w-0 flex-1 pr-8">
             <div className="mb-1.5 flex flex-wrap gap-1.5">
-              {tool.pilihanPsikolog && (
-                <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-nunito text-[11px] font-[800]" style={{ background: '#F1EBFB', color: '#8A6DC7' }}>
-                  <Star className="h-3 w-3 fill-current" aria-hidden /> Pilihan Psikolog
-                </span>
-              )}
               <span className="rounded-full px-2.5 py-0.5 font-nunito text-[11px] font-[800]" style={{ background: '#FFE29A', color: '#8A5510' }}>{tool.ageLabel}</span>
             </div>
             <h2 className="font-fredoka font-bold text-pekat" style={{ fontSize: 26, lineHeight: 1.15 }}>{tool.nama}</h2>
@@ -1081,7 +1071,7 @@ function PersonalView({
   // "Rekomendasi hari ini" — 1 from each category (prefer undone/unsaved)
   const todayActivity = useMemo(() => allActivities.find(a => !isDone(a.id)) ?? allActivities[0] ?? null, [allActivities, isDone]);
   const todayPlan = useMemo(() => allPlans[0] ?? null, [allPlans]);
-  const todayTool = useMemo(() => allTools.find(t => t.pilihanPsikolog) ?? allTools[0] ?? null, [allTools]);
+  const todayTool = useMemo(() => allTools[0] ?? null, [allTools]);
   const todayDownload = useMemo(() => allDownloads[0] ?? null, [allDownloads]);
 
   const currentRange = AGE_RANGES.find(r => r.id === bestAgeRangeId(ageMonths));
@@ -1235,9 +1225,6 @@ function PersonalView({
                     <span className="text-[10px] font-bold text-violet-600">Alat Edukasi</span>
                     <p className="text-[12px] font-bold leading-tight text-stv-navy line-clamp-2">{todayTool.nama}</p>
                   </div>
-                  {todayTool.pilihanPsikolog && (
-                    <span className="mt-auto inline-flex items-center gap-1 text-[10px] font-bold text-violet-500"><Star className="h-3 w-3 fill-current" aria-hidden /> Pilihan Psikolog</span>
-                  )}
                 </button>
               )}
               {todayDownload && (

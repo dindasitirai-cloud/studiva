@@ -238,7 +238,6 @@ export default function CsvImportModal({ type, onClose }: CsvImportModalProps) {
       nama: data.nama?.trim() ?? '',
       domain: domainTool,
       hargaEstimasi: data.hargaEstimasi?.trim() ?? '',
-      pilihanPsikolog: data.pilihanPsikolog?.trim().toUpperCase() === 'YA',
       minBulan: Number(data.minBulan) || 0,
       maxBulan: Number(data.maxBulan) || 12,
       ageLabel: data.ageLabel?.trim() ?? '',
@@ -376,7 +375,7 @@ export default function CsvImportModal({ type, onClose }: CsvImportModalProps) {
               <p className="mb-1 text-[12px] font-bold text-stv-navy">Kolom yang diharapkan ({typeLabel[type]}):</p>
               {type === 'aktivitas' && <p className="text-[11px] text-stv-muted font-mono">id, status, judul, ageId, domain, durasiMenit, isDIY, icon, deskripsi, sci, pilarID, tujuan, langkah1, langkah2, langkah3, langkah4, variasiMudah, variasiMenantang, adaptasiABK, catatanReviewer</p>}
               {type === 'program' && <p className="text-[11px] text-stv-muted font-mono">id, status, judul, ageLabel, minBulan, maxBulan, icon, deskripsi, sci, pilarID, caraPakai, hari1..hari7, catatanReviewer</p>}
-              {type === 'alat' && <p className="text-[11px] text-stv-muted font-mono">id, status, nama, ageLabel, minBulan, maxBulan, icon, hargaEstimasi, pilihanPsikolog, deskripsi, sci, pilarID, keunggulan1, keunggulan2, keunggulan3, affiliateUrl, statusLink, tanggalCekLink, catatanReviewer</p>}
+              {type === 'alat' && <p className="text-[11px] text-stv-muted font-mono">id, status, nama, ageLabel, minBulan, maxBulan, icon, hargaEstimasi, deskripsi, sci, pilarID, keunggulan1, keunggulan2, keunggulan3, affiliateUrl, statusLink, tanggalCekLink, catatanReviewer</p>}
               {type === 'unduhan' && <p className="text-[11px] text-stv-muted font-mono">id, status, nama, kategori, minBulan, maxBulan, icon, deskripsi, sci, pilarID, caraPakai, halaman, fileUrl, catatanReviewer</p>}
             </div>
           </div>

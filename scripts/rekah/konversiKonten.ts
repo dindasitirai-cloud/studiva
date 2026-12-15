@@ -250,12 +250,15 @@ function prosesSheetUsulanTag(
   const eduRow = rows.filter(r => String(r['Jenis']).trim() === 'Alat edukasi');
   const dlRow  = rows.filter(r => String(r['Jenis']).trim() === 'Unduhan');
 
-  // Kartu apendiks The Montessori Child (id 1001+) tidak ada di xlsx; tag nilainya di aktivitasMontessori36.ts.
+  // Kartu apendiks The Montessori Child (id 1001+) tidak ada di xlsx; tag nilainya ada di
+  // aktivitasMontessori36.ts dan alatUnduhanMontessori36.ts.
   const AKTIVITAS_XLSX = ACTIVITIES.filter(a => a.id < 1000);
   const EXPECTED_AKTIVITAS = AKTIVITAS_XLSX.length;   // 79
-  const EXPECTED_EDU       = EDU_TOOLS.length;    // 14
+  const EDU_XLSX     = EDU_TOOLS.filter(e => e.id < 1000);
+  const UNDUHAN_XLSX = DOWNLOADABLES.filter(d => d.id < 1000);
+  const EXPECTED_EDU       = EDU_XLSX.length;    // 14
   // xlsx menyertakan unduhan:1 yang sudah dihapus — toleransi +1
-  const EXPECTED_UNDUHAN   = DOWNLOADABLES.length + RUJUKAN_DIHAPUS.size; // 11 + 1 = 12
+  const EXPECTED_UNDUHAN   = UNDUHAN_XLSX.length + RUJUKAN_DIHAPUS.size; // 11 + 1 = 12
 
   if (aktRow.length !== EXPECTED_AKTIVITAS) {
     console.error(`\nBerhenti: Jumlah aktivitas dalam xlsx (${aktRow.length}) berbeda dari kode (${EXPECTED_AKTIVITAS}).`);
@@ -272,8 +275,8 @@ function prosesSheetUsulanTag(
 
   // ── Verifikasi judul: satu ketidakcocokan pun → berhenti total ───────────
   const aktById = new Map(AKTIVITAS_XLSX.map(a => [a.id, a.judul]));
-  const eduById = new Map(EDU_TOOLS.map(e => [e.id, e.nama]));
-  const dlById  = new Map(DOWNLOADABLES.map(d => [d.id, d.nama]));
+  const eduById = new Map(EDU_XLSX.map(e => [e.id, e.nama]));
+  const dlById  = new Map(UNDUHAN_XLSX.map(d => [d.id, d.nama]));
 
   const ketidakcocokan: string[] = [];
 

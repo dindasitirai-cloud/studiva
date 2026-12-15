@@ -700,7 +700,7 @@ function PlanModal({ initial, id, onClose }: { initial: PForm; id?: number; onCl
 type TForm = Omit<EduTool, 'id' | 'keunggulan'> & { keunggulanItems: string[] };
 
 const EMPTY_TFORM: TForm = {
-  icon: '', nama: '', domain: 'kog', hargaEstimasi: '', pilihanPsikolog: false,
+  icon: '', nama: '', domain: 'kog', hargaEstimasi: '',
   minBulan: 0, maxBulan: 12, ageLabel: '',
   deskripsi: '', sci: '', sumber: '', keunggulanItems: [''], affiliateUrl: '',
   statusLink: 'KOSONG', tanggalCekLink: '', catatanReviewer: '', status: 'draft',
@@ -761,12 +761,6 @@ function ToolModal({ initial, id, onClose }: { initial: TForm; id?: number; onCl
           <Field label="Usia Min (bulan)"><input type="number" min={0} value={form.minBulan} onChange={e => setForm(f => ({ ...f, minBulan: Number(e.target.value) }))} className={inp} /></Field>
           <Field label="Usia Max (bulan)"><input type="number" min={0} value={form.maxBulan} onChange={e => setForm(f => ({ ...f, maxBulan: Number(e.target.value) }))} className={inp} /></Field>
         </div>
-        <Field label="Pilihan Psikolog">
-          <button type="button" onClick={() => setForm(f => ({ ...f, pilihanPsikolog: !f.pilihanPsikolog }))}
-            className={`rounded-full px-4 py-1.5 text-[12px] font-semibold transition ${form.pilihanPsikolog ? 'bg-violet-500 text-white' : 'bg-slate-100 text-stv-body'}`}>
-            {form.pilihanPsikolog ? 'Pilihan Psikolog' : 'Bukan Pilihan Psikolog'}
-          </button>
-        </Field>
         <Field label="Deskripsi"><textarea value={form.deskripsi} onChange={e => setForm(f => ({ ...f, deskripsi: e.target.value }))} rows={2} className={ta} /></Field>
         <Field label="Bukti Ilmiah"><textarea value={form.sci} onChange={e => setForm(f => ({ ...f, sci: e.target.value }))} rows={2} className={ta} /></Field>
         <Field label="Sumber"><input value={form.sumber} onChange={e => setForm(f => ({ ...f, sumber: e.target.value }))} className={inp} /></Field>
@@ -1408,7 +1402,7 @@ export default function StrategiesAdmin({ pipelineOnly = false }: { pipelineOnly
               : filteredTools.map(t => (
                 <Row key={t.id}
                   icon={<DomIcon domain={t.domain} size={20} />} title={t.nama} status={t.status} statusLink={t.statusLink}
-                  meta={[t.ageLabel, t.hargaEstimasi, t.pilihanPsikolog ? 'Pilihan Psikolog' : '']}
+                  meta={[t.ageLabel, t.hargaEstimasi]}
                   onEdit={() => setToolModal({ form: toTForm(t), id: t.id })}
                   onDelete={() => confirmDelete(t.nama, () => adminDeleteTool(t.id))}
                   onDuplicate={() => adminDuplicateTool(t.id)}

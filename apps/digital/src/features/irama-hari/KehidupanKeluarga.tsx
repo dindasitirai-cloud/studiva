@@ -18,7 +18,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { NilaiAkar } from '../akar-keluarga/content';
 import { useChildProfile } from '../beranda-usia/useChildProfile';
 import { teksUsia } from '../akar-keluarga/bandUsia';
-import { useAnak } from '../../context/AnakContext';
+import { useAnak, useDaftarAnakOpsional } from '../../context/AnakContext';
 import { useInboxStore } from './inboxData';
 import {
   useKehidupanStore, usePeristiwaStore,
@@ -37,8 +37,10 @@ import type {
 import { jadwalkanKeHari, bacaStoreHari } from './dayPlanData';
 import { localISO } from './rencanaData';
 import { useAksiKondisi } from './aksiKondisiStore';
-import { tahapToiletDariPeta, TAHAP_KESIAPAN, saranLayar, panduanToilet, panduanSaudara, konteksSaudaraDariPeta, butuhKontenAdik, persiapanRumah, tahapRumahLabel, opsiAman, AMAN_REMINDER } from './kontenMetadata';
+import { tahapToiletDariPeta, TAHAP_KESIAPAN, saranLayar, panduanToilet, panduanSaudara, konteksSaudaraDariPeta, butuhKontenAdik, persiapanRumah, tahapRumahLabel, opsiAman } from './kontenMetadata';
 import type { KategoriPersiapan, ItemPersiapan } from './kontenMetadata';
+import { itemPersiapanRuang, pengingatAman } from './persiapanRuangan';
+import { PersiapanRumahRuang } from './PersiapanRumahRuang';
 
 
 const PLUM = '#6E3B57';
@@ -662,6 +664,7 @@ export function AgendaKeluarga({ idAnak }: { idAnak: string }) {
 // yang sudah dipindahkan. Daftar sendiri & riwayat disimpan di jawaban peta (r_*), jadi sama di semua anak.
 const PERSIAPAN_KUSTOM = 'r_persiapan_kustom';
 const PERSIAPAN_MASUK = 'r_persiapan_masuk';
+const PERSIAPAN_ADA = 'r_persiapan_ada'; // Phase 39: butir yang sudah ada di rumah
 function KartuPersiapanRumah({ items, stageLabel, onTambah, sudah, kustom, masuk, onAturKustom, onAturMasuk }: {
   items: ItemPersiapan[]; stageLabel: string; onTambah: (judul: string) => void; sudah: (judul: string) => boolean;
   kustom?: string[]; masuk?: string[]; onAturKustom?: (v: string[]) => void; onAturMasuk?: (v: string[]) => void;
@@ -1211,7 +1214,7 @@ export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwa
       q: qRender, warna: BIDANG.rumah.ink,
       labelInbox: q.id === 'r_aman' ? 'Tambah pengingat keselamatan' : undefined,
       onInbox: q.inbox ? () => { (peta.jawaban[q.id] ?? []).forEach(v => tambahInboxUnik(v)); onKeInbox?.(); }
-        : q.id === 'r_aman' ? () => { (peta.jawaban[q.id] ?? []).forEach(v => { const j = AMAN_REMINDER[v]; if (j) tambahInboxUnik(j); }); onKeInbox?.(); }
+        : q.id === 'r_aman' ? () => { (peta.jawaban[q.id] ?? []).forEach(v => { const j = pengingatAman(v, usiaBulan ?? null); if (j) tambahInboxUnik(j); }); onKeInbox?.(); }
         : undefined,
     };
   });
@@ -1234,7 +1237,8 @@ export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwa
   const daftarBersama: LangkahPeta[] = PETA_PERTANYAAN.filter(q => q.bidang === 'caregiver' && cocokBand(q) && !PER_ORANG.has(q.id)).map(q => ({ q, warna: BIDANG.caregiver.ink }));
 
   const aksiPersiapan = useAksiKondisi('persiapan_rumah');
-  const persiapan = persiapanRumah(usiaBulan ?? null, aksiPersiapan);
+  const persiapanRuang = itemPersiapanRuang(usiaBulan ?? null, aksiPersiapan);
+  const daftarSemuaAnak = useDaftarAnakOpsional();
   const lembarIbu = <LembarIbu idAnak={idAnak} usiaBulan={usiaBulan ?? null} tanggalLahir={profile.tanggalLahir} jawaban={peta.jawaban} />;
 
   const TAB: readonly (readonly [SubTab, string, LucideIcon])[] = [['anak', nama, Baby], ['caregiver', 'Caregiver', Users2], ['rumah', 'Rumah', Home]];
@@ -1292,12 +1296,14 @@ export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwa
         <>
           {/* Persiapan rumah selalu terbuka; "+ Masukkan ke Reminder di Kelola" menambah ke Reminder di kartu Untuk Dikelola. */}
           {(
-            <KartuPersiapanRumah items={persiapan} stageLabel={`${nama} · ${usiaTeks || 'bayi'} · ${tahapRumahLabel(usiaBulan ?? null)}`}
+            <PersiapanRumahRuang items={persiapanRuang} stageLabel={`${nama} · ${usiaTeks || 'bayi'} · ${tahapRumahLabel(usiaBulan ?? null)}`}
               onTambah={tambahInboxUnik} sudah={j => inbox.semua.some(i => i.judul === j)}
-              kustom={peta.jawaban[PERSIAPAN_KUSTOM]} masuk={peta.jawaban[PERSIAPAN_MASUK]}
-              onAturKustom={v => peta.atur(PERSIAPAN_KUSTOM, v)} onAturMasuk={v => peta.atur(PERSIAPAN_MASUK, v)} />
+              kustom={peta.jawaban[PERSIAPAN_KUSTOM]} masuk={peta.jawaban[PERSIAPAN_MASUK]} ada={peta.jawaban[PERSIAPAN_ADA]}
+              jawabanAman={peta.jawaban['r_aman']} lebihDariSatuAnak={daftarSemuaAnak.length > 1}
+              onAturKustom={v => peta.atur(PERSIAPAN_KUSTOM, v)} onAturMasuk={v => peta.atur(PERSIAPAN_MASUK, v)} onAturAda={v => peta.atur(PERSIAPAN_ADA, v)}
+              onKembalikan={(ada, masuk) => peta.aturBanyak({ [PERSIAPAN_ADA]: ada, [PERSIAPAN_MASUK]: masuk })} />
           )}
-          <KartuJawaban judul="Rumah sekarang" Ikon={Home} soft={TILE_PROFIL.rumah.soft} ink={TILE_PROFIL.rumah.ink} sampaiId="r_aman"
+          <KartuJawaban judul="Rumah sekarang" Ikon={Home} soft={TILE_PROFIL.rumah.soft} ink={TILE_PROFIL.rumah.ink} sampaiId="r_rokok"
             daftar={daftarRumah} jawaban={peta.jawaban} onIsi={() => setPopup({ judul: 'Tentang rumah', daftar: daftarRumah })} />
         </>
       )}

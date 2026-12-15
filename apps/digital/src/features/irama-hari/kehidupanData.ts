@@ -572,15 +572,15 @@ export const PETA_PERTANYAAN: PetaPertanyaan[] = [
   { id: 'c_bahasa', bidang: 'caregiver', band: 'all', multi: true, baru: true, teks: 'Bahasa yang dipakai di rumah?', opsi: [o('Indonesia'), o('Bahasa daerah'), o('Dwibahasa')] },
   { id: 'c_ibu', bidang: 'caregiver', band: 'all', multi: true, teks: 'Kondisi ibu saat ini?', opsi: [o('Sedang nifas', { unlock: 'nifas' }), o('Menyusui', { unlock: 'piring' }), o('Memerah ASI (pumping)', { unlock: 'piring' }), o('Sedang hamil lagi', { unlock: 'piring' }), o('Tidak ada')] },
   // Rumah
-  { id: 'r_sibuk', bidang: 'rumah', band: 'all', multi: true, teks: 'Jam paling sibuk?', opsi: [o('Pagi 06–08'), o('Siang'), o('Sore 16–19'), o('Malam')] },
-  { id: 'r_ruang', bidang: 'rumah', band: 'all', teks: 'Ruang main anak?', opsi: [o('Sudah aman dijelajah'), o('Masih disiapkan'), o('Terbatas')] },
+  // Phase 39: Rumah sekarang dirampingkan. r_ruang & r_kebutuhan dilepas (kini di Persiapan rumah:
+  // Ruang keluarga & "Tambah persiapan sendiri"). Pertanyaan yang bertindak di atas; sisanya di "Lihat semua".
   { id: 'r_aman', bidang: 'rumah', band: 'all', multi: true, baru: true, teks: 'Keamanan rumah yang perlu perhatian?', opsi: [o('Tangga / area berisiko'), o('Colokan listrik'), o('Dapur'), o('Sudah cukup aman')] },
   { id: 'r_tidur', bidang: 'rumah', band: 'bayi', baru: true, teks: 'Tempat tidur bayi?', opsi: [o('Boks/keranjang terpisah'), o('Satu ranjang dengan ortu'), o('Kasur di lantai'), o('Belum tetap')] },
   { id: 'r_rokok', bidang: 'rumah', band: 'all', baru: true, teks: 'Ada yang merokok di rumah?', opsi: [o('Tidak ada'), o('Ya, di luar saja'), o('Ya, di dalam')] },
+  { id: 'r_sibuk', bidang: 'rumah', band: 'all', multi: true, teks: 'Jam paling sibuk?', opsi: [o('Pagi 06–08'), o('Siang'), o('Sore 16–19'), o('Malam')] },
   { id: 'r_tinggal', bidang: 'rumah', band: 'all', teks: 'Tinggal bersama?', opsi: [o('Keluarga inti'), o('Keluarga besar'), o('Lainnya')] },
   { id: 'r_akses', bidang: 'rumah', band: 'all', teks: 'Akses ke luar / ruang gerak?', opsi: [o('Ada halaman / taman dekat'), o('Terbatas')] },
   { id: 'r_faskes', bidang: 'rumah', band: 'all', baru: true, teks: 'Akses ke posyandu / faskes?', opsi: [o('Dekat & mudah'), o('Agak jauh')] },
-  { id: 'r_kebutuhan', bidang: 'rumah', band: 'all', multi: true, inbox: true, teks: 'Kebutuhan rumah sekarang?', opsi: [o('Perlengkapan main'), o('Buku anak'), o('Alat makan anak'), o('Tempat tidur'), o('Lainnya')] },
 ];
 
 export interface PetaStore {
@@ -588,6 +588,8 @@ export interface PetaStore {
   pilih: (q: PetaPertanyaan, v: string) => void;
   /** Tetapkan isi satu kunci jawaban (mis. daftar Persiapan rumah). */
   atur: (id: string, nilai: string[]) => void;
+  /** Tetapkan beberapa kunci sekaligus dalam satu simpan (hindari saling timpa, Phase 39). */
+  aturBanyak: (isi: Record<string, string[]>) => void;
 }
 
 /** Phase 38: jawaban Caregiver (c_*) dan Rumah (r_*) milik keluarga, jadi sama di semua anak. */
@@ -615,11 +617,16 @@ export function usePetaStore(idAnak: string): PetaStore {
   }, [idAnak, kunciSaudara]); // eslint-disable-line react-hooks/exhaustive-deps
   const [jawaban, setJawaban] = useState<Record<string, string[]>>(awal);
   useEffect(() => { setJawaban(awal); }, [awal]);
-  const simpan = (j: Record<string, string[]>, berubah: string) => {
+  const simpan = (j: Record<string, string[]>, berubah: string | string[]) => {
     setJawaban(j);
     tulisPeta(idAnak, j);
     // Jawaban keluarga ikut ditulis ke semua anak lain.
-    if (kunciBersama(berubah)) for (const id of saudara) tulisPeta(id, { ...bacaPeta(id), [berubah]: j[berubah] ?? [] });
+    const bersama = (Array.isArray(berubah) ? berubah : [berubah]).filter(kunciBersama);
+    if (bersama.length) for (const id of saudara) {
+      const lain = bacaPeta(id);
+      for (const k of bersama) lain[k] = j[k] ?? [];
+      tulisPeta(id, lain);
+    }
   };
   const pilih = (q: PetaPertanyaan, v: string) => {
     const cur = jawaban[q.id] ?? [];
@@ -627,7 +634,8 @@ export function usePetaStore(idAnak: string): PetaStore {
     simpan({ ...jawaban, [q.id]: next }, q.id);
   };
   const atur = (id: string, nilai: string[]) => simpan({ ...jawaban, [id]: nilai }, id);
-  return { jawaban, pilih, atur };
+  const aturBanyak = (isi: Record<string, string[]>) => simpan({ ...jawaban, ...isi }, Object.keys(isi));
+  return { jawaban, pilih, atur, aturBanyak };
 }
 
 /** Tag penyesuaian turunan dari jawaban Peta (menyetir papan Hari Ini). */

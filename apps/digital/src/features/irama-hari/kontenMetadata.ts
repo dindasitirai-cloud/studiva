@@ -371,8 +371,8 @@ export const SARAN_SAUDARA: Partial<Record<KonteksSaudara, SaranKartu>> = {
 export type KategoriPersiapan = 'keamanan' | 'penataan' | 'logistik';
 export interface ItemPersiapan { kategori: KategoriPersiapan; judul: string; esensial: boolean; khasIndonesia?: boolean }
 
-type TahapRumah = 'bayi_diam' | 'merangkak' | 'jalan' | 'prasekolah';
-function tahapRumah(usiaBulan: number | null): TahapRumah {
+export type TahapRumah = 'bayi_diam' | 'merangkak' | 'jalan' | 'prasekolah';
+export function tahapRumah(usiaBulan: number | null): TahapRumah {
   if (usiaBulan == null || usiaBulan < 6) return 'bayi_diam';
   if (usiaBulan < 12) return 'merangkak';
   if (usiaBulan < 36) return 'jalan';

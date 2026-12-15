@@ -40,6 +40,8 @@ import { useAksiKondisi } from './aksiKondisiStore';
 import { tahapToiletDariPeta, TAHAP_KESIAPAN, saranLayar, panduanToilet, panduanSaudara, konteksSaudaraDariPeta, butuhKontenAdik, persiapanRumah, tahapRumahLabel, opsiAman } from './kontenMetadata';
 import type { KategoriPersiapan, ItemPersiapan } from './kontenMetadata';
 import { itemPersiapanRuang, pengingatAman } from './persiapanRuangan';
+import { saranAgendaUntuk } from './saranAgenda';
+import type { SaranAgenda } from './saranAgenda';
 import { PersiapanRumahRuang } from './PersiapanRumahRuang';
 
 
@@ -518,12 +520,15 @@ const fldI: React.CSSProperties = { border: `1px solid ${GARIS}`, borderRadius: 
 
 
 // ─── Agenda keluarga + imunisasi (timeline) + tambah agenda ───────────────────
-function TambahPeristiwaForm({ onAdd, onBatal }: { onAdd: (judul: string, tanggal: string, jenis: JenisPeristiwa, opts: { waktu?: string; slot?: SlotHari }) => void; onBatal: () => void }) {
-  const [judul, setJudul] = useState('');
+function TambahPeristiwaForm({ onAdd, onBatal, awal }: { onAdd: (judul: string, tanggal: string, jenis: JenisPeristiwa, opts: { waktu?: string; slot?: SlotHari }) => void; onBatal: () => void;
+  /** Isian awal dari Saran agenda (judul, jenis, waktu); tanggal tetap dipilih caregiver. */
+  awal?: SaranAgenda;
+}) {
+  const [judul, setJudul] = useState(awal?.judul ?? '');
   const [tanggal, setTanggal] = useState('');
-  const [jenis, setJenis] = useState<JenisPeristiwa>('keluarga');
+  const [jenis, setJenis] = useState<JenisPeristiwa>(awal?.jenis ?? 'keluarga');
   const [waktu, setWaktu] = useState('');
-  const [slot, setSlot] = useState<SlotHari>('pagi');
+  const [slot, setSlot] = useState<SlotHari>(awal?.slot ?? 'pagi');
   const simpan = () => { if (!judul.trim() || !tanggal) return; onAdd(judul, tanggal, jenis, { waktu: waktu || undefined, slot }); };
   return (
     <div style={{ border: `1px solid ${GARIS}`, borderRadius: 16, padding: '14px 16px', background: '#FFFAF5', display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -545,13 +550,18 @@ function TambahPeristiwaForm({ onAdd, onBatal }: { onAdd: (judul: string, tangga
 }
 
 interface EvMendatang { id: string; tgl: string; day: string; mon: string; name: string; sub: string; soft: string; ink: string; done: boolean; doneLabel?: string; canConfirm: boolean; onConfirm?: () => void; onHapus?: () => void }
-function KartuMendatang({ imList, jadwalImun, onKonfirmasiImun, peristiwa, onHapusPeristiwa, onTambahPeristiwa, hariIni }: {
+function KartuMendatang({ imList, jadwalImun, onKonfirmasiImun, peristiwa, onHapusPeristiwa, onTambahPeristiwa, hariIni, usiaBulan }: {
+  /** Usia anak (bulan) untuk Saran agenda; saat ini hanya ada isi untuk 3–6 tahun. */
+  usiaBulan?: number | null;
   imList: ImunisasiItem[]; jadwalImun: Record<string, ImunisasiJadwal>; onKonfirmasiImun: (key: string, v: ImunisasiJadwal) => void;
   peristiwa: Peristiwa[]; onHapusPeristiwa: (id: string) => void;
   onTambahPeristiwa: (judul: string, tanggal: string, jenis: JenisPeristiwa, opts: { waktu?: string; slot?: SlotHari }) => void; hariIni: Date;
 }) {
   const [bukaNanti, setBukaNanti] = useState(false);
   const [tambahBuka, setTambahBuka] = useState(false);
+  const [awalAgenda, setAwalAgenda] = useState<SaranAgenda | undefined>(undefined);
+  // Saran tetap tampil walau sudah pernah dijadwalkan: banyak di antaranya berulang (mis. ke taman tiap pekan).
+  const saran = saranAgendaUntuk(usiaBulan ?? null);
   const evImun = imList.map(im => {
     const j = jadwalImun[im.key]; const tgl = j?.tgl ?? im.due; const dp = tglPecah(tgl); const dd = selisihHari(im.due, hariIni);
     const ev: EvMendatang & { nanti: boolean } = {
@@ -599,11 +609,27 @@ function KartuMendatang({ imList, jadwalImun, onKonfirmasiImun, peristiwa, onHap
   const labelKelompok: React.CSSProperties = { fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11.5, letterSpacing: '1.2px', textTransform: 'uppercase', color: '#B48DA3' };
   return (
     <div>
-      <button type="button" onClick={() => setTambahBuka(o => !o)} aria-expanded={tambahBuka}
+      <button type="button" onClick={() => { setAwalAgenda(undefined); setTambahBuka(o => !o); }} aria-expanded={tambahBuka}
         style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, width: '100%', minHeight: 40, background: tambahBuka ? '#fff' : PINK_TUA, color: tambahBuka ? '#8A5A74' : '#fff', border: tambahBuka ? `1.5px solid ${GARIS}` : 'none', borderRadius: 999, padding: '8px 16px', fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13.5, cursor: 'pointer' }}>
         <Plus size={14} strokeWidth={3} style={{ transform: tambahBuka ? 'rotate(45deg)' : 'none', transition: 'transform .2s' }} /> {tambahBuka ? 'Batal' : 'Tambah agenda'}
       </button>
-      {tambahBuka && <div style={{ marginTop: 14 }}><TambahPeristiwaForm onAdd={(j, t, jn, o) => { onTambahPeristiwa(j, t, jn, o); setTambahBuka(false); }} onBatal={() => setTambahBuka(false)} /></div>}
+      {tambahBuka && <div style={{ marginTop: 14 }}><TambahPeristiwaForm key={awalAgenda?.id ?? 'kosong'} awal={awalAgenda} onAdd={(j, t, jn, o) => { onTambahPeristiwa(j, t, jn, o); setTambahBuka(false); setAwalAgenda(undefined); }} onBatal={() => { setTambahBuka(false); setAwalAgenda(undefined); }} /></div>}
+
+      {/* Saran agenda sesuai usia (Irama Keseharian › Rencana dan agenda) */}
+      {!tambahBuka && saran.length > 0 && (
+        <div style={{ marginTop: 14 }}>
+          <div style={labelKelompok}>Ide agenda untuk usia ini</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+            {saran.map(s => (
+              <button key={s.id} type="button" onClick={() => { setAwalAgenda(s); setTambahBuka(true); }} title={s.ringkas}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2, textAlign: 'left', maxWidth: '100%', padding: '8px 12px', borderRadius: 14, background: '#FFFAF5', border: `1.5px solid ${GARIS}`, cursor: 'pointer' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 13, color: PLUM }}><Plus size={12} strokeWidth={3} color={PINK_TUA} /> {s.judul}</span>
+                <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 11.5, color: '#9A6F86' }}>{s.ringkas}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Agenda buatan caregiver */}
       <div style={{ ...labelKelompok, marginTop: 16 }}>Agendamu</div>
@@ -650,7 +676,7 @@ export function AgendaKeluarga({ idAnak }: { idAnak: string }) {
     if (v.slot) jadwalkanKeHari(idAnak, v.tgl, { slot: v.slot, kegKey: null, tipe: 'lainnya', teks: `Imunisasi — ${it?.label ?? ''}`.trim(), label: 'dari Buku KIA' });
   };
   return (
-    <KartuMendatang imList={imList} jadwalImun={imun.jadwal} onKonfirmasiImun={konfirmasiImun} peristiwa={peristiwa.items}
+    <KartuMendatang imList={imList} jadwalImun={imun.jadwal} onKonfirmasiImun={konfirmasiImun} peristiwa={peristiwa.items} usiaBulan={usiaBulan}
       onHapusPeristiwa={id => peristiwa.hapus(id)}
       onTambahPeristiwa={(j, t, jn, opts) => { peristiwa.tambah(j, t, jn, opts); if (opts.slot) jadwalkanKeHari(idAnak, t, { slot: opts.slot, kegKey: null, tipe: 'lainnya', teks: j, label: 'agenda keluarga' }); }}
       hariIni={new Date()} />

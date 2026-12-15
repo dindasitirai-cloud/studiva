@@ -1,6 +1,8 @@
 // Bantu — seed konten terkurasi situasi (Phase 14C). Engine TERKURASI: mencocokkan
 // situasi, jujur saat tak ada match. DRAFT: kenapaSumber null → layer sumber tak tampil.
 // Pemindai keselamatan + rujukan WAJIB diverifikasi sebelum tayang (Phase 14A §3 / 14O).
+import { BANTU_MONTESSORI_36 } from './bantuMontessori36';
+
 export type KategoriSituasi = 'perilaku_anak' | 'relasional' | 'caregiver' | 'meta';
 
 export interface BantuClarify {
@@ -109,6 +111,8 @@ export const BANTU_SITUASI: BantuSituasi[] = [
       kenapaSumber: null,
     },
   },
+  // Situasi dari apendiks The Montessori Child (3–6 tahun) — lihat bantuMontessori36.ts.
+  ...BANTU_MONTESSORI_36,
   {
     slug: 'bingung_merespons', label: 'Saya bingung merespons', ringkas: 'Tidak yakin harus bagaimana', kategori: 'meta', status: 'menunggu_review',
     clarify: [],

@@ -2,6 +2,7 @@
 // Persiapan rumah per ruangan (Phase 39) — konten & logika murni.
 // Sumber: The Montessori Child (Davies & Uzodike), hlm. 84–108, ditulis ulang jadi
 // tindakan + butir prasekolah Phase 27. Butir usia 6–12 tidak dimasukkan.
+// Phase 52: tambahan bayi & batita dari The Montessori Baby, Bab 4 (sumber 'montessori-baby').
 // SEMUA copy DRAFT → tinjauan Psikolog Fitri Effendy (butir keamanan diutamakan).
 // =============================================================
 import { persiapanRumah, tahapRumah, AMAN_REMINDER } from './kontenMetadata';
@@ -272,15 +273,15 @@ const ITEM_PRASEKOLAH: ItemPersiapanRuang[] = [
     kenapa: 'Sikat gigi, sisir, dan ikat rambut punya tempat yang anak ketahui.',
     cara: 'Gelas atau kotak kecil di rak rendah.',
     sumber: 'montessori-child' },
-  { id: 'a1', ruangan: 'saudara', kategori: 'keamanan', esensial: true, judul: 'Rak bawah untuk barang aman semua usia, rak atas untuk komponen kecil milik kakak',
+  { id: 'a1', ruangan: 'saudara', usiaMin: 6, usiaMax: 71, kategori: 'keamanan', esensial: true, judul: 'Rak bawah untuk barang aman semua usia, rak atas untuk komponen kecil milik kakak',
     kenapa: 'Adik tetap aman, sementara kakak tetap bisa menikmati mainan yang lebih rumit.',
     cara: 'Isi rak bawah dengan barang yang aman untuk semua usia, dan taruh komponen kecil di rak atas.',
     sumber: 'montessori-child' },
-  { id: 'a2', ruangan: 'saudara', kategori: 'keamanan', esensial: true, judul: 'Wadah yang sulit dibuka untuk komponen kecil',
+  { id: 'a2', ruangan: 'saudara', usiaMin: 6, usiaMax: 71, kategori: 'keamanan', esensial: true, judul: 'Wadah yang sulit dibuka untuk komponen kecil',
     kenapa: 'Komponen kecil bisa membuat adik tersedak.',
     cara: 'Simpan dalam kotak bertutup rapat yang hanya bisa dibuka anak yang lebih besar.',
     sumber: 'montessori-child' },
-  { id: 'a3', ruangan: 'saudara', kategori: 'penataan', esensial: false, judul: 'Satu sudut lowong untuk menyendiri',
+  { id: 'a3', ruangan: 'saudara', usiaMin: 6, usiaMax: 71, kategori: 'penataan', esensial: false, judul: 'Satu sudut lowong untuk menyendiri',
     kenapa: 'Setiap anak sesekali butuh waktu sendiri, jauh dari saudaranya.',
     cara: 'Tenda kecil, pojok berbantal, atau meja kecil yang bisa dipakai bergantian.',
     sumber: 'montessori-child' },
@@ -418,7 +419,124 @@ const ITEM_TAMBAHAN: ItemPersiapanRuang[] = [
   { id: 't9', ruangan: 'tidur', kategori: 'penataan', esensial: false, usiaMin: 36, usiaMax: 71, judul: 'Kesepakatan masuk kamar orang tua',
     kenapa: 'Anak belajar menghargai ruang pribadi orang lain, dan orang tua tetap punya waktu tenang.',
     cara: 'Sepakati bersama, misalnya mengetuk pintu dan menunggu jawaban, atau tanda di pintu yang berarti boleh masuk. Jelaskan dengan singkat dan konsisten.',
-    sumber: 'montessori-child' },
+    sumber: 'montessori-child' },  // Phase 52: The Montessori Baby (Davies & Uzodike), Bab 4 "Menyiapkan Rumah" — bayi & batita awal.
+  // Disesuaikan dengan pedoman tidur aman (AAP): kasur lantai baru mulai 12 bln.
+  { id: 's14', ruangan: 'seluruh', kategori: 'keamanan', esensial: false, usiaMin: 0, usiaMax: 23, judul: 'Berbaring di lantai, lihat rumah dari tinggi mata bayi',
+    kenapa: 'Dari lantai, kita melihat apa yang bayi lihat dan bisa ia raih: kabel, sudut tajam, atau benda kecil yang terlewat dari ketinggian orang dewasa.',
+    cara: 'Berbaring atau merangkak di tiap ruangan yang dipakai bayi. Singkirkan yang belum aman untuknya, lalu ulangi setiap kali ia bisa bergerak lebih jauh.',
+    sumber: 'montessori-baby' },
+  { id: 's15', ruangan: 'seluruh', kategori: 'keamanan', esensial: true, usiaMin: 4, usiaMax: 23, judul: 'Satu area aman tempat bayi bebas menjelajah',
+    kenapa: 'Di area yang semua isinya boleh disentuh, bayi bisa bergerak dan mencoba sendiri, dan kita tidak perlu terus berkata "jangan".',
+    cara: 'Pilih satu area yang cukup luas. Batasi dengan perabot atau pagar ringan yang tidak menghalangi pandangan bayi. Isi dengan beberapa mainan di rak rendah, dan pastikan tidak ada yang berbahaya bila masuk mulut.',
+    sumber: 'montessori-baby' },
+  { id: 's16', ruangan: 'seluruh', kategori: 'keamanan', esensial: true, usiaMin: 0, usiaMax: 35, judul: 'Kabel listrik dirapikan, tali tirai diikat tinggi',
+    kenapa: 'Kabel dan tali yang menjuntai bisa ditarik, digigit, atau melilit leher bayi.',
+    cara: 'Masukkan kabel ke pelindung kabel yang ditempel ke dinding, tutup stopkontak yang terjangkau, dan ikat tali tirai jauh di atas jangkauan bayi.',
+    sumber: 'montessori-baby' },
+  { id: 's17', ruangan: 'seluruh', kategori: 'penataan', esensial: false, usiaMin: 0, usiaMax: 35, judul: 'Lepas perabot yang jarang dipakai agar lantai lebih lapang',
+    kenapa: 'Bayi belajar lewat bergerak. Lantai yang lapang dan rumah yang tidak penuh barang memberinya ruang dan membuatnya lebih tenang.',
+    cara: 'Simpan atau singkirkan sementara meja, kursi, dan barang yang jarang dipakai. Manfaatkan dinding bagian atas untuk penyimpanan.',
+    sumber: 'montessori-baby' },
+  { id: 'k18', ruangan: 'keluarga', kategori: 'penataan', esensial: true, usiaMin: 0, usiaMax: 8, judul: 'Alas gerak untuk bayi berbaring dan bergerak bebas',
+    kenapa: 'Di alas yang datar, bayi bebas meregang, menendang, meraih jari kaki, dan berguling. Kursi goyang bayi dan bantal penyangga justru membatasi geraknya.',
+    cara: 'Gelar matras tipis atau kasur lipat yang padat di lantai ruang keluarga. Lepas alasnya saat bayi sudah merangkak, agar seluruh ruangan jadi area geraknya.',
+    sumber: 'montessori-baby' },
+  { id: 'k19', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 0, usiaMax: 11, judul: 'Cermin rendah mendatar di samping alas gerak',
+    kenapa: 'Melihat dirinya bergerak di cermin membantu bayi mengenal tubuhnya sendiri.',
+    cara: 'Pasang cermin antipecah (akrilik) memanjang di dinding, sejajar alas gerak, dan kencangkan dengan kuat. Saat anak sudah berjalan, cermin bisa dipindah tegak di dekat pintu.',
+    sumber: 'montessori-baby' },
+  { id: 'k20', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 0, usiaMax: 5, judul: 'Tempat menggantung mainan gantung di atas alas gerak',
+    kenapa: 'Mainan gantung yang sederhana memberi bayi sesuatu untuk diamati, lalu diraih, di bulan-bulan awal.',
+    cara: 'Gantung satu mainan gantung dari kait di dinding atau bingkai kayu di atas alas gerak, di luar jangkauan tarikan. Ganti sesekali, dan simpan yang lain di kait dinding agar tidak kusut.',
+    sumber: 'montessori-baby' },
+  { id: 'k21', ruangan: 'keluarga', kategori: 'penataan', esensial: true, usiaMin: 3, usiaMax: 35, judul: 'Rak rendah dengan beberapa pilihan main, sisanya disimpan',
+    kenapa: 'Pilihan yang sedikit membantu bayi berkonsentrasi dan belajar memilih sendiri. Mainan yang disimpan terasa baru lagi saat dikeluarkan.',
+    cara: 'Taruh sekitar enam mainan di rak rendah, bukan di kotak mainan. Amati: bila bayi tampak bosan atau mainan terasa terlalu mudah atau sulit, simpan dan tukar dengan yang lain.',
+    sumber: 'montessori-baby', judulLama: 'Rak mainan rendah agar anak bisa ambil & beres sendiri' },
+  { id: 'k22', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 0, usiaMax: 23, judul: 'Keranjang berisi lima atau enam buku papan',
+    kenapa: 'Buku yang mudah dijangkau mengundang bayi membuka-buka sendiri dan menjadi bahan membaca bersama.',
+    cara: 'Taruh keranjang rendah di dekat alas gerak atau tempat duduk menyusui. Pilih buku bergambar nyata dan tukar isinya sesekali.',
+    sumber: 'montessori-baby' },
+  { id: 'k23', ruangan: 'keluarga', kategori: 'keamanan', esensial: false, usiaMin: 7, usiaMax: 14, judul: 'Perabot kokoh untuk berlatih berdiri berpegangan',
+    kenapa: 'Saat mulai menarik badan untuk berdiri, bayi butuh pegangan yang tidak ikut terguling.',
+    cara: 'Sediakan bangku berat, meja rendah, atau palang pegangan di dinding. Periksa sudut tajam, dan pastikan perabot tidak goyang saat ditarik.',
+    sumber: 'montessori-baby' },
+  { id: 'k24', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 0, usiaMax: 23, judul: 'Gambar nyata dipajang rendah: hewan, tumbuhan, foto keluarga',
+    kenapa: 'Bayi senang mengamati hal yang ia kenal. Gambar benda nyata lebih mudah ia pahami daripada gambar khayalan.',
+    cara: 'Gantung dua atau tiga gambar setinggi mata bayi di dekat area geraknya. Pilih yang sederhana dan tenang dilihat.',
+    sumber: 'montessori-baby' },
+  { id: 'k25', ruangan: 'keluarga', kategori: 'keamanan', esensial: false, usiaMin: 9, usiaMax: 23, judul: 'Mainan dorong untuk bayi yang sudah berdiri, bukan baby walker',
+    kenapa: 'Mendorong gerobak atau kursi sambil berjalan melatih keseimbangan. Baby walker menahan bayi tegak sebelum tubuhnya siap.',
+    cara: 'Sediakan gerobak dorong yang kokoh dan tidak mudah terguling. Biarkan bayi memakainya sendiri saat ia sudah bisa berdiri dan berhenti sendiri.',
+    sumber: 'montessori-baby' },
+  { id: 'k26', ruangan: 'keluarga', kategori: 'keamanan', esensial: false, usiaMin: 12, usiaMax: 35, judul: 'Alat panjat rendah dengan alas empuk di sekitarnya',
+    kenapa: 'Batita senang memanjat. Alat panjat yang rendah memberinya tempat yang aman untuk berlatih.',
+    cara: 'Segitiga panjat, papan luncur rendah, atau batu loncatan kayu. Pilih yang bisa dilipat bila ruangan kecil, dan selalu dampingi.',
+    sumber: 'montessori-baby' },
+  { id: 'd14', ruangan: 'dapur', kategori: 'penataan', esensial: false, usiaMin: 6, usiaMax: 23, judul: 'Meja dan kursi rendah untuk makan, telapak kaki menapak lantai',
+    kenapa: 'Dengan kaki menapak, bayi duduk lebih mantap. Kelak ia bisa duduk dan bangun sendiri dari kursinya.',
+    cara: 'Mulai saat bayi sudah bisa duduk. Pilih meja dan kursi yang pas tingginya, atau potong kakinya. Vas bunga kecil membuat waktu makan terasa istimewa. Kursi makan tanpa nampan di meja keluarga juga bisa jadi pilihan.',
+    sumber: 'montessori-baby' },
+  { id: 'd15', ruangan: 'dapur', kategori: 'penataan', esensial: false, usiaMin: 6, usiaMax: 17, judul: 'Laci rendah berisi piring dan gelas bayi',
+    kenapa: 'Bayi mulai tahu di mana barangnya disimpan, bahkan sebelum bisa berjalan.',
+    cara: 'Kosongkan satu laci atau lemari rendah untuk piring, mangkuk, sendok, dan gelas kecil miliknya. Pilih yang tidak mudah pecah.',
+    sumber: 'montessori-baby' },
+  { id: 'd16', ruangan: 'dapur', kategori: 'keamanan', esensial: false, usiaMin: 6, usiaMax: 14, judul: 'Keranjang alat dapur aman untuk dijelajahi saat orang tua memasak',
+    kenapa: 'Bayi bisa duduk di dekat kita dan ikut sibuk, sementara kita tetap bisa bekerja.',
+    cara: 'Isi keranjang dengan sendok kayu, sendok logam, pengocok, atau panci kecil bertutup. Letakkan jauh dari kompor dan pastikan semua isinya aman masuk mulut.',
+    sumber: 'montessori-baby' },
+  { id: 't10', ruangan: 'tidur', kategori: 'keamanan', esensial: true, usiaMin: 0, usiaMax: 11, judul: 'Area tidur bayi yang aman di kamar orang tua',
+    kenapa: 'Cara tidur yang aman mengurangi risiko sindrom kematian bayi mendadak (SIDS).',
+    cara: 'Tidurkan bayi telentang di permukaan keras dan rata, di alas tidur khusus bayi yang terpisah, di kamar orang tua. Kosongkan area tidur dari bantal, selimut longgar, boneka, dan mainan gantung. Jaga suhu tetap sejuk, tanpa penutup kepala, dan hindari penyangga atau pengganjal posisi tidur.',
+    sumber: 'montessori-baby', judulLama: 'Pastikan tempat tidur bayi aman: telentang, kasur keras, area kosong' },
+  { id: 't11', ruangan: 'tidur', kategori: 'penataan', esensial: false, usiaMin: 12, usiaMax: 35, judul: 'Kasur lantai yang bisa dinaiki dan dituruni sendiri',
+    kenapa: 'Anak tahu tempat istirahatnya dan bisa naik saat mengantuk atau turun saat bangun, tanpa menunggu dipanggil.',
+    cara: 'Letakkan kasur padat langsung di lantai atau di rangka yang sangat rendah. Mulai dari tidur siang, dan temani duduk di sampingnya beberapa hari pertama. Pastikan seisi kamar aman, karena anak bisa turun sendiri.',
+    sumber: 'montessori-baby' },
+  { id: 't12', ruangan: 'tidur', kategori: 'logistik', esensial: false, usiaMin: 0, usiaMax: 17, judul: 'Kursi menyusui yang nyaman, air minum di dekatnya',
+    kenapa: 'Menyusui atau memberi minum malam lebih tenang bila semua yang dibutuhkan sudah siap.',
+    cara: 'Siapkan kursi nyaman di sudut kamar, dengan segelas air, tisu, dan lampu redup di dekatnya.',
+    sumber: 'montessori-baby' },
+  { id: 't13', ruangan: 'tidur', kategori: 'penataan', esensial: false, usiaMin: 6, usiaMax: 35, judul: 'Rak kecil berisi mainan tenang dan buku di kamar',
+    kenapa: 'Saat bangun, anak bisa menjelajah sesuatu yang tenang tanpa langsung butuh bantuan.',
+    cara: 'Taruh dua atau tiga mainan tenang dan beberapa buku papan di rak rendah, jauh dari tempat tidur bayi.',
+    sumber: 'montessori-baby' },
+  { id: 't14', ruangan: 'tidur', kategori: 'logistik', esensial: false, usiaMin: 0, usiaMax: 35, judul: 'Kamar bersih dan terlindung dari nyamuk',
+    kenapa: 'Gigitan nyamuk dan serangga mengganggu tidur dan bisa menularkan penyakit.',
+    cara: 'Jaga kamar tetap bersih, tutup pintu saat tidak dipakai, dan pasang kasa nyamuk di jendela. Lantai atau karpet berwarna terang memudahkan melihat serangga.',
+    sumber: 'montessori-baby' },
+  { id: 'p8', ruangan: 'pakaian', kategori: 'keamanan', esensial: true, usiaMin: 0, usiaMax: 23, judul: 'Satu tempat tetap untuk ganti popok, perlengkapan di dekatnya',
+    kenapa: 'Tempat yang sama membuat bayi tahu apa yang akan terjadi. Perlengkapan yang siap membuat kita tidak perlu meninggalkannya.',
+    cara: 'Siapkan popok bersih, tisu basah, krim, dan wadah popok kotor dalam satu keranjang. Bila mengganti di permukaan tinggi, satu tangan selalu memegang bayi. Bila ia sudah menolak berbaring, ganti sambil ia berdiri di kamar mandi.',
+    sumber: 'montessori-baby' },
+  { id: 'p9', ruangan: 'pakaian', kategori: 'penataan', esensial: false, usiaMin: 9, usiaMax: 35, judul: 'Bangku rendah untuk duduk saat berpakaian',
+    kenapa: 'Bayi punya tempat yang jelas untuk berpakaian dan bisa ikut membantu, sampai kelak memakai celana sendiri.',
+    cara: 'Mulai saat bayi sudah duduk mantap. Pilih bangku kayu yang kokoh dan cukup rendah agar kakinya menapak lantai.',
+    sumber: 'montessori-baby' },
+  { id: 'm10', ruangan: 'mandi', kategori: 'penataan', esensial: false, usiaMin: 6, usiaMax: 23, judul: 'Sikat gigi bayi di tempat tetap, dan cermin saat menyikat',
+    kenapa: 'Bayi mengenali urutan merawat diri, dan melihat wajahnya saat dibersihkan membuatnya lebih terlibat.',
+    cara: 'Simpan sikat gigi di wadah miliknya. Gendong bayi di depan cermin saat menyikat giginya atau mengelap wajahnya.',
+    sumber: 'montessori-baby' },
+  { id: 'm11', ruangan: 'mandi', kategori: 'penataan', esensial: false, usiaMin: 12, usiaMax: 35, judul: 'Pispot di kamar mandi saat anak mulai tertarik',
+    kenapa: 'Sebagian anak tertarik pada pispot sejak sekitar satu tahun, sebagian jauh setelahnya. Ikuti tanda dari anak.',
+    cara: 'Tawarkan pispot saat mengganti popok, tanpa dipaksa. Siapkan juga tempat untuk pakaian basah, celana dalam bersih, dan lap.',
+    sumber: 'montessori-baby' },
+  { id: 'm12', ruangan: 'mandi', kategori: 'keamanan', esensial: false, usiaMin: 15, usiaMax: 35, judul: 'Bangku pijakan rendah untuk cuci tangan',
+    kenapa: 'Batita ingin mencuci tangan dan meraih sikat giginya sendiri.',
+    cara: 'Pilih bangku yang stabil dan beralas antiselip, dan letakkan di depan wastafel. Dampingi selama ia masih belajar.',
+    sumber: 'montessori-baby' },
+  { id: 'r9', ruangan: 'depan', kategori: 'penataan', esensial: false, usiaMin: 12, usiaMax: 35, judul: 'Gantungan rendah dan keranjang sepatu untuk batita',
+    kenapa: 'Batita senang tahu di mana barangnya berada, sehingga mudah ditemukan saat akan pergi.',
+    cara: 'Pasang beberapa kait rendah untuk tas dan topi, satu keranjang untuk sepatu, dan satu lagi untuk kaus kaki atau barang kecil lain.',
+    sumber: 'montessori-baby' },
+  { id: 'o12', ruangan: 'luar', kategori: 'logistik', esensial: false, usiaMin: 0, usiaMax: 8, judul: 'Kain alas untuk bayi berbaring di tempat teduh',
+    kenapa: 'Bayi senang mengamati bayangan dan dedaunan yang bergerak di atasnya.',
+    cara: 'Bawa kain atau tikar saat ke taman. Gelar di tempat teduh, jauh dari semut dan matahari langsung, dan tetap di sisi bayi.',
+    sumber: 'montessori-baby' },
+  { id: 'o13', ruangan: 'luar', kategori: 'keamanan', esensial: false, usiaMin: 7, usiaMax: 35, judul: 'Ayunan untuk bayi yang sudah duduk mantap',
+    kenapa: 'Berayun memberi rasa gerak yang disukai bayi dan melatih keseimbangan.',
+    cara: 'Pakai ayunan bayi berpengaman di taman atau di rumah bila ada tempat. Ayun pelan dan selalu dampingi.',
+    sumber: 'montessori-baby' },
 ];
 
 /** Phase 50: label usia mulai, mis. "Mulai 18 bln" / "Mulai 2 thn". Null bila tanpa rentang atau sejak lahir. */
@@ -432,7 +550,7 @@ export function labelMulaiUsia(it: Pick<ItemPersiapanRuang, 'usiaMin'>): string 
 const cocokUsiaTambahan = (it: ItemPersiapanRuang, usia: number) => usia >= (it.usiaMin ?? 36) && usia <= (it.usiaMax ?? 71);
 
 /** Urutan "Mulai dari sini" (setelah butir yang dipicu jawaban r_aman). */
-const PRIORITAS = ['s5', 's1', 'd1', 'p1', 's4', 'k1', 'm1', 't1', 'o4', 'o5', 'o1'];
+const PRIORITAS = ['s5', 's1', 'd1', 'p1', 's4', 'k1', 'm1', 't1', 't10', 's16', 's15', 'p8', 'k18', 'k21', 'o4', 'o5', 'o1'];
 
 export const SUASANA_RUMAH: { judul: string; isi: string }[] = [
   { judul: 'Kasih sayang', isi: 'Rumah jadi tempat yang aman secara perasaan: tersenyum, memeluk, mendengar, hadir sepenuhnya.' },
@@ -481,6 +599,8 @@ export const COPY_PERSIAPAN = {
   suasanaSub: 'Untuk dibaca, bukan dicentang',
   suasanaPembuka: 'Rumah yang tertata membantu anak mandiri. Suasana di dalamnya yang membuatnya merasa aman.',
   sumber: 'Disarikan dari The Montessori Child (Davies & Uzodike) dan panduan keamanan rumah Rekah · DRAFT',
+  /** Phase 52: tahap bayi & batita (The Montessori Baby). */
+  sumberBayi: 'Disarikan dari The Montessori Baby dan The Montessori Child (Davies & Uzodike), pedoman tidur aman AAP, dan panduan keamanan rumah Rekah · DRAFT',
   /** Tahap di luar prasekolah: daftar belum memakai butir The Montessori Child. */
   sumberRekah: 'Disarikan dari panduan keamanan rumah Rekah · DRAFT',
 };
@@ -494,7 +614,13 @@ export function itemPersiapanRuang(usiaBulan: number | null, rowsDb?: readonly B
     id: `x${i}`, ruangan: 'seluruh', kategori: it.kategori, esensial: it.esensial, judul: it.judul, sumber: 'phase27',
   });
   const tambahan = ITEM_TAMBAHAN.filter(it => cocokUsiaTambahan(it, usiaBulan ?? 0));
-  if (tahapRumah(usiaBulan) !== 'prasekolah') return [...dasar.map(keRuang), ...tambahan];
+  if (tahapRumah(usiaBulan) !== 'prasekolah') {
+    // Phase 52: butir dasar (Phase 27/admin) yang sudah punya versi lengkap di tambahan tidak diulang;
+    // butir saudara a1–a3 (mulai 6 bln) ikut tampil.
+    const diganti = new Set(tambahan.map(it => it.judulLama ?? ''));
+    const saudaraAwal = ITEM_PRASEKOLAH.filter(it => it.usiaMin != null && cocokUsiaTambahan(it, usiaBulan ?? 0));
+    return [...dasar.filter(it => !diganti.has(it.judul)).map(keRuang), ...tambahan, ...saudaraAwal];
+  }
   const dikenal = new Set(ITEM_PRASEKOLAH.flatMap(i => [i.judul, i.judulLama ?? '']));
   return [...ITEM_PRASEKOLAH, ...tambahan, ...dasar.filter(it => !dikenal.has(it.judul)).map(keRuang)];
 }

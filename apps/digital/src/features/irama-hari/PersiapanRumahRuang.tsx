@@ -322,7 +322,7 @@ export function PersiapanRumahRuang({ items, stageLabel, onTambah, sudah, kustom
         )}
       </div>
 
-      <p style={{ margin: 0, fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 11.5, lineHeight: 1.5, color: TEKS2 }}>{adaSuasana ? C.sumber : C.sumberRekah}</p>
+      <p style={{ margin: 0, fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 11.5, lineHeight: 1.5, color: TEKS2 }}>{items.some(it => it.sumber === 'montessori-baby') ? C.sumberBayi : adaSuasana ? C.sumber : C.sumberRekah}</p>
 
       {terbuka && idRuangLayar && (() => {
         const info = infoRuang(idRuangLayar);

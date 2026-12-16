@@ -23,7 +23,11 @@ import { dispatchRekahError } from '../../utils/rekahApiError';
 import {
   adaSinyalBahaya, RUJUKAN_KESELAMATAN,
 } from './bantuSeed';
-import { useBantuKatalog, opsiMemicuB5, cocokUsiaBantu, responsUntukUsia, termasukSayaIngin } from './bantuKatalog';
+import { useBantuKatalog, opsiMemicuB5, cocokUsiaBantu, responsUntukUsia, termasukSayaIngin, nilaiLangkahDari } from './bantuKatalog';
+import { KEBIASAAN_TERKAIT_BANTU } from './bantuVarianUsia';
+import { useIramaKatalog } from '../irama-hari/iramaKatalog';
+import { tambahKebiasaanKePapan } from '../irama-hari/dayPlanData';
+import { cocokKelompokUsia } from '../../lib/kelompokUsia';
 import { useNavigate, useSearchParams } from 'react-router-dom'; // katalog admin (025) → fallback seed
 import type { BantuSituasi } from './bantuSeed';
 
@@ -128,6 +132,10 @@ export default function BantuPage() {
   // Phase 43b: panduan masuk ke planner (papan Pagi/Siang/Malam), bukan Untuk dikelola.
   const [slotPlanner, setSlotPlanner] = useState<Waktu>('pagi');
   const [rutinPlanner, setRutinPlanner] = useState(false);
+  // Phase 47: jawaban pertanyaan awal (mengurutkan Kebiasaan Baik terkait) + kebiasaan yang sudah masuk planner.
+  const [jawabanClarify, setJawabanClarify] = useState<string | null>(null);
+  const [kebMasuk, setKebMasuk] = useState<Record<string, boolean>>({});
+  const katalogIrama = useIramaKatalog();
   const [savedTick, setSavedTick] = useState(0);
 
   // Forum
@@ -175,6 +183,7 @@ export default function BantuPage() {
   // Waktu awal yang paling masuk akal untuk situasinya; orang tua tetap bisa mengganti.
   useEffect(() => {
     if (!pilih) return;
+    setKebMasuk({});
     setSlotPlanner(pilih.slug === 'sulit_tidur' ? 'malam' : pilih.slug === 'lebih_dekat' ? 'siang' : pilih.slug === 'tidak_mau_makan' || pilih.slug === 'dapur_berantakan' ? 'siang' : 'pagi');
     setRutinPlanner(false);
   }, [pilih]);
@@ -198,6 +207,7 @@ export default function BantuPage() {
   };
 
   const pilihOpsiClarify = (opsi: string) => {
+    setJawabanClarify(opsi);
     if (opsiMemicuB5(pilih, opsi)) { setLayar('safety'); return; }
     setLayar('guide');
   };
@@ -397,9 +407,8 @@ export default function BantuPage() {
           <p className="mt-1 font-nunito text-[14px] font-semibold" style={{ color: '#5E7A58' }}>Ide untuk tumbuh bersama, kapan saja.</p>
           <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {sayaIngin.map(s => (
-              <KartuIngin key={s.slug} judul={s.label} ringkas={s.ringkas} chip="Panduan" warna="pink" onClick={() => keGuideAtauClarify(s)} />
+              <KartuIngin key={s.slug} judul={s.label} ringkas={s.ringkas} chip="Panduan" warna={s.slug === 'membangun_kepercayaan' ? 'hijau' : 'pink'} onClick={() => keGuideAtauClarify(s)} />
             ))}
-            <KartuIngin judul="Membangun kepercayaan" ringkas="Agar anak percaya diri dan percaya padamu" chip="Segera" warna="hijau" />
             <KartuIngin judul="Menjadi contoh untuk anak" ringkas="Kebiasaan orang dewasa yang ditiru anak" chip="Di Kelola" warna="ungu" onClick={() => navigate('/dashboard/tier2/kelola?tab=keluarga&bagian=caregiver')} />
             <KartuIngin judul="Membuat kesepakatan di rumah" ringkas="Aturan kecil yang semua tahu" chip="Di Kelola" warna="kuning" onClick={() => navigate('/dashboard/tier2/kelola?tab=keluarga&bagian=rumah')} />
           </div>
@@ -594,6 +603,20 @@ export default function BantuPage() {
   const Guide = () => {
     if (!pilih) return null;
     const r = responsUntukUsia(pilih, usiaBulan);
+    // Phase 47: satu Kebiasaan Baik per nilai yang cocok usia anak; jawaban awal menentukan urutan.
+    const peta = KEBIASAAN_TERKAIT_BANTU[pilih.slug];
+    const kebTerkait: { id: string; judul: string; nilai: NilaiAkar }[] = [];
+    if (peta) {
+      const dipakai = new Set<string>();
+      const urutNilai = Object.keys(peta).sort((a, b) => Number(!(jawabanClarify ?? '').includes(b === 'Keberanian' ? 'berani' : 'mandiri')) - Number(!(jawabanClarify ?? '').includes(a === 'Keberanian' ? 'berani' : 'mandiri')));
+      for (const nilai of urutNilai) {
+        // Yang paling spesifik untuk usia anak (rentang tersempit) didahulukan; seri → urutan daftar.
+        const k = peta[nilai].map(id => katalogIrama.kebiasaan.find(x => x.id === id && x.status !== 'diarsipkan'))
+          .filter((x): x is NonNullable<typeof x> => !!x && !dipakai.has(x.id) && cocokKelompokUsia(usiaBulan, x.kelompok_usia, x.usia_min_bulan, x.usia_max_bulan))
+          .sort((a, b) => (a.usia_max_bulan - a.usia_min_bulan) - (b.usia_max_bulan - b.usia_min_bulan))[0];
+        if (k) { dipakai.add(k.id); kebTerkait.push({ id: k.id, judul: k.judul, nilai: nilai as NilaiAkar }); }
+      }
+    }
     const tanam = { stem: '#8FB84A', stemDark: '#6F9E3F', leaf: '#A7C63E', leaf2: '#8FB84A' };
     return (
       <div className="mx-auto w-full max-w-2xl">
@@ -608,10 +631,39 @@ export default function BantuPage() {
           {r.langkah.map((l, i) => (
             <li key={i} className="flex items-center gap-3 rounded-[18px] bg-white px-3.5 py-3" style={{ boxShadow: '0 18px 40px -34px rgba(90,50,70,.55)' }}>
               <span className="flex h-[30px] w-[30px] flex-none items-center justify-center rounded-full font-fredoka text-[15px] font-semibold" style={{ background: '#DEEAFB', color: '#2F5BB7' }}>{i + 1}</span>
-              <span className="font-nunito text-[14.5px] font-bold leading-snug" style={{ color: '#6E3B57' }}>{l}</span>
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="font-nunito text-[14.5px] font-bold leading-snug" style={{ color: '#6E3B57' }}>{l}</span>
+                {(() => { const n = nilaiLangkahDari(pilih.slug, r, i); return n ? <span className="self-start rounded-full px-2 py-0.5 font-nunito text-[11px] font-extrabold" style={{ background: '#EFE9FB', color: '#5E4590' }}>Menanam: {n}</span> : null; })()}
+              </span>
             </li>
           ))}
         </ol>
+
+        {/* Phase 47 — Kebiasaan Baik yang menumbuhkan nilai yang sama (sesuai usia anak). */}
+        {kebTerkait.length > 0 && (
+          <section aria-labelledby="judul-keb-terkait" className="mt-4 rounded-[20px] px-4 py-3.5" style={{ background: '#F4F0FB', border: '1.5px solid #E5D9F3' }}>
+            <h2 id="judul-keb-terkait" className="font-fredoka text-[16px] font-semibold" style={{ color: '#5E4590' }}>Tumbuhkan lewat Kebiasaan Baik</h2>
+            <ul className="mt-2 space-y-2">
+              {kebTerkait.map(k => (
+                <li key={k.id} className="flex flex-wrap items-center gap-2.5 rounded-[16px] bg-white px-3.5 py-3">
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="font-nunito text-[14px] font-extrabold leading-snug" style={{ color: '#6E3B57' }}>{k.judul}</span>
+                    <span className="self-start rounded-full px-2 py-0.5 font-nunito text-[11px] font-extrabold" style={{ background: '#EFE9FB', color: '#5E4590' }}>Menanam: {k.nilai}</span>
+                  </span>
+                  {kebMasuk[k.id] ? (
+                    <span role="status" className="inline-flex min-h-[40px] items-center gap-1 font-nunito text-[13px] font-extrabold" style={{ color: '#2F6B4A' }}><Check className="h-4 w-4" aria-hidden /> Masuk ke {LABEL_SLOT[slotPlanner]}</span>
+                  ) : (
+                    <button type="button" onClick={() => { tambahKebiasaanKePapan(idAnak, tanggalHariIni, { slot: slotPlanner, judul: k.judul, nilai: k.nilai, rutin: rutinPlanner }); setKebMasuk(m => ({ ...m, [k.id]: true })); }}
+                      className="min-h-[40px] rounded-full border-[1.5px] bg-white px-3.5 font-nunito text-[13px] font-extrabold" style={{ borderColor: '#7A5CA6', color: '#5E4590' }}>
+                      + {LABEL_SLOT[slotPlanner]}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-2 font-nunito text-[12px] font-semibold" style={{ color: '#7A6A8E' }}>Waktu dan rutinitas mengikuti pilihanmu di kartu "Masukkan ke planner".</p>
+          </section>
+        )}
 
         {r.yangDiamati && (
           <div className="mt-3 flex items-start gap-2 rounded-[18px] px-3.5 py-3 font-nunito text-[13px] font-semibold" style={{ background: '#EEF4FE', border: '1.5px solid #D5E4FB', color: '#5B6E93' }}>

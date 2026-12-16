@@ -17,6 +17,8 @@ export interface BantuClarify {
 export interface BantuRespons {
   validasi: string;
   langkah: string[];
+  /** Phase 47: nilai per langkah (sejajar dengan langkah); null = tanpa chip. */
+  nilaiLangkah?: (string | null)[];
   yangDiamati?: string;
   kenapaSederhana?: string;
   kenapaSumber?: string | null;
@@ -127,6 +129,18 @@ const SITUASI_DASAR: BantuSituasi[] = [
       langkah: ['Sediakan beberapa menit berduaan setiap hari, tanpa gawai.', 'Ikuti apa yang sedang ia minati.', 'Dengarkan sampai selesai sebelum menanggapi.', 'Ulangi momen kecil yang sama agar menjadi kebiasaan.'],
       yangDiamati: 'Momen apa yang membuat kalian sama-sama tersenyum?',
       kenapaSederhana: 'Anak merasa dekat saat ia diperhatikan sepenuhnya, walau sebentar.',
+      kenapaSumber: null,
+    },
+  },
+  {
+    slug: 'membangun_kepercayaan', label: 'Membangun kepercayaan', ringkas: 'Agar anak percaya diri dan percaya padamu', kategori: 'relasional', status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Yang paling ingin kamu tumbuhkan...', opsi: ['Anak lebih mandiri', 'Anak berani mencoba', 'Anak jujur dan terbuka', 'Saya ingin lebih percaya pada anak'] }],
+    respons: {
+      validasi: 'Saat anak merasa dipercaya, ia belajar percaya pada dirinya sendiri dan pada orang di sekitarnya.',
+      langkah: ['Beri kesempatan melakukan sendiri sebelum dibantu.', 'Saat ia keliru, ajak memperbaiki bersama tanpa dimarahi.', 'Hargai pilihan dan pendapatnya.', 'Jawab pertanyaannya dengan jujur, sesuai usianya.'],
+      nilaiLangkah: ['Kemandirian', 'Keberanian', 'Keberanian', null],
+      yangDiamati: 'Apa yang mulai ia coba lakukan sendiri?',
+      kenapaSederhana: 'Kepercayaan yang kita tunjukkan tumbuh menjadi rasa percaya anak pada dirinya sendiri.',
       kenapaSumber: null,
     },
   },

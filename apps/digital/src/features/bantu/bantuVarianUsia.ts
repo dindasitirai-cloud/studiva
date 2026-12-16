@@ -8,6 +8,8 @@ export interface BantuVarianUsia {
   kelompok: string[];
   validasi?: string;
   langkah: string[];
+  /** Phase 47: nilai yang ditanam tiap langkah (sejajar dengan langkah); null = fondasi, tanpa chip. */
+  nilaiLangkah?: (string | null)[];
   yangDiamati?: string;
 }
 
@@ -258,4 +260,54 @@ export const VARIAN_USIA_BANTU: Record<string, BantuVarianUsia[]> = {
       yangDiamati: 'Apakah ia lebih sering bercerita setelah ada waktu berduaan?',
     },
   ],
+
+  // Phase 47: "Saya ingin… membangun kepercayaan" (The Montessori Child — "Membangun kepercayaan bersama anak").
+  membangun_kepercayaan: [
+    {
+      kelompok: BAYI,
+      langkah: [
+        'Beri waktu ia meraih mainan sendiri sebelum dibantu.',
+        'Biarkan ia mencoba memegang sendok atau gelas, walau berantakan.',
+        'Tanggapi tangis dan panggilannya dengan konsisten.',
+        'Katakan apa yang akan kamu lakukan sebelum menggendong atau mengganti popok.',
+      ],
+      nilaiLangkah: ['Keberanian', 'Kemandirian', null, null],
+      yangDiamati: 'Apa yang sudah bisa ia lakukan sendiri bila diberi waktu?',
+    },
+    {
+      kelompok: BATITA,
+      langkah: [
+        'Beri kesempatan melakukan sendiri, seperti mengambil buah, membawa piring kecil, atau membersihkan tumpahan.',
+        'Saat ada yang tumpah atau pecah, ajak memperbaikinya bersama tanpa dimarahi.',
+        'Tawarkan pilihan kecil, lalu hormati pilihannya.',
+        'Jelaskan dengan jujur dan singkat, termasuk hal yang tidak menyenangkan, misalnya "Suntiknya sakit sebentar."',
+      ],
+      nilaiLangkah: ['Kemandirian', 'Keberanian', 'Kemandirian', null],
+      yangDiamati: 'Tugas apa yang membuatnya bangga dan berkata "Aku bisa!"?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      langkah: [
+        'Beri tanggung jawab nyata, seperti menyajikan minuman untuk tamu, memberi makan hewan peliharaan, atau membawa sampah.',
+        'Hargai pendapatnya, dan libatkan ia saat membuat kesepakatan keluarga.',
+        'Biarkan ia mendengar kamu berkata kepada orang lain bahwa kamu percaya padanya.',
+        'Tahan diri untuk langsung menolong, dan biarkan ia merasakan akibat kecil dari lupa atau keliru, lalu bicarakan bersama.',
+        'Jawab pertanyaannya dengan jujur dan lugas, sesuai usianya.',
+      ],
+      nilaiLangkah: ['Kemandirian', 'Keberanian', 'Keberanian', 'Kemandirian', null],
+      yangDiamati: 'Apakah ia lebih sering berkata "Aku coba sendiri"?',
+    },
+  ],
+};
+
+/**
+ * Phase 47 — Kebiasaan Baik yang disambungkan ke panduan, per nilai. Urutan = prioritas;
+ * yang tampil adalah yang pertama cocok usia anak. Cilukba (kb-008) sengaja tidak dipakai:
+ * di 3–5 bln kaitannya dengan keberanian lemah.
+ */
+export const KEBIASAAN_TERKAIT_BANTU: Record<string, Record<string, string[]>> = {
+  membangun_kepercayaan: {
+    Keberanian: ['kb-010', 'kb-015', 'kb-026', 'kb-044', 'kb-051', 'kb-057', 'sit-4'],
+    Kemandirian: ['kb-018', 'kbd-msiang-1', 'kb-022', 'kb-030', 'kb-034', 'mom-pulang-2', 'mom-bersiap-besok-1', 'kb-050', 'kb-056', 'kbd-mandi-1'],
+  },
 };

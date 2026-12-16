@@ -481,3 +481,26 @@ export function tambahPanduanKePapan(idAnak: string, tanggal: string, opts: { sl
     extra: items.length ? { ...s.extra, [id]: items } : s.extra,
   });
 }
+
+/**
+ * Phase 47 — satu Kebiasaan Baik masuk ke planner sebagai kegiatan dengan butir kebiasaannya
+ * (tipe 'kebiasaan', ikut terhitung ke nilainya). rutin = muncul setiap hari.
+ */
+export function tambahKebiasaanKePapan(idAnak: string, tanggal: string, opts: { slot: Waktu; judul: string; nilai: NilaiAkar; rutin?: boolean; label?: string }): void {
+  const nm = opts.judul.trim(); if (!nm) return;
+  const lb = opts.label ?? 'Kebiasaan Baik';
+  const items: Item[] = [{ id: uid('e'), tipe: 'kebiasaan', t: nm, n: opts.nilai }];
+  if (opts.rutin) {
+    const lama = bacaRutin(idAnak);
+    const sudah = (lama[opts.slot] ?? []).filter(r => r.nm !== nm);
+    tulisRutin(idAnak, { ...lama, [opts.slot]: [...sudah, { id: uid('rt'), nm, lb, items }] });
+    return;
+  }
+  const s = loadStore(dayKey(idAnak, tanggal));
+  const id = uid('k');
+  tulisStoreHari(idAnak, tanggal, {
+    ...s,
+    addedKeg: { ...s.addedKeg, [opts.slot]: [...(s.addedKeg[opts.slot] ?? []), { id, nm, lb }] },
+    extra: { ...s.extra, [id]: items },
+  });
+}

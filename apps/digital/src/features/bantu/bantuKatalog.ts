@@ -8,6 +8,7 @@ import type { BantuSituasi, BantuRespons } from './bantuSeed';
 import { muatKatalogBantu } from '../../lib/supabase/bantu';
 import type { SituasiKatalog } from '../../lib/supabase/bantu';
 import { cocokKelompokUsia, kelompokDariUsia } from '../../lib/kelompokUsia';
+import { VARIAN_USIA_BANTU } from './bantuVarianUsia';
 
 let katalog: BantuSituasi[] = SEED;
 let sedangMemuat: Promise<void> | null = null;
@@ -75,12 +76,27 @@ export function responsUntukUsia(s: BantuSituasi, usiaBulan: number | null): Ban
   const id = kelompokDariUsia(Math.min(Math.max(0, usiaBulan), 71)).id;
   const v = s.varianUsia.find(x => x.kelompok.includes(id));
   if (!v) return s.respons;
-  return { ...s.respons, validasi: v.validasi || s.respons.validasi, langkah: v.langkah, yangDiamati: v.yangDiamati || s.respons.yangDiamati };
+  return { ...s.respons, validasi: v.validasi || s.respons.validasi, langkah: v.langkah, nilaiLangkah: v.nilaiLangkah, yangDiamati: v.yangDiamati || s.respons.yangDiamati };
 }
 
 /**
  * Phase 46 — situasi yang tampil di bagian "Saya ingin…" (keinginan, bukan masalah).
  * Berdasarkan slug agar ikut berlaku untuk baris yang tayang dari tabel bantu_situasi.
  */
-export const SLUG_SAYA_INGIN: readonly string[] = ['lebih_dekat'];
+export const SLUG_SAYA_INGIN: readonly string[] = ['lebih_dekat', 'membangun_kepercayaan'];
 export const termasukSayaIngin = (s: { slug: string }): boolean => SLUG_SAYA_INGIN.includes(s.slug);
+
+/**
+ * Phase 47 — nilai sebuah langkah. Respons dari server belum membawa nilaiLangkah, jadi
+ * dicari dari seed berdasarkan teks langkah yang sama.
+ */
+export function nilaiLangkahDari(slug: string, r: BantuRespons, i: number): string | null {
+  const langsung = r.nilaiLangkah?.[i];
+  if (langsung !== undefined) return langsung;
+  const teks = r.langkah[i];
+  for (const v of VARIAN_USIA_BANTU[slug] ?? []) {
+    const j = v.langkah.indexOf(teks);
+    if (j >= 0) return v.nilaiLangkah?.[j] ?? null;
+  }
+  return null;
+}

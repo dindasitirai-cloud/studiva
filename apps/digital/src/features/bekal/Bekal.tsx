@@ -1,6 +1,6 @@
 // REVIEW: menunggu approval Psikolog Fitri Effendy sebelum rilis
 import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
-import { Search, X, Shapes, BookOpen, Sprout } from 'lucide-react';
+import { Search, X, Shapes, BookOpen, Sprout, Lock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import type { BekalId } from '../beranda-usia/bekal';
 import type { NilaiAkar } from '../akar-keluarga/content';
@@ -121,6 +121,14 @@ interface KartuItem {
   desc: string;
   pill: { text: string; ink: string; soft: string };
   disc: string;
+  /** Belum ada kebiasaan untuk usia anak saat ini — kartu tampil terkunci. */
+  terkunci?: boolean;
+}
+
+/** 7 → "7 bln", 24 → "2 thn", 30 → "2 thn 6 bln". */
+function labelUsiaBulan(u: number): string {
+  if (u < 24) return `${u} bln`;
+  return u % 12 === 0 ? `${u / 12} thn` : `${Math.floor(u / 12)} thn ${u % 12} bln`;
 }
 
 // ─── BungaMini — SVG flower from REGISTRY_BUNGA ──────────────────────────────
@@ -287,8 +295,10 @@ function PopupDetailNilai({
   onTutup,
   onTambahRutinitas,
   onTemani,
+  mulaiUsia,
 }: {
   nilai: NilaiAkar;
+  mulaiUsia?: string | null;
   sikapList: ItemSikap[];
   sudahDitanam: boolean;
   onTanam: () => void;
@@ -298,6 +308,19 @@ function PopupDetailNilai({
   onTemani?: (s: ItemSikap) => void;
 }) {
   const katalogTemani = useTemaniKatalog();
+  const { templates } = useIramaKatalog();
+  // Dua kelompok: rutin (menempel di kegiatan harian) dan kapan saja (situasional).
+  const kelompokSikap = [
+    { kunci: 'rutin', judul: KEBIASAAN_BAIK.judulRutin, sub: KEBIASAAN_BAIK.subRutin, daftar: sikapList.filter(s => s.kategori === 'rutin') },
+    { kunci: 'kapan', judul: KEBIASAAN_BAIK.judulKapanSaja, sub: KEBIASAAN_BAIK.subKapanSaja, daftar: sikapList.filter(s => s.kategori !== 'rutin') },
+  ].filter(g => g.daftar.length > 0);
+  const keteranganSikap = (s: ItemSikap): string | null => {
+    if (s.kategori === 'rutin') {
+      const nama = templates.find(t => t.key === s.templateKey)?.nama;
+      return nama ? `Saat ${nama.charAt(0).toLowerCase()}${nama.slice(1)}` : null;
+    }
+    return s.kapan ? `${s.kapan.charAt(0).toUpperCase()}${s.kapan.slice(1)}` : null;
+  };
   const [statusRutin, setStatusRutin] = useState<Record<string, 'ok' | 'err'>>({});
   const info = PENJELASAN_NILAI[nilai];
   const bunga = BUNGA_DARI_NAMA.get(nilai);
@@ -396,9 +419,16 @@ function PopupDetailNilai({
               <p className="mb-3 font-nunito font-[800] uppercase" style={{ fontSize: 11.5, letterSpacing: '.6px', color: pal.ink }}>
                 {KEBIASAAN_BAIK.jumlahKebiasaan(sikapList.length)}
               </p>
+              {kelompokSikap.map((g, gi) => (
+                <div key={g.kunci} style={{ marginTop: gi === 0 ? 0 : 18 }}>
+                  <p className="font-fredoka font-semibold" style={{ fontSize: 16, color: '#6E3B57' }}>
+                    {g.judul} <span className="font-nunito font-bold" style={{ fontSize: 12, color: pal.ink }}>· {g.daftar.length}</span>
+                  </p>
+                  <p className="mb-2 font-nunito font-semibold" style={{ fontSize: 12, color: '#A98DA0' }}>{g.sub}</p>
               <ul className="space-y-2.5">
-                {sikapList.map(s => {
+                {g.daftar.map(s => {
                   const kbId = s.kebiasaanId ?? s.id;
+                  const ket = keteranganSikap(s);
                   const adaJourney = !!journeyUntukKebiasaan(katalogTemani, kbId);
                   return (
                     <li key={s.id} className="rounded-[14px] bg-white" style={{ padding: '12px 14px' }}>
@@ -406,6 +436,14 @@ function PopupDetailNilai({
                         <span className="mt-1.5 flex-shrink-0 rounded-full" style={{ width: 9, height: 9, background: pal.ink }} />
                         <span className="font-nunito font-bold" style={{ fontSize: 14.5, lineHeight: 1.4, color: '#6E3B57' }}>{s.judul}</span>
                       </div>
+                      {ket && (
+                        <span
+                          className="mt-1.5 ml-[19px] inline-block rounded-full font-nunito font-bold"
+                          style={{ fontSize: 11, padding: '2px 9px', color: pal.ink, background: pal.soft }}
+                        >
+                          {ket}
+                        </span>
+                      )}
                       {sumberKebiasaan(kbId) && (
                         <p className="mt-1 pl-[19px] font-nunito font-semibold" style={{ fontSize: 11.5, lineHeight: 1.45, color: '#A98BA0' }}>
                           Sumber: <TautanSumber sumber={sumberKebiasaan(kbId)} ringkas />
@@ -437,11 +475,24 @@ function PopupDetailNilai({
                   );
                 })}
               </ul>
+                </div>
+              ))}
             </div>
           ) : (
             <div className="rounded-[20px] text-center" style={{ background: pal.soft, padding: '18px 20px' }}>
-              <p className="font-nunito font-semibold" style={{ fontSize: 14, color: '#7A5E71' }}>{KEBIASAAN_BAIK.sikapSedangDilengkapi}</p>
-              <p className="mt-1 font-nunito" style={{ fontSize: 12.5, color: '#A98DA0' }}>{KEBIASAAN_BAIK.tetapBisaDitanam}</p>
+              {mulaiUsia ? (
+                <>
+                  <p className="inline-flex items-center gap-1.5 font-nunito font-semibold" style={{ fontSize: 14, color: '#7A5E71' }}>
+                    <Lock aria-hidden size={14} strokeWidth={2.4} />{KEBIASAAN_BAIK.mulaiUsia(mulaiUsia)}
+                  </p>
+                  <p className="mt-1 font-nunito" style={{ fontSize: 12.5, color: '#A98DA0' }}>{KEBIASAAN_BAIK.terkunciDetail(mulaiUsia)}</p>
+                </>
+              ) : (
+                <>
+                  <p className="font-nunito font-semibold" style={{ fontSize: 14, color: '#7A5E71' }}>{KEBIASAAN_BAIK.sikapSedangDilengkapi}</p>
+                  <p className="mt-1 font-nunito" style={{ fontSize: 12.5, color: '#A98DA0' }}>{KEBIASAAN_BAIK.tetapBisaDitanam}</p>
+                </>
+              )}
             </div>
           )}
 
@@ -534,6 +585,7 @@ function KartuBekal({
             transform: `rotate(${rot}deg)`,
             transition: 'transform .42s cubic-bezier(.2,.8,.25,1), box-shadow .42s ease',
             cursor: onClick ? 'pointer' : 'default',
+            opacity: item.terkunci ? 0.62 : 1,
           }}
         >
           <div
@@ -547,7 +599,7 @@ function KartuBekal({
               <BungaMini
                 warnaPetal={bunga.warnaPetal} d={bunga.d} kelopak={bunga.kelopak}
                 r1={bunga.r1} r2={bunga.r2} c1={bunga.c1} c2={bunga.c2}
-                ukuran={50}
+                ukuran={50} pucat={item.terkunci}
               />
             )}
           </div>
@@ -572,6 +624,7 @@ function KartuBekal({
               padding: '7px 14px', borderRadius: 999,
             }}
           >
+            {item.terkunci && <Lock aria-hidden size={12} strokeWidth={2.6} style={{ marginRight: 5 }} />}
             {item.pill.text}
           </span>
         </div>
@@ -683,6 +736,7 @@ function PapanKartu({
                 marginTop: TOPS_HP[i % TOPS_HP.length],
                 transform: `rotate(${ROTS_HP[i % ROTS_HP.length]}deg)`,
                 boxShadow: '0 20px 34px -22px rgba(90,50,70,.42)',
+                opacity: item.terkunci ? 0.62 : 1,
               }}
             >
               <span
@@ -694,7 +748,7 @@ function PapanKartu({
                   <BungaMini
                     warnaPetal={bunga.warnaPetal} d={bunga.d} kelopak={bunga.kelopak}
                     r1={bunga.r1} r2={bunga.r2} c1={bunga.c1} c2={bunga.c2}
-                    ukuran={38}
+                    ukuran={38} pucat={item.terkunci}
                   />
                 )}
               </span>
@@ -702,8 +756,9 @@ function PapanKartu({
               <span className="font-nunito font-semibold" style={{ fontSize: 13, lineHeight: 1.35, color: '#8A6F86', minHeight: 52 }}>{item.desc}</span>
               <span
                 className="rounded-full font-nunito font-[800]"
-                style={{ padding: '4px 10px', fontSize: 11.5, color: item.pill.ink, background: item.pill.soft }}
+                style={{ padding: '4px 10px', fontSize: 11.5, color: item.pill.ink, background: item.pill.soft, display: 'inline-flex', alignItems: 'center' }}
               >
+                {item.terkunci && <Lock aria-hidden size={11} strokeWidth={2.6} style={{ marginRight: 4 }} />}
                 {item.pill.text}
               </span>
             </button>
@@ -1111,21 +1166,35 @@ function IsiBekal({
 
   const nilaiFokusSet = useMemo(() => new Set<string>(nilaiFokus), [nilaiFokus]);
 
+  // Usia pertama (setelah usia sekarang) saat tiap nilai mulai punya kebiasaan; null bila tidak ada.
+  const mulaiUsiaNilai = useMemo(() => {
+    const out = {} as Record<NilaiAkar, number | null>;
+    (NILAI as readonly NilaiAkar[]).forEach(nama => {
+      let u = usiaBulan + 1;
+      while (u <= 71 && resolveSikap(u, [nama], katalogSikap).length === 0) u++;
+      out[nama] = u <= 71 ? u : null;
+    });
+    return out;
+  }, [usiaBulan, katalogSikap]);
+
   // Build Kebiasaan Baik items from live data
   const itemsKebiasaan = useMemo<KartuItem[]>(() => {
-    return (NILAI as readonly NilaiAkar[]).map(nama => {
+    const daftar = (NILAI as readonly NilaiAkar[]).map(nama => {
       const sikapList = resolveSikap(usiaBulan, [nama], katalogSikap);
       const adaSikap = sikapList.length > 0;
       const sudahDitanam = nilaiFokusSet.has(nama);
       const pal = PAL[nama];
+      const mulai = adaSikap ? null : mulaiUsiaNilai[nama];
       const pill = sudahDitanam
         ? { text: KEBIASAAN_BAIK.sudahDiTaman, ink: GREEN.ink, soft: GREEN.soft }
         : adaSikap
           ? { text: KEBIASAAN_BAIK.jumlahKebiasaan(sikapList.length), ink: pal.ink, soft: pal.soft }
-          : { text: KEBIASAAN_BAIK.sikapSedangDilengkapi, ink: pal.ink, soft: pal.soft };
-      return { nilai: nama, name: nama, desc: PENJELASAN_NILAI[nama].tagline, pill, disc: pal.soft };
+          : { text: mulai !== null ? KEBIASAAN_BAIK.mulaiUsia(labelUsiaBulan(mulai)) : KEBIASAAN_BAIK.sikapSedangDilengkapi, ink: '#8A6F86', soft: '#F2ECF0' };
+      return { nilai: nama, name: nama, desc: PENJELASAN_NILAI[nama].tagline, pill, disc: pal.soft, terkunci: !adaSikap };
     });
-  }, [usiaBulan, katalogSikap, nilaiFokusSet]);
+    // Nilai yang sudah punya kebiasaan untuk usia ini tampil lebih dulu; yang terkunci di belakang.
+    return [...daftar.filter(d => !d.terkunci), ...daftar.filter(d => d.terkunci)];
+  }, [usiaBulan, katalogSikap, nilaiFokusSet, mulaiUsiaNilai]);
 
   const sikapDibuka = useMemo(
     () => (nilaiDibuka ? resolveSikap(usiaBulan, [nilaiDibuka], katalogSikap) : []),
@@ -1330,6 +1399,7 @@ function IsiBekal({
       {nilaiDibuka !== null && (
         <PopupDetailNilai
           nilai={nilaiDibuka}
+          mulaiUsia={sikapDibuka.length === 0 && mulaiUsiaNilai[nilaiDibuka] !== null ? labelUsiaBulan(mulaiUsiaNilai[nilaiDibuka] as number) : null}
           sikapList={sikapDibuka}
           sudahDitanam={nilaiFokusSet.has(nilaiDibuka)}
           onTanam={() => { onTanamNilai?.(nilaiDibuka); }}

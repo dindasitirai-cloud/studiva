@@ -109,6 +109,9 @@ export const KEBIASAAN_BAIK = {
   jumlahKebiasaan: (n: number): string =>
     n === 1 ? '1 kebiasaan untuk usia ini' : `${n} kebiasaan untuk usia ini`,
   sikapSedangDilengkapi: 'Kebiasaan sedang dilengkapi',
+  mulaiUsia: (usia: string): string => `Mulai usia ${usia}`,
+  terkunciDetail: (usia: string): string =>
+    `Kebiasaan untuk nilai ini muncul saat anak berusia ${usia}. Nilai ini tetap bisa kamu tanam di taman keluarga sekarang.`,
   tetapBisaDitanam:
     'Nilai ini tetap bisa kamu tanam di Taman Akar Keluarga.',
   sudahDiTaman: 'Sudah di taman keluarga',
@@ -118,6 +121,10 @@ export const KEBIASAAN_BAIK = {
   lihatSemuaNilai: 'Lihat semua nilai',
   sembunyikanNilai: 'Sembunyikan',
   kebiasaanLabel: 'Kebiasaan orang tua',
+  judulRutin: 'Kebiasaan rutin',
+  subRutin: 'Menempel di kegiatan harian anak.',
+  judulKapanSaja: 'Kebiasaan situasional',
+  subKapanSaja: 'Dilakukan saat momennya datang.',
   tutup: 'Tutup',
 };
 

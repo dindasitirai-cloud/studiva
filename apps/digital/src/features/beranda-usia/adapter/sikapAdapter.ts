@@ -23,6 +23,12 @@ export interface ItemSikap {
   usiaMaxBulan?: number;
   /** Kelompok usia (b03…u56) dari katalog Kebiasaan Baik; bila diisi menang atas rentang. */
   kelompokUsia?: string[];
+  /** Dari katalog Kebiasaan Baik: rutin (menempel di kegiatan) atau situasional (kapan saja). */
+  kategori?: 'rutin' | 'situasional';
+  /** Kunci kegiatan Irama Hari untuk kebiasaan rutin. */
+  templateKey?: string | null;
+  /** Keterangan "kapan" untuk kebiasaan situasional. */
+  kapan?: string | null;
 }
 
 export interface HasilSikap {
@@ -104,6 +110,7 @@ export function resolveSikap(
  */
 export function sikapDariKebiasaan(daftar: readonly {
   id: string; judul: string; nilai: readonly string[]; usia_min_bulan: number; usia_max_bulan: number; kelompok_usia?: string[]; status?: string;
+  kategori?: 'rutin' | 'situasional'; template_key?: string | null; kapan?: string | null;
 }[]): ItemSikap[] {
   return daftar
     .filter(k => k.status !== 'diarsipkan')
@@ -119,6 +126,9 @@ export function sikapDariKebiasaan(daftar: readonly {
         usiaMinBulan: k.usia_min_bulan,
         usiaMaxBulan: k.usia_max_bulan,
         kelompokUsia: k.kelompok_usia,
+        kategori: k.kategori,
+        templateKey: k.template_key ?? null,
+        kapan: k.kapan ?? null,
         sumberId: `kebiasaan_baik:${k.id}`,
       };
     })

@@ -2,7 +2,7 @@
 // Ilustrasi Persiapan rumah (Phase 50) — satu gambar datar per butir, tampil di atas
 // layar penjelasan. Palet Langit Peony, garis Plum. Tanpa emoji, tanpa teks di gambar
 // (kecuali angka urutan). Butir tanpa ilustrasi → tidak ada gambar (layar tetap utuh).
-// Dibangun bertahap per ruangan; daftar yang sudah ada: ILUSTRASI di bawah.
+// Semua butir Persiapan rumah punya ilustrasi (ILUSTRASI per id, ILUSTRASI_JUDUL untuk daftar Phase 27).
 // =============================================================
 import React from 'react';
 
@@ -828,7 +828,429 @@ const TemuanAlam = () => (
   </Ruang>
 );
 
-/** id butir → ilustrasi. Butir lain belum punya gambar (menyusul per ruangan). */
+// ── Dapur, Kamar tidur, Berpakaian, Kamar mandi, Lebih dari satu anak (Phase 50 Tahap 4) ──
+const Dewasa = ({ x, y, baju = HIJAU }: { x: number; y: number; baju?: string }) => (
+  <g transform={`translate(${x} ${y}) scale(1.45)`}><Anak x={0} y={0} baju={baju} /></g>
+);
+const Meja = ({ x, y, w }: { x: number; y: number; w: number }) => (
+  <g><rect x={x} y={y} width={w} height={10} rx={3} fill={KAYU} /><rect x={x + 6} y={y + 10} width={7} height={148 - y} fill={KAYU_TUA} /><rect x={x + w - 13} y={y + 10} width={7} height={148 - y} fill={KAYU_TUA} /></g>
+);
+const Konter = ({ x = 150, w = 208 }: { x?: number; w?: number }) => (
+  <g><rect x={x} y={96} width={w} height={62} fill={KAYU} /><rect x={x - 4} y={88} width={w + 4} height={10} rx={3} fill="#F3EDE6" stroke="#E2D6CA" strokeWidth={1.5} /><path d={`M${x + w / 2} 104 V152`} stroke={KAYU_TUA} strokeWidth={2.5} /></g>
+);
+const Piring = ({ x, y, r = 12, warna = '#fff' }: { x: number; y: number; r?: number; warna?: string }) => (
+  <g><ellipse cx={x} cy={y} rx={r} ry={r * 0.35} fill={warna} stroke="#D8CCD6" strokeWidth={1.5} /></g>
+);
+const Gelas = ({ x, y, warna = BIRU }: { x: number; y: number; warna?: string }) => <path d={`M${x} ${y} h16 l-2 20 h-12 Z`} fill={warna} />;
+const Sendok = ({ x, y }: { x: number; y: number }) => <g><ellipse cx={x} cy={y} rx={4} ry={6} fill="#B9AFC0" /><rect x={x - 1.5} y={y + 5} width={3} height={18} rx={1.5} fill="#B9AFC0" /></g>;
+const KasurRendah = ({ x, y, w = 160, warna = BIRU }: { x: number; y: number; w?: number; warna?: string }) => (
+  <g><rect x={x} y={y} width={w} height={22} rx={6} fill="#fff" stroke="#E2D6CA" strokeWidth={2} /><rect x={x + 40} y={y - 4} width={w - 40} height={16} rx={6} fill={warna} /><rect x={x + 6} y={y - 6} width={34} height={14} rx={6} fill="#fff" stroke="#E2D6CA" strokeWidth={1.5} /></g>
+);
+const Lampu = ({ x, y }: { x: number; y: number }) => (
+  <g><path d={`M${x - 16} ${y} L${x - 10} ${y - 22} H${x + 10} L${x + 16} ${y} Z`} fill={KUNING} /><rect x={x - 2} y={y} width={4} height={20} fill={PLUM} /><rect x={x - 10} y={y + 20} width={20} height={5} rx={2} fill={PLUM} /></g>
+);
+const Baju = ({ x, y, warna = PINK }: { x: number; y: number; warna?: string }) => (
+  <path d={`M${x - 14} ${y + 6} L${x - 6} ${y} H${x + 6} L${x + 14} ${y + 6} L${x + 10} ${y + 14} L${x + 8} ${y + 12} V${y + 34} H${x - 8} V${y + 12} L${x - 10} ${y + 14} Z`} fill={warna} />
+);
+const Celana = ({ x, y, warna = BIRU }: { x: number; y: number; warna?: string }) => (
+  <path d={`M${x - 10} ${y} H${x + 10} L${x + 12} ${y + 30} H${x + 3} L${x} ${y + 12} L${x - 3} ${y + 30} H${x - 12} Z`} fill={warna} />
+);
+const Gantungan = ({ x, y, children }: { x: number; y: number; children: React.ReactNode }) => (
+  <g><path d={`M${x} ${y} q0 -8 6 -8`} stroke={PLUM} strokeWidth={2} fill="none" /><path d={`M${x - 14} ${y + 6} L${x} ${y} L${x + 14} ${y + 6}`} stroke={PLUM} strokeWidth={2} fill="none" />{children}</g>
+);
+const Mandi: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+  <Ruang latar="#E6F0FA" lantai="#CFE1EE" label={label}>
+    {[40, 80, 120].map(y => <path key={y} d={`M0 ${y} H358`} stroke="#fff" strokeWidth={2} opacity={0.6} />)}
+    {[60, 120, 180, 240, 300].map(x => <path key={x} d={`M${x} 0 V158`} stroke="#fff" strokeWidth={2} opacity={0.6} />)}
+    {children}
+  </Ruang>
+);
+const Wastafel = ({ x, y = 96 }: { x: number; y?: number }) => (
+  <g>
+    <path d={`M${x} ${y} H${x + 90} Q${x + 86} ${y + 26} ${x + 45} ${y + 28} Q${x + 4} ${y + 26} ${x} ${y} Z`} fill="#fff" stroke="#C9D8EE" strokeWidth={2} />
+    <rect x={x + 39} y={y + 28} width={12} height={158 - y - 28} fill="#fff" stroke="#C9D8EE" strokeWidth={2} />
+    <path d={`M${x + 45} ${y} V${y - 14} H${x + 58}`} stroke="#B9AFC0" strokeWidth={5} fill="none" strokeLinecap="round" />
+  </g>
+);
+const Bangku = ({ x, y, w = 60, warna = MADU }: { x: number; y: number; w?: number; warna?: string }) => (
+  <g><rect x={x} y={y} width={w} height={12} rx={4} fill={warna} /><rect x={x + 6} y={y + 12} width={8} height={158 - y - 12} rx={2} fill="#E39A3C" /><rect x={x + w - 14} y={y + 12} width={8} height={158 - y - 12} rx={2} fill="#E39A3C" /></g>
+);
+const Handuk = ({ x, y, warna = PINK }: { x: number; y: number; warna?: string }) => (
+  <g><path d={`M${x - 14} ${y} H${x + 14} V${y + 34} H${x - 14} Z`} fill={warna} /><path d={`M${x - 14} ${y + 26} H${x + 14}`} stroke="#fff" strokeWidth={2.5} opacity={0.7} /></g>
+);
+const SikatGigi = ({ x, y, warna = PINK }: { x: number; y: number; warna?: string }) => (
+  <g><rect x={x - 2} y={y} width={4} height={30} rx={2} fill={warna} /><rect x={x - 3} y={y - 8} width={6} height={9} rx={2} fill="#fff" stroke={warna} strokeWidth={1.5} /></g>
+);
+
+// Dapur
+const AreaKerjaDapur = () => (
+  <Ruang label="Anak berdiri di bangku pijakan berpagar di depan konter dapur, mencuci sayur">
+    <Konter />
+    <rect x={186} y={78} width={40} height={10} rx={4} fill={HIJAU} /><circle cx={196} cy={74} r={6} fill={HIJAU_TUA} /><circle cx={212} cy={74} r={6} fill={RUMPUT} />
+    <rect x={92} y={118} width={56} height={40} fill="none" stroke={MADU} strokeWidth={5} /><rect x={92} y={118} width={56} height={8} fill={MADU} />
+    <path d="M92 80 V158 M148 80 V158" stroke={MADU} strokeWidth={5} />
+    <Anak x={120} y={60} baju={PINK} />
+  </Ruang>
+);
+const AlatDapurAnak = () => (
+  <Ruang label="Talenan kecil, pisau bergerigi anak, pengocok kecil, dan mangkuk di meja">
+    <Meja x={50} y={118} w={260} />
+    <rect x={70} y={104} width={80} height={14} rx={5} fill={KAYU_TUA} /><ellipse cx={92} cy={102} rx={10} ry={5} fill={MADU} /><ellipse cx={116} cy={102} rx={8} ry={4} fill={MADU} />
+    <path d="M160 112 L196 98" stroke="#B9AFC0" strokeWidth={6} strokeLinecap="round" /><path d="M160 112 L176 106" stroke={PINK} strokeWidth={8} strokeLinecap="round" />
+    <path d="M214 118 L222 90" stroke={PLUM} strokeWidth={3} /><ellipse cx={224} cy={82} rx={8} ry={12} fill="none" stroke="#B9AFC0" strokeWidth={2.5} />
+    <path d="M244 96 H300 Q296 118 272 118 Q248 118 244 96 Z" fill={BIRU} />
+  </Ruang>
+);
+const KomporDiawasi = () => (
+  <Ruang label="Orang dewasa mendampingi anak di dekat kompor dengan panci">
+    <Konter x={150} w={208} />
+    <rect x={200} y={80} width={70} height={8} rx={2} fill={PLUM} /><path d="M206 80 Q208 58 236 58 Q264 58 266 80 Z" fill="#B9AFC0" /><rect x={262} y={64} width={22} height={5} rx={2} fill={PLUM} />
+    <g stroke="#fff" strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.9}><path d="M226 52 q-4 -6 0 -12" /><path d="M240 50 q-4 -6 0 -12" /></g>
+    <Dewasa x={104} y={42} baju={HIJAU} />
+    <Anak x={152} y={102} baju={PINK} />
+  </Ruang>
+);
+const PiringTerjangkau = () => (
+  <Ruang label="Rak rendah terbuka berisi piring, gelas, dan sendok ukuran anak">
+    <Rak x={70} y={88} w={220} h={70} />
+    {[100, 130, 160].map(x => <Piring key={x} x={x} y={112} warna={[PINK, BIRU, KUNING][(x - 100) / 30]} />)}
+    <Gelas x={196} y={98} warna={BIRU} /><Gelas x={218} y={98} warna={PINK} /><Gelas x={240} y={98} warna={HIJAU} />
+    <rect x={94} y={134} width={44} height={18} rx={4} fill={KAYU_TUA} /><Sendok x={106} y={128} /><Sendok x={118} y={128} />
+    <Keranjang x={196} y={132} w={70} h={20} warna={UNGU} />
+  </Ruang>
+);
+const AirMinum = () => (
+  <Ruang label="Wadah air berkeran di meja rendah dan gelas kecil yang bisa diambil sendiri">
+    <MejaKecil x={110} y={118} w={140} />
+    <rect x={140} y={64} width={50} height={54} rx={10} fill="#fff" opacity={0.8} stroke={BIRU_TUA} strokeWidth={3} />
+    <rect x={144} y={84} width={42} height={30} rx={6} fill={BIRU} opacity={0.6} /><rect x={150} y={56} width={30} height={10} rx={3} fill={BIRU_TUA} />
+    <rect x={186} y={98} width={14} height={6} rx={2} fill={PLUM} /><circle cx={198} cy={110} r={2.5} fill={BIRU_TUA} />
+    <Gelas x={210} y={98} warna={PINK} /><Gelas x={230} y={98} warna={KUNING} />
+  </Ruang>
+);
+const AlatBersih = () => (
+  <Ruang label="Sapu kecil, pengki, dan pel kecil tergantung rendah di dinding">
+    <rect x={60} y={56} width={240} height={8} rx={3} fill={KAYU} />
+    <Kait x={110} y={64} /><Kait x={180} y={64} /><Kait x={250} y={64} />
+    <rect x={108} y={72} width={6} height={60} rx={2} fill={KAYU_TUA} /><path d="M96 132 H126 L130 156 H92 Z" fill={MADU} />
+    <rect x={164} y={76} width={34} height={26} rx={4} fill={BIRU} /><rect x={178} y={102} width={6} height={16} fill={BIRU_TUA} />
+    <rect x={248} y={72} width={6} height={64} rx={2} fill={KAYU_TUA} /><path d="M234 136 H268 V146 Q251 160 234 146 Z" fill={PINK} />
+  </Ruang>
+);
+const MakanSemeja = () => (
+  <Ruang label="Meja makan dengan kursi orang dewasa dan kursi anak yang lebih tinggi, piring di depan tiap kursi">
+    <Meja x={70} y={96} w={220} />
+    <Piring x={120} y={92} r={14} /><Piring x={240} y={92} r={14} /><Gelas x={150} y={74} /><Gelas x={210} y={74} warna={PINK} />
+    <rect x={30} y={60} width={10} height={98} rx={3} fill={KAYU_TUA} /><rect x={30} y={112} width={44} height={9} rx={3} fill={KAYU_TUA} />
+    <rect x={314} y={50} width={10} height={108} rx={3} fill={MADU} /><rect x={286} y={96} width={38} height={9} rx={3} fill={MADU} /><rect x={286} y={132} width={30} height={6} rx={2} fill={MADU} />
+    <Bantal x={288} y={86} w={32} h={10} warna={PINK} />
+  </Ruang>
+);
+const LaciCamilan = () => (
+  <Ruang label="Laci rendah terbuka berisi buah dan wadah camilan berlabel">
+    <rect x={80} y={70} width={200} height={88} rx={5} fill={KAYU} /><rect x={88} y={78} width={184} height={30} rx={3} fill="#F6E2CC" /><circle cx={180} cy={93} r={3} fill={KAYU_TUA} />
+    <rect x={70} y={118} width={220} height={34} rx={4} fill={KAYU_TUA} /><rect x={76} y={114} width={208} height={8} rx={2} fill={KAYU} />
+    <circle cx={104} cy={112} r={10} fill="#E0418F" /><circle cx={122} cy={114} r={9} fill={MADU} /><path d="M140 116 Q150 96 166 108" stroke={KUNING} strokeWidth={10} fill="none" strokeLinecap="round" />
+    <rect x={196} y={98} width={30} height={22} rx={4} fill="#fff" opacity={0.85} stroke={BIRU_TUA} strokeWidth={2} /><rect x={236} y={98} width={30} height={22} rx={4} fill="#fff" opacity={0.85} stroke={BIRU_TUA} strokeWidth={2} />
+    <circle cx={211} cy={110} r={4} fill={MADU} /><circle cx={251} cy={110} r={4} fill={HIJAU} />
+  </Ruang>
+);
+const TataMeja = () => (
+  <Ruang label="Alas makan bergambar garis bantu tempat piring, sendok, garpu, dan gelas">
+    <Meja x={40} y={118} w={280} />
+    <rect x={100} y={70} width={160} height={46} rx={8} fill={PINK} opacity={0.7} />
+    <ellipse cx={180} cy={94} rx={26} ry={14} fill="none" stroke="#fff" strokeWidth={2.5} strokeDasharray="4 4" />
+    <ellipse cx={180} cy={94} rx={20} ry={10} fill="#fff" />
+    <path d="M136 80 V108 M132 80 V88 M140 80 V88" stroke="#B9AFC0" strokeWidth={2.5} strokeLinecap="round" />
+    <Sendok x={224} y={84} /><Gelas x={238} y={72} warna={BIRU} />
+  </Ruang>
+);
+const MenemaniDapur = () => (
+  <Ruang label="Anak duduk di bangku tinggi di dekat konter dapur sambil memperhatikan">
+    <Konter />
+    <rect x={190} y={74} width={50} height={14} rx={6} fill={BIRU} /><path d="M196 74 Q215 62 234 74" fill={BIRU_TUA} />
+    <rect x={80} y={112} width={50} height={10} rx={4} fill={MADU} /><path d="M86 122 L80 158 M124 122 L130 158" stroke="#E39A3C" strokeWidth={5} strokeLinecap="round" /><path d="M84 144 H126" stroke="#E39A3C" strokeWidth={3} />
+    <g transform="translate(104 58)"><circle cx={0} cy={0} r={12} fill={KULIT} /><path d="M-12 -2 Q-10 -16 4 -14 Q14 -12 12 -2 Q4 -8 -12 -2 Z" fill={PLUM} /><rect x={-12} y={12} width={24} height={36} rx={10} fill={PINK} /><path d="M-6 50 L-10 78 M6 50 L12 78" stroke={PLUM} strokeWidth={7} strokeLinecap="round" /><path d="M10 22 L28 30" stroke={KULIT} strokeWidth={6} strokeLinecap="round" /></g>
+  </Ruang>
+);
+const KalenderJam = () => (
+  <Ruang label="Kalender mingguan bergambar dan jam dinding di area makan">
+    <rect x={70} y={32} width={150} height={104} rx={6} fill="#fff" stroke="#C9D8EE" strokeWidth={2} />
+    <rect x={70} y={32} width={150} height={18} rx={6} fill={PINK} />
+    {Array.from({ length: 14 }, (_, i) => <rect key={i} x={78 + (i % 7) * 20} y={58 + Math.floor(i / 7) * 36} width={16} height={30} rx={3} fill={['#FDF1F6', LANGIT, '#FFF6DC'][i % 3]} />)}
+    <circle cx={86} cy={72} r={5} fill={MADU} /><circle cx={146} cy={108} r={5} fill={HIJAU} />
+    <circle cx={276} cy={70} r={34} fill="#fff" stroke={KAYU} strokeWidth={5} /><path d="M276 70 V48 M276 70 L292 78" stroke={PLUM} strokeWidth={3.5} strokeLinecap="round" />
+    {[0, 90, 180, 270].map(d => <circle key={d} cx={276 + 26 * Math.cos((d * Math.PI) / 180)} cy={70 + 26 * Math.sin((d * Math.PI) / 180)} r={2.5} fill={PLUM} />)}
+  </Ruang>
+);
+const PotRempah = () => (
+  <Ruang label="Tiga pot rempah di birai jendela dapur">
+    <Jendela x={70} y={20} w={220} h={104} />
+    <rect x={60} y={124} width={240} height={10} rx={3} fill={KAYU_TUA} />
+    {[110, 180, 250].map((x, i) => (
+      <g key={x}><path d={`M${x - 16} 124 L${x - 12} 100 H${x + 12} L${x + 16} 124 Z`} fill={[MADU, PINK, BIRU][i]} />
+        {[-8, 0, 8].map(d => <ellipse key={d} cx={x + d} cy={88 - Math.abs(d) / 2} rx={5} ry={10} fill={i === 1 ? HIJAU_TUA : HIJAU} transform={`rotate(${d * 2} ${x + d} 92)`} />)}</g>
+    ))}
+  </Ruang>
+);
+const Kompos = () => (
+  <Ruang label="Wadah kompos bertutup berisi kulit buah dan sayur">
+    <rect x={130} y={82} width={100} height={76} rx={10} fill={HIJAU_TUA} /><rect x={124} y={72} width={112} height={14} rx={6} fill={HIJAU} transform="rotate(-14 130 80)" />
+    <path d="M150 90 Q160 70 172 86" stroke={MADU} strokeWidth={8} fill="none" strokeLinecap="round" /><ellipse cx={192} cy={84} rx={10} ry={6} fill="#E0418F" /><ellipse cx={210} cy={88} rx={8} ry={5} fill={RUMPUT} />
+    <g fill="none" stroke="#fff" strokeWidth={3} strokeLinecap="round" opacity={0.6}><path d="M150 120 a12 12 0 1 0 20 -8" /><path d="M166 108 l4 4 l-6 2" /></g>
+  </Ruang>
+);
+
+// Kamar tidur
+const KasurLantai = () => (
+  <Ruang latar="#EFE9FB" label="Kasur rendah di lantai yang bisa dinaiki anak sendiri">
+    <rect x={60} y={132} width={240} height={26} rx={6} fill={KAYU} />
+    <KasurRendah x={66} y={112} w={228} />
+    <circle cx={300} cy={42} r={14} fill={KUNING} /><circle cx={307} cy={37} r={12} fill="#EFE9FB" />
+  </Ruang>
+);
+const LampuMalam = () => (
+  <Ruang latar="#D9D0F3" lantai="#C8BEE6" label="Lampu di samping kasur dan lampu malam kecil di dekat pintu menuju kamar mandi">
+    <KasurRendah x={40} y={136} w={150} />
+    <rect x={200} y={124} width={40} height={34} rx={4} fill={KAYU} /><Lampu x={220} y={98} />
+    <path d="M220 76 L190 120 H250 Z" fill={KUNING} opacity={0.25} />
+    <rect x={272} y={36} width={66} height={122} rx={4} fill={KAYU_TUA} opacity={0.6} />
+    <circle cx={286} cy={140} r={7} fill={KUNING} /><circle cx={286} cy={140} r={16} fill={KUNING} opacity={0.3} />
+  </Ruang>
+);
+const MejaSamping = () => (
+  <Ruang latar="#EFE9FB" label="Meja kecil di samping kasur dengan buku dan gelas air">
+    <KasurRendah x={50} y={136} w={170} />
+    <rect x={236} y={104} width={70} height={10} rx={3} fill={KAYU} /><rect x={242} y={114} width={58} height={44} rx={3} fill={KAYU_TUA} />
+    <rect x={248} y={92} width={34} height={12} rx={2} fill={PINK} /><Gelas x={284} y={84} />
+  </Ruang>
+);
+const SelimutRapi = () => (
+  <Ruang latar="#EFE9FB" label="Kasur dengan selimut sederhana yang mudah dirapikan anak sendiri">
+    <rect x={70} y={128} width={220} height={30} rx={6} fill={KAYU} />
+    <rect x={76} y={110} width={208} height={22} rx={6} fill="#fff" stroke="#E2D6CA" strokeWidth={2} />
+    <rect x={84} y={100} width={44} height={16} rx={7} fill="#fff" stroke="#E2D6CA" strokeWidth={1.5} />
+    <path d="M140 104 H282 V122 H140 Z" fill={HIJAU} /><path d="M140 104 Q132 112 140 122" fill={HIJAU_TUA} />
+    <g stroke={PLUM} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.5}><path d="M232 82 Q250 70 268 82" /><path d="M262 76 L268 82 L260 84" /></g>
+  </Ruang>
+);
+const KursiNyaman = () => (
+  <Ruang latar="#EFE9FB" label="Karpet bulat dan kursi empuk di kamar untuk membaca bersama">
+    <Karpet x={60} y={166} w={240} h={22} warna={PINK} />
+    <rect x={150} y={84} width={100} height={60} rx={20} fill={UNGU} /><rect x={138} y={112} width={124} height={40} rx={16} fill="#B3A0E6" />
+    <Bantal x={176} y={102} w={48} h={20} warna={KUNING} /><rect x={150} y={152} width={8} height={10} fill={PLUM} /><rect x={242} y={152} width={8} height={10} fill={PLUM} />
+    <BukuDepan x={90} y={130} warna={BIRU} w={24} h={28} />
+  </Ruang>
+);
+const KamarTenang = () => (
+  <Ruang latar="#EFE9FB" label="Kamar tenang dengan sedikit barang dan gambar pilihan anak di dinding">
+    <KasurRendah x={50} y={136} w={170} warna={UNGU} />
+    <Gambar x={110} y={44} w={64} h={50} isi={1} />
+    <path d="M250 158 L256 130 H284 L290 158 Z" fill={KAYU_TUA} /><circle cx={270} cy={118} r={16} fill={HIJAU} />
+    <rect x={300} y={128} width={34} height={30} rx={6} fill={KAYU} />
+  </Ruang>
+);
+const PerabotRingan = () => (
+  <Ruang latar="#EFE9FB" label="Bangku kecil dan keranjang ringan yang bisa dipindah anak">
+    <Bangku x={110} y={120} w={60} warna={MADU} /><Keranjang x={216} y={126} w={70} h={32} warna={HIJAU} />
+    <g stroke={PLUM} strokeWidth={3} strokeLinecap="round" fill="none" opacity={0.5}><path d="M96 100 H70" /><path d="M78 92 L70 100 L78 108" /><path d="M300 110 H326" /><path d="M318 102 L326 110 L318 118" /></g>
+  </Ruang>
+);
+const KasurPojok = () => (
+  <Ruang latar="#EFE9FB" label="Kasur besar orang tua dan kasur lipat kecil di pojok kamar">
+    <rect x={30} y={100} width={190} height={50} rx={6} fill={KAYU} /><rect x={30} y={70} width={14} height={88} rx={4} fill={KAYU_TUA} />
+    <rect x={44} y={92} width={176} height={20} rx={6} fill="#fff" stroke="#E2D6CA" strokeWidth={2} /><rect x={96} y={88} width={124} height={22} rx={6} fill={BIRU} />
+    <rect x={50} y={82} width={38} height={14} rx={6} fill="#fff" stroke="#E2D6CA" strokeWidth={1.5} />
+    <KasurRendah x={238} y={140} w={100} warna={PINK} />
+  </Ruang>
+);
+const KetukPintu = () => (
+  <Ruang label="Pintu kamar orang tua dengan papan tanda dua sisi dan anak mengetuk pintu">
+    <Pintu x={180} y={24} />
+    <rect x={202} y={50} width={36} height={26} rx={4} fill={HIJAU} /><path d="M210 44 L220 36 L230 44" stroke={PLUM} strokeWidth={2} fill="none" />
+    <path d="M212 63 l5 5 l10 -10" stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <Anak x={120} y={96} baju={KUNING} />
+    <g stroke={PLUM} strokeWidth={2.5} strokeLinecap="round" opacity={0.5}><path d="M150 102 l8 -4" /><path d="M152 112 l9 0" /></g>
+  </Ruang>
+);
+
+// Berpakaian
+const GantungRendah = () => (
+  <Ruang label="Gantungan baju rendah dengan tiga pilihan pakaian">
+    <rect x={70} y={60} width={6} height={98} rx={3} fill={KAYU_TUA} /><rect x={284} y={60} width={6} height={98} rx={3} fill={KAYU_TUA} /><rect x={70} y={60} width={220} height={6} rx={3} fill={KAYU_TUA} />
+    <Gantungan x={130} y={72}><Baju x={130} y={76} warna={PINK} /></Gantungan>
+    <Gantungan x={180} y={72}><Baju x={180} y={76} warna={KUNING} /></Gantungan>
+    <Gantungan x={230} y={72}><Baju x={230} y={76} warna={BIRU} /></Gantungan>
+  </Ruang>
+);
+const KeranjangLabel = () => (
+  <Ruang label="Keranjang pakaian per jenis dengan label gambar baju, celana, dan kaus kaki">
+    <Rak x={60} y={70} w={240} h={88} tingkat={1} />
+    {[100, 180, 260].map((x, i) => (
+      <g key={x}><Keranjang x={x - 32} y={110} w={64} h={36} warna={[PINK, BIRU, KUNING][i]} />
+        <rect x={x - 14} y={116} width={28} height={22} rx={3} fill="#fff" />
+        {i === 0 && <g transform={`translate(${x} 118) scale(0.55) translate(${-x} -118)`}><Baju x={x} y={118} warna="#E0418F" /></g>}
+        {i === 1 && <g transform={`translate(${x} 118) scale(0.55) translate(${-x} -118)`}><Celana x={x} y={118} warna={BIRU_TUA} /></g>}
+        {i === 2 && <path d={`M${x - 4} ${119} V${130} Q${x - 4} ${135} ${x + 3} ${135} H${x + 7} V${131} H${x + 2} V${119} Z`} fill={MADU} />}
+      </g>
+    ))}
+  </Ruang>
+);
+const CucianKotor = () => (
+  <Ruang label="Keranjang cucian rendah berisi pakaian kotor">
+    <path d="M120 90 H240 L230 158 H130 Z" fill={UNGU} />
+    {[106, 122, 138].map(y => <path key={y} d={`M${122 + (y - 90) / 7} ${y} H${238 - (y - 90) / 7}`} stroke="#fff" strokeWidth={2} opacity={0.5} />)}
+    <path d="M136 92 Q150 70 172 84 Q186 66 206 80 Q226 70 230 92 Z" fill={PINK} /><path d="M176 86 Q190 74 206 86" fill={BIRU} />
+    <Sepatu x={250} y={158} warna={MADU} />
+  </Ruang>
+);
+const SetPadu = () => (
+  <Ruang label="Dua atasan dan dua bawahan berwarna serasi yang mudah dipadukan">
+    <Baju x={110} y={50} warna={PINK} /><Baju x={160} y={50} warna={KUNING} />
+    <Celana x={210} y={56} warna={BIRU} /><Celana x={250} y={56} warna={UNGU} />
+    <g stroke={PLUM} strokeWidth={2.5} strokeLinecap="round" opacity={0.4} fill="none"><path d="M120 112 Q180 140 240 112" /><path d="M170 112 Q220 136 260 112" /></g>
+  </Ruang>
+);
+const BangkuPakaian = () => (
+  <Ruang label="Bangku kecil untuk duduk saat memakai kaus kaki dan sepatu">
+    <Bangku x={140} y={118} w={80} warna={PINK} />
+    <path d="M160 106 V114 Q160 118 166 118 H176 V114 H168 V106 Z" fill={MADU} /><path d="M188 106 V114 Q188 118 194 118 H204 V114 H196 V106 Z" fill={MADU} />
+    <SepasangSepatu x={238} y={158} warna={BIRU} />
+  </Ruang>
+);
+const CerminBadan = () => (
+  <Ruang label="Cermin seluruh badan bersandar di dinding, anak berdiri di depannya">
+    <rect x={200} y={20} width={70} height={138} rx={8} fill={KAYU} /><rect x={207} y={27} width={56} height={124} rx={4} fill="#E6F0FA" />
+    <path d="M216 50 L230 36 M218 70 L244 44" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+    <g opacity={0.35}><circle cx={236} cy={86} r={9} fill={KULIT} /><rect x={227} y={96} width={18} height={28} rx={7} fill={KUNING} /></g>
+    <Anak x={140} y={94} baju={KUNING} />
+  </Ruang>
+);
+const SesuaiCuaca = () => (
+  <Ruang label="Jas hujan dan sepatu bot untuk hari hujan, topi dan sandal untuk hari cerah">
+    <path d="M90 26 L84 32 M70 40 L66 46 M108 34 L104 40" stroke={BIRU_TUA} strokeWidth={3} strokeLinecap="round" />
+    <path d="M60 56 L80 50 H100 L120 56 L116 112 H64 Z" fill={KUNING} /><path d="M90 50 V112" stroke={MADU} strokeWidth={2} />
+    <path d="M70 158 V130 H82 V150 H94 V158 Z" fill={MADU} /><path d="M100 158 V130 H112 V150 H124 V158 Z" fill={MADU} />
+    <path d="M180 30 V140" stroke={PLUM} strokeWidth={2} opacity={0.25} strokeDasharray="5 5" />
+    <circle cx={300} cy={40} r={14} fill={KUNING} />
+    <ellipse cx={256} cy={78} rx={40} ry={9} fill={MADU} /><path d="M234 78 Q236 54 256 54 Q276 54 278 78 Z" fill={MADU} /><path d="M236 72 H276" stroke={PINK} strokeWidth={5} />
+    <rect x={226} y={150} width={30} height={8} rx={4} fill={PINK} /><path d="M232 150 L240 142 L248 150" stroke={PINK} strokeWidth={3} fill="none" />
+    <rect x={264} y={150} width={30} height={8} rx={4} fill={PINK} /><path d="M270 150 L278 142 L286 150" stroke={PINK} strokeWidth={3} fill="none" />
+  </Ruang>
+);
+
+// Kamar mandi
+const PijakanWastafel = () => (
+  <Mandi label="Anak berdiri di bangku pijakan yang stabil di depan wastafel">
+    <Wastafel x={150} />
+    <Bangku x={120} y={134} w={70} warna={MADU} />
+    <Anak x={152} y={66} baju={PINK} />
+  </Mandi>
+);
+const KaitHanduk = () => (
+  <Mandi label="Kait rendah di dinding dengan handuk kecil dan lap tangan">
+    <rect x={90} y={70} width={180} height={8} rx={3} fill={KAYU} />
+    <Kait x={130} y={78} /><Kait x={200} y={78} /><Kait x={250} y={78} />
+    <Handuk x={134} y={88} warna={PINK} /><Handuk x={204} y={88} warna={HIJAU} /><rect x={244} y={88} width={18} height={22} rx={3} fill={KUNING} />
+  </Mandi>
+);
+const CerminMandi = () => (
+  <Mandi label="Cermin kecil dipasang setinggi anak di atas wastafel rendah">
+    <rect x={150} y={30} width={90} height={56} rx={10} fill={KAYU} /><rect x={157} y={37} width={76} height={42} rx={6} fill="#F4F8FD" />
+    <path d="M168 52 L180 40 M172 66 L194 44" stroke="#fff" strokeWidth={4} strokeLinecap="round" />
+    <Wastafel x={150} y={110} />
+  </Mandi>
+);
+const WadahMandi = () => (
+  <Mandi label="Wadah kecil berisi sikat gigi, pasta gigi, sabun, dan sisir di rak rendah">
+    <rect x={90} y={112} width={180} height={10} rx={3} fill="#fff" stroke="#C9D8EE" strokeWidth={2} />
+    <rect x={130} y={80} width={100} height={32} rx={8} fill={BIRU} />
+    <SikatGigi x={146} y={56} warna={PINK} /><rect x={160} y={60} width={10} height={24} rx={3} fill="#fff" stroke={HIJAU} strokeWidth={2} />
+    <rect x={180} y={68} width={24} height={14} rx={6} fill={KUNING} />
+    <rect x={210} y={58} width={8} height={26} rx={2} fill={PLUM} />{[62, 68, 74, 80].map(y => <path key={y} d={`M218 ${y} H226`} stroke={PLUM} strokeWidth={2} />)}
+  </Mandi>
+);
+const SabunLap = () => (
+  <Mandi label="Sabun pompa di tepi wastafel rendah dan lap tangan di kait sebelahnya">
+    <Wastafel x={130} y={104} />
+    <rect x={186} y={76} width={18} height={28} rx={5} fill={PINK} /><path d="M195 76 V66 H206" stroke={PLUM} strokeWidth={4} fill="none" strokeLinecap="round" />
+    <Kait x={260} y={84} /><Handuk x={264} y={94} warna={KUNING} />
+  </Mandi>
+);
+const MainanMandi = () => (
+  <Mandi label="Bak mandi kecil dengan bebek karet dan gelas tuang, keranjang berlubang untuk mengeringkan mainan">
+    <path d="M60 100 H220 V130 Q220 158 192 158 H88 Q60 158 60 130 Z" fill="#fff" stroke="#C9D8EE" strokeWidth={3} />
+    <path d="M64 108 H216" stroke={BIRU} strokeWidth={6} opacity={0.6} />
+    <g transform="translate(120 96)"><ellipse cx={0} cy={0} rx={14} ry={9} fill={KUNING} /><circle cx={10} cy={-10} r={7} fill={KUNING} /><path d="M16 -10 l7 2 l-7 2" fill={MADU} /></g>
+    <Gelas x={166} y={84} warna={PINK} />
+    <rect x={248} y={110} width={70} height={48} rx={8} fill={HIJAU} />{[258, 274, 290, 306].map(x => <circle key={x} cx={x} cy={128} r={3.5} fill="#fff" opacity={0.7} />)}
+  </Mandi>
+);
+const SampahKecil = () => (
+  <Mandi label="Tempat sampah kecil berpedal di sudut kamar mandi">
+    <path d="M150 158 L146 96 H214 L210 158 Z" fill={HIJAU} /><rect x={142} y={86} width={76} height={12} rx={5} fill={HIJAU_TUA} />
+    <rect x={156} y={150} width={20} height={6} rx={2} fill={PLUM} />
+    <path d="M240 158 Q244 140 256 142 Q262 130 274 140 Q284 136 286 158 Z" fill="#fff" opacity={0.8} />
+  </Mandi>
+);
+const BersihMandi = () => (
+  <Mandi label="Lap, sikat kecil, dan pel kecil tergantung rendah, cairan pembersih tersimpan di rak tinggi">
+    <rect x={220} y={48} width={100} height={8} rx={3} fill="#fff" stroke="#C9D8EE" strokeWidth={2} /><Botol x={248} y={14} warna={BIRU} /><Gembok x={300} y={32} />
+    <rect x={60} y={86} width={150} height={8} rx={3} fill={KAYU} />
+    <Kait x={90} y={94} /><Kait x={140} y={94} /><Kait x={190} y={94} />
+    <rect x={80} y={104} width={22} height={28} rx={3} fill={PINK} />
+    <rect x={134} y={104} width={12} height={20} rx={3} fill={MADU} /><rect x={128} y={124} width={24} height={10} rx={3} fill={PLUM} />
+    <rect x={187} y={104} width={6} height={36} rx={2} fill={KAYU_TUA} /><path d="M176 140 H204 V148 Q190 158 176 148 Z" fill={UNGU} />
+    <BatasJangkau y={70} />
+  </Mandi>
+);
+
+// Lebih dari satu anak
+const RakBertingkat = () => (
+  <Ruang label="Rak atas untuk wadah berisi komponen kecil milik kakak, rak bawah untuk mainan besar yang aman bagi adik">
+    <Rak x={80} y={28} w={200} h={130} tingkat={3} />
+    <rect x={104} y={44} width={40} height={24} rx={5} fill="#fff" opacity={0.85} stroke={BIRU_TUA} strokeWidth={2} />
+    {[0, 1, 2, 3, 4].map(i => <circle key={i} cx={112 + i * 6} cy={60} r={2.5} fill={['#E0418F', MADU, HIJAU, BIRU_TUA, PLUM][i]} />)}
+    <rect x={190} y={46} width={46} height={22} rx={5} fill={UNGU} />
+    <Balok x={104} y={126} s={22} warna={PINK} /><Bola x={170} y={140} r={13} /><Balok x={214} y={126} s={22} warna={KUNING} />
+    <BatasJangkau y={86} />
+  </Ruang>
+);
+const WadahKunci = () => (
+  <Ruang label="Wadah bertutup kunci berisi manik-manik kecil, sulit dibuka anak kecil">
+    <rect x={130} y={136} width={100} height={8} rx={3} fill={KAYU} />
+    <rect x={146} y={80} width={68} height={56} rx={10} fill="#fff" opacity={0.85} stroke={BIRU_TUA} strokeWidth={3} />
+    <rect x={142} y={70} width={76} height={14} rx={5} fill={PLUM} />
+    <rect x={172} y={64} width={16} height={8} rx={2} fill={MADU} /><path d="M176 64 V58 a4 4 0 0 1 8 0 V64" stroke={MADU} strokeWidth={2.5} fill="none" />
+    {Array.from({ length: 10 }, (_, i) => <circle key={i} cx={158 + (i % 5) * 11} cy={108 + Math.floor(i / 5) * 12} r={4} fill={['#E0418F', MADU, HIJAU, BIRU_TUA, UNGU][i % 5]} />)}
+  </Ruang>
+);
+const SudutSendiri = () => (
+  <Ruang label="Tenda kecil dengan bantal di sudut ruangan untuk menyendiri">
+    <path d="M110 158 L170 40 L230 158 Z" fill={KUNING} /><path d="M170 40 L196 158 H146 Z" fill="#fff" opacity={0.6} />
+    <path d="M160 52 L170 34 L180 52" stroke={KAYU_TUA} strokeWidth={4} fill="none" strokeLinecap="round" />
+    <Bantal x={150} y={140} w={42} h={16} warna={PINK} />
+    <path d="M260 158 L266 130 H290 L296 158 Z" fill={KAYU_TUA} /><circle cx={278} cy={118} r={14} fill={HIJAU} />
+  </Ruang>
+);
+const AreaMasing = () => (
+  <Ruang latar="#EFE9FB" label="Dua kasur rendah berdampingan, masing-masing dengan rak dan warna sendiri">
+    <KasurRendah x={20} y={136} w={140} warna={PINK} /><KasurRendah x={198} y={136} w={140} warna={BIRU} />
+    <rect x={40} y={60} width={90} height={40} rx={4} fill={KAYU} /><rect x={46} y={66} width={78} height={28} rx={2} fill="#FCE3EE" /><Buku x={56} y={68} h={22} warna={PINK} /><Balok x={96} y={76} warna={PINK} />
+    <rect x={228} y={60} width={90} height={40} rx={4} fill={KAYU} /><rect x={234} y={66} width={78} height={28} rx={2} fill="#DCEBFB" /><Buku x={244} y={68} h={22} warna={BIRU} /><Bola x={292} y={82} r={8} />
+  </Ruang>
+);
+const WarnaMasing = () => (
+  <Mandi label="Dua gelas berisi sikat gigi dan dua handuk, merah muda untuk satu anak dan biru untuk yang lain">
+    <rect x={80} y={100} width={120} height={8} rx={3} fill="#fff" stroke="#C9D8EE" strokeWidth={2} />
+    <Gelas x={100} y={80} warna={PINK} /><SikatGigi x={108} y={58} warna="#E0418F" />
+    <Gelas x={160} y={80} warna={BIRU} /><SikatGigi x={168} y={58} warna={BIRU_TUA} />
+    <rect x={220} y={60} width={110} height={6} rx={3} fill={KAYU} />
+    <Handuk x={250} y={66} warna={PINK} /><Handuk x={300} y={66} warna={BIRU} />
+  </Mandi>
+);
+
+/** id butir → ilustrasi. */
 const ILUSTRASI: Record<string, React.FC> = {
   o1: Taman, o2: Teduh, o3: PerlindunganLuar, o4: Balkon, o5: Lapang, o6: KotakPasir,
   o7: Kebun, o8: Perkakas, o9: Seimbang, o10: AmatiAlam, o11: Pertukangan,
@@ -839,6 +1261,12 @@ const ILUSTRASI: Record<string, React.FC> = {
   k1: SudutBelajar, k2: LantaiMain, k3: Membaca, k4: MejaBersama, k5: PajangKarya, k6: Musik, k7: LayarSamping, k8: Betah,
   k9: HalangRintang, k10: RakSeni, k11: PapanTulis, k12: AlbumKarya, k13: SatuWadah, k14: SudutMenyiku, k15: BantalBola,
   k16: LantaiSebagian, k17: TemuanAlam,
+  d1: AreaKerjaDapur, d2: AlatDapurAnak, d3: KomporDiawasi, d4: PiringTerjangkau, d5: AirMinum, d6: AlatBersih, d7: MakanSemeja,
+  d8: LaciCamilan, d9: TataMeja, d10: MenemaniDapur, d11: KalenderJam, d12: PotRempah, d13: Kompos,
+  t1: KasurLantai, t2: LampuMalam, t3: MejaSamping, t4: SelimutRapi, t5: KursiNyaman, t6: KamarTenang, t7: PerabotRingan, t8: KasurPojok, t9: KetukPintu,
+  p1: GantungRendah, p2: KeranjangLabel, p3: CucianKotor, p4: SetPadu, p5: BangkuPakaian, p6: CerminBadan, p7: SesuaiCuaca,
+  m1: PijakanWastafel, m2: KaitHanduk, m3: CerminMandi, m4: WadahMandi, m5: SabunLap, m6: MainanMandi, m7: SampahKecil, m9: BersihMandi,
+  a1: RakBertingkat, a2: WadahKunci, a3: SudutSendiri, a4: AreaMasing, a5: WarnaMasing,
 };
 
 /** Daftar keamanan Phase 27 (tahap di bawah 3 thn, id x0…): dikenali lewat judulnya. */

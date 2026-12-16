@@ -76,7 +76,7 @@ function BerandaAdmin() {
         judul="Taman konten Rekah"
         deskripsi={peninjau
           ? 'Tinjau dan setujui konten sebelum tayang ke orang tua. Semua yang Anda setujui tumbuh di sini.'
-          : 'Kelola dan ajukan konten untuk ditinjau Psikolog Fitri. Setiap bagian punya warnanya sendiri.'}
+          : 'Kelola dan ajukan konten untuk ditinjau Psikolog Fitri Effendy. Setiap bagian punya warnanya sendiri.'}
         aksi={menunggu > 0 ? (
           <Link to="/rekah-admin/antrean" className="inline-flex items-center gap-2 rounded-full bg-pekat px-5 py-2.5 text-[13px] font-bold text-white hover:bg-rekah-tua">
             {menunggu} menunggu tinjauan <ArrowRight className="h-4 w-4" />

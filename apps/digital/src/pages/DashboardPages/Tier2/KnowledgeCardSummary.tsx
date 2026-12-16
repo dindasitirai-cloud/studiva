@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import TautanSumber from '../../../components/TautanSumber';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
@@ -89,7 +89,6 @@ export default function KnowledgeCardSummary() {
   const { akarKeluarga } = useDashboardTier2();
 
   const card = CARDS.find(c => c.id === cardId);
-  const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
     registerNavigate((cId, part) => {
@@ -151,18 +150,6 @@ export default function KnowledgeCardSummary() {
           <ArrowLeft className="h-4 w-4" strokeWidth={2} />
           Kembali ke galeri
         </button>
-
-        {/* Hero image */}
-        <div className="mb-5 overflow-hidden rounded-2xl" style={{ aspectRatio: '16/10' }}>
-          {!imgError && card.photo.src ? (
-            <img src={card.photo.src} alt={card.photo.alt} onError={() => setImgError(true)}
-              className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center" style={{ background: domainInfo.bg }}>
-              <DomainIcon className="h-16 w-16" style={{ color: domainInfo.fg, opacity: 0.3 }} strokeWidth={1.5} />
-            </div>
-          )}
-        </div>
 
         {/* Badges */}
         <div className="mb-4 flex flex-wrap items-center gap-2">

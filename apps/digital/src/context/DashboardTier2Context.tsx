@@ -167,7 +167,7 @@ const SEED_THREADS: ForumThread[] = [
         author: 'Tim Studiva',
         isSupport: true,
         content:
-          'Halo Ibu Maya, ini pertanyaan yang sering muncul. Salah satu pendekatan yang membantu adalah berbagi informasi singkat dan konkret (bukan diagnosis teknis), lalu fokus pada apa yang bisa keluarga lakukan untuk mendukung, bukan apa yang "salah". Psikolog Fitri juga membahas topik ini lebih dalam di sesi konsultasi jika Ibu ingin pendampingan lebih personal.',
+          'Halo Ibu Maya, ini pertanyaan yang sering muncul. Salah satu pendekatan yang membantu adalah berbagi informasi singkat dan konkret (bukan diagnosis teknis), lalu fokus pada apa yang bisa keluarga lakukan untuk mendukung, bukan apa yang "salah". Psikolog Fitri Effendy juga membahas topik ini lebih dalam di sesi konsultasi jika Ibu ingin pendampingan lebih personal.',
         createdAt: '2026-06-24T15:10:00',
       },
     ],

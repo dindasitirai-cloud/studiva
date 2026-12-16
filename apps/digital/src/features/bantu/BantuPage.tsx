@@ -460,7 +460,7 @@ export default function BantuPage() {
                   <p className="font-nunito text-[12.5px] font-bold" style={{ color: '#7A4A64' }}>{psychologist?.specialization ?? 'Psikologi Anak & Tumbuh Kembang'}</p>
                 </div>
               </div>
-              <p className="mt-3 font-nunito text-[13.5px] leading-relaxed" style={{ color: '#7A4A64' }}>Butuh pendampingan lebih personal untuk situasi anakmu? Bicara langsung dengan Psikolog Fitri lewat WhatsApp.</p>
+              <p className="mt-3 font-nunito text-[13.5px] leading-relaxed" style={{ color: '#7A4A64' }}>Butuh pendampingan lebih personal untuk situasi anakmu? Bicara langsung dengan Psikolog Fitri Effendy lewat WhatsApp.</p>
               <a href={waHref} target="_blank" rel="noopener noreferrer" className="mt-4 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full font-nunito text-[14.5px] font-extrabold text-white" style={{ background: '#2FA86A', boxShadow: '0 16px 30px -20px rgba(47,168,106,.9)' }}>
                 <Dot c="#BFF0D6" s={9} /> Konseling via WhatsApp
               </a>
@@ -513,7 +513,7 @@ export default function BantuPage() {
                   <button type="button" onClick={() => setPrivasi('privat')} className="rounded-lg px-2.5 py-1 font-nunito text-[11.5px] font-bold" style={privasi === 'privat' ? { background: '#8B6FD6', color: '#fff' } : { color: '#8A5A74' }}>Privat</button>
                 </div>
               </div>
-              <input value={forumJudul} onChange={e => setForumJudul(e.target.value)} placeholder={forumMode === 'psikolog' ? 'Pertanyaan untuk Psikolog Fitri…' : 'Judul — mis. Tips transisi antar aktivitas?'} className={inputCls} style={{ borderColor: forumMode === 'psikolog' ? '#C9B8F0' : '#F6A9CB', color: '#6E3B57' }} autoFocus />
+              <input value={forumJudul} onChange={e => setForumJudul(e.target.value)} placeholder={forumMode === 'psikolog' ? 'Pertanyaan untuk Psikolog Fitri Effendy…' : 'Judul — mis. Tips transisi antar aktivitas?'} className={inputCls} style={{ borderColor: forumMode === 'psikolog' ? '#C9B8F0' : '#F6A9CB', color: '#6E3B57' }} autoFocus />
               <textarea value={forumIsi} onChange={e => setForumIsi(e.target.value)} rows={3} placeholder="Ceritakan sedikit konteksnya…" className={`mt-2 ${inputCls}`} style={{ borderColor: forumMode === 'psikolog' ? '#C9B8F0' : '#F6A9CB', color: '#6E3B57' }} />
               <p className="mt-1.5 font-nunito text-[11px]" style={{ color: '#8A5A74' }}>{privasi === 'privat' ? 'Privat — hanya kamu dan tim/psikolog yang bisa melihat.' : 'Publik — terlihat oleh orang tua lain di forum.'}</p>
               <div className="mt-3 flex flex-wrap items-center gap-3">

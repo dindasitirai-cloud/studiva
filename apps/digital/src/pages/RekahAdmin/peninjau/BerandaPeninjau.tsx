@@ -21,11 +21,9 @@ const WARNA_TINDAKAN: Record<string, string> = {
   disetujui: 'bg-daun/15 text-daun', ditolak: 'bg-rekah/15 text-rekah-tua', revisi_diminta: 'bg-madu/25 text-pekat',
 };
 
-export function namaPeninjau(meta: Record<string, unknown> | undefined): string {
-  const n = String(meta?.nama ?? meta?.full_name ?? meta?.name ?? '').trim();
-  if (!n) return 'Bu Fitri';
-  const depan = n.replace(/^(psikolog|psi\.?|dr\.?)\s+/i, '').split(/\s+/)[0];
-  return `Bu ${depan}`;
+/** Peninjau konten Rekah selalu disebut lengkap: "Psikolog Fitri Effendy" (tanpa nama profesional lain). */
+export function namaPeninjau(_meta?: Record<string, unknown>): string {
+  return 'Psikolog Fitri Effendy';
 }
 
 export default function BerandaPeninjau() {

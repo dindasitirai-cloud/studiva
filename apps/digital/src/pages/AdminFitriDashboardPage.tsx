@@ -34,7 +34,7 @@ export default function AdminFitriDashboardPage() {
   return (
     <div className="bg-background px-4 py-12 md:px-8">
       <div className="mx-auto max-w-[1000px]">
-        <h1 className="text-h2 font-bold text-navy">👩‍⚕️ Psikolog Fitri Dashboard</h1>
+        <h1 className="text-h2 font-bold text-navy">👩‍⚕️ Psikolog Fitri Effendy Dashboard</h1>
 
         {stats && (
           <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">

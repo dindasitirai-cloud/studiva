@@ -240,7 +240,7 @@ export default function App() {
               element={<PeninjauRoute><RekahAdminShell /></PeninjauRoute>}
             >
               <Route index element={<BerandaRekahAdmin />} />
-              <Route path="ajak-main" element={<HalamanTema tema="ajak" judul="Ajak Main" deskripsi="Kegiatan main sesuai usia untuk orang tua dan anak. Semua kegiatan baru diajukan ke tinjauan Psikolog Fitri."><StrategiesAdmin pipelineOnly /></HalamanTema>} />
+              <Route path="ajak-main" element={<HalamanTema tema="ajak" judul="Ajak Main" deskripsi="Kegiatan main sesuai usia untuk orang tua dan anak. Semua kegiatan baru diajukan ke tinjauan Psikolog Fitri Effendy."><StrategiesAdmin pipelineOnly /></HalamanTema>} />
               <Route path="wawasan" element={<WawasanTumbuhAdmin />} />
               <Route path="wawasan/new" element={<KnowledgeCardFormAdmin pipelineOnly backPath="/rekah-admin/wawasan" />} />
               <Route path="wawasan/:id/edit" element={<KnowledgeCardFormAdmin pipelineOnly backPath="/rekah-admin/wawasan" />} />

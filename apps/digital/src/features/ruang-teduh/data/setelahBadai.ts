@@ -162,4 +162,4 @@ export const BADAI_ANAK_PERLU_DIKETAHUI: ButirBadai[] = [
 ];
 
 export const BADAI_ANAK_KOTAK_BATAS =
-  'Tidak ada pedoman resmi yang memberi naskah pemulihan setelah membentak anak. Butir bertanda praktik adalah kearifan praktik, bukan rekomendasi badan profesional — perlu keputusan Psikolog Fitri.';
+  'Tidak ada pedoman resmi yang memberi naskah pemulihan setelah membentak anak. Butir bertanda praktik adalah kearifan praktik, bukan rekomendasi badan profesional — perlu keputusan Psikolog Fitri Effendy.';

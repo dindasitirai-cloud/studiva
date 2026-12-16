@@ -517,7 +517,7 @@ export default function LayarDiff() {
           {/* Admin: menunggu peninjau */}
           {bolehTerapkan && statusAktif && (
             <div className="rounded-[22px] border border-kuning bg-kuning/30 p-5 text-[13px] text-pekat/80">
-              Menunggu keputusan Psikolog Fitri. Penulis tidak bisa menyetujui kontennya sendiri.
+              Menunggu keputusan Psikolog Fitri Effendy. Penulis tidak bisa menyetujui kontennya sendiri.
             </div>
           )}
 
@@ -528,7 +528,7 @@ export default function LayarDiff() {
                 <Rocket className="h-4 w-4 shrink-0 text-daun" />
                 <h2 className="font-bricolage text-[15px] font-bold text-daun">Siap tayang</h2>
               </div>
-              <p className="mb-4 text-[13px] text-pekat/70">Konten ini telah disetujui Psikolog Fitri. Terapkan untuk menampilkannya di dashboard pengguna.</p>
+              <p className="mb-4 text-[13px] text-pekat/70">Konten ini telah disetujui Psikolog Fitri Effendy. Terapkan untuk menampilkannya di dashboard pengguna.</p>
               {draf.catatan_tinjauan && <p className="mb-3 rounded-xl bg-white px-3 py-2 text-[12.5px] text-pekat/75">Catatan peninjau: {draf.catatan_tinjauan}</p>}
               <button type="button" disabled={menyimpan} onClick={terapkan}
                 className="flex w-full items-center justify-center gap-2 rounded-full bg-daun px-5 py-2.5 text-[13px] font-bold text-white transition hover:opacity-90 disabled:opacity-50">

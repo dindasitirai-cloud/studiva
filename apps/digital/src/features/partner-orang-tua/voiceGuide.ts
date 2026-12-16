@@ -56,7 +56,7 @@ export const COPY_ADMIN = {
   catatanEmpty: 'Belum ada catatan untuk anak ini.',
   replyPlaceholder: 'Tulis balasan untuk orang tua...',
   namaPenandaTangan: 'Nama penanda tangan',
-  namaPenandaTanganDefault: 'Kak Sari',
+  namaPenandaTanganDefault: 'Kak Pendamping',
   kirimBalasan: 'Kirim Balasan',
   tandaiSelesai: 'Tandai Selesai',
   tandaiSelesaiKonfirmasi: 'Tandai percakapan ini sebagai selesai?',

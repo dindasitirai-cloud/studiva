@@ -5,7 +5,7 @@ export const CATEGORY_STYLES: Record<DiscussionCategory, { label: string; icon: 
   tier1: { label: 'Tier 1', icon: '🏫', chip: 'bg-skyblue/20 text-navy' },
   tier2: { label: 'Tier 2', icon: '💻', chip: 'bg-gold/20 text-navy' },
   topic: { label: 'Topic', icon: '💡', chip: 'bg-softpurple/40 text-navy' },
-  fitri: { label: 'With Psikolog Fitri', icon: '🎉', chip: 'bg-softpink/40 text-navy' },
+  fitri: { label: 'With Psikolog Fitri Effendy', icon: '🎉', chip: 'bg-softpink/40 text-navy' },
 };
 
 export function timeAgo(dateString: string): string {

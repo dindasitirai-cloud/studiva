@@ -41,6 +41,9 @@ interface SciStat { value: string; label: string; ref: string; }
 interface SciSection { judul: string; isi: string; }
 interface SciFigure { id: string; caption: string; after: number; }
 
+/** Phase 51: foto & ilustrasi Wawasan Tumbuh tidak ditampilkan di aplikasi, jadi isiannya disembunyikan. */
+const TAMPILKAN_ILUSTRASI = false;
+
 interface FormState {
   slug: string;
   age_key: AgeKey;
@@ -569,7 +572,7 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
         isi: payload,
         id_konten_sumber: id ?? undefined,
       });
-      setPesanPipeline('Konten berhasil diajukan untuk tinjauan Fitri. Tidak ada perubahan di database sampai Fitri menyetujui.');
+      setPesanPipeline('Konten berhasil diajukan untuk tinjauan Psikolog Fitri Effendy. Tidak ada perubahan di database sampai Psikolog Fitri Effendy menyetujui.');
     } catch (e) {
       setError((e as Error).message ?? 'Gagal mengajukan ke pipeline.');
     } finally {
@@ -726,6 +729,7 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
           </div>
         </div>
 
+        {TAMPILKAN_ILUSTRASI && (<>
         {/* PHOTO SECTION */}
         <div className="rounded-2xl border border-stv-border bg-white p-6">
           <SectionHeader title="Foto" />
@@ -758,6 +762,7 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
             </div>
           </div>
         </div>
+        </>)}
 
         {/* RINGKASAN SECTION */}
         <div className="rounded-2xl border border-stv-border bg-white p-6">
@@ -837,7 +842,7 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
               <Info className="mt-0.5 h-4 w-4 shrink-0 text-sky-500" />
               <span>
                 Konten di bawah ini akan ditampilkan di halaman Detail Ilmiah buku.
-                Perubahan yang diajukan akan diterapkan ke database setelah Fitri menyetujui.
+                Perubahan yang diajukan akan diterapkan ke database setelah Psikolog Fitri Effendy menyetujui.
               </span>
             </div>
           )}
@@ -983,6 +988,7 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
               </div>
             </div>
 
+            {TAMPILKAN_ILUSTRASI && (<>
             {/* Ilustrasi */}
             <div>
               <label className="mb-1 block text-[13px] font-semibold text-stv-navy">Ilustrasi (Opsional)</label>
@@ -1013,6 +1019,7 @@ export default function KnowledgeCardFormAdmin({ pipelineOnly = false, backPath 
                 </button>
               </div>
             </div>
+            </>)}
 
             {/* Poin Penting */}
             <div>

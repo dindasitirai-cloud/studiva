@@ -171,7 +171,7 @@ export default function BantuAdmin() {
         tema="bantu"
         eyebrow="Konten Bantu"
         judul="Bantu"
-        deskripsi="Situasi & respons terkurasi untuk momen sulit. Semua perubahan tayang setelah disetujui Psikolog Fitri."
+        deskripsi="Situasi & respons terkurasi untuk momen sulit. Semua perubahan tayang setelah disetujui Psikolog Fitri Effendy."
         aksi={admin ? (
           <>
             <Link to="/rekah-admin/bantu/baru" className="flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_rgba(110,59,87,0.6)]" style={{ background: TEMA.bantu.teks }}>
@@ -341,7 +341,7 @@ function PanelPengaman() {
       <div className="rounded-xl bg-langit/15 px-5 py-3 text-[13px] text-pekat/80">
         Pemindai kata keselamatan, pilihan jawaban yang otomatis membuka layar keselamatan, dan daftar rujukan disimpan di kode
         (<code className="font-mono">features/bantu/bantuSeed.ts</code>), bukan di admin. Pengaman ini sengaja tidak bisa diubah dari sini, agar tidak ada yang
-        terhapus tanpa tinjauan Psikolog Fitri. Per situasi, Anda tetap bisa menandai pilihan jawaban tambahan yang membuka layar keselamatan.
+        terhapus tanpa tinjauan Psikolog Fitri Effendy. Per situasi, Anda tetap bisa menandai pilihan jawaban tambahan yang membuka layar keselamatan.
       </div>
       <section className="rounded-2xl border border-rekah/10 bg-white p-5">
         <h2 className="mb-3 font-bricolage text-[16px] font-bold text-pekat">Rujukan yang ditampilkan di layar keselamatan</h2>

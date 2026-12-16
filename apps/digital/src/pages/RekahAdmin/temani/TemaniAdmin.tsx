@@ -201,7 +201,7 @@ export default function TemaniAdmin() {
         tema="temani"
         eyebrow="Konten Temani"
         judul="Temani"
-        deskripsi="Perjalanan berpandu hari demi hari untuk orang tua. Semua perubahan tayang setelah disetujui Psikolog Fitri."
+        deskripsi="Perjalanan berpandu hari demi hari untuk orang tua. Semua perubahan tayang setelah disetujui Psikolog Fitri Effendy."
         aksi={admin ? (
           <>
             <Link to="/rekah-admin/temani/baru" className="flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_18px_-10px_rgba(110,59,87,0.6)]" style={{ background: TEMA.temani.teks }}>

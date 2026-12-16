@@ -11,7 +11,6 @@ import { CARDS, DOMAIN_MAP } from './knowledgeCardData';
 import { DOMAIN_CONFIG_MAP } from './domains';
 import { KonsultasiCTA } from './KonsultasiCTA';
 import AudioPlayerWidget from './AudioPlayerWidget';
-import { FIGURE_REGISTRY } from '../../../components/figures';
 import { composeScientific } from '../../../lib/composeScientific';
 
 // Render inline [n] markers as superscript links to reference anchors
@@ -77,8 +76,6 @@ export default function KnowledgeCardScientific() {
   const hasParagraphs  = (sci.paragraphs?.length ?? 0) > 0;
   const read           = isRead(card.id);
   const bookmarked     = isBookmarked(card.id);
-  // Support both single figure (legacy) and figures array (admin pipeline)
-  const allFigures     = sci.figures ?? (sci.figure ? [sci.figure] : []);
   const domainConfig   = DOMAIN_CONFIG_MAP[card.domain];
 
   return (
@@ -188,25 +185,6 @@ export default function KnowledgeCardScientific() {
                   </p>
                 </section>
 
-                {/* Insert figures after the specified section index */}
-                {allFigures.filter(f => (f.afterSectionIndex ?? 0) === idx).map((fig, fi) => {
-                  const FigComp = FIGURE_REGISTRY[fig.id];
-                  const isImgUrl = !FigComp && (fig.id.startsWith('http') || fig.id.startsWith('/'));
-                  if (!FigComp && !isImgUrl) return null;
-                  return (
-                    <figure key={fi} className="mb-6 overflow-hidden rounded-2xl border border-stv-border bg-white p-4 shadow-[0_4px_16px_rgba(16,58,107,.06)]">
-                      {FigComp
-                        ? <FigComp />
-                        : <img src={fig.id} alt={fig.caption} className="w-full rounded-xl object-contain max-h-72" />
-                      }
-                      {fig.caption && (
-                        <figcaption className="mt-3 text-center text-[12px] text-stv-muted">
-                          {fig.caption}
-                        </figcaption>
-                      )}
-                    </figure>
-                  );
-                })}
               </React.Fragment>
             ))}
           </div>

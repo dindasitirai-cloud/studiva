@@ -321,7 +321,7 @@ export default function TentangPage() {
                 <div className="my-5 h-px bg-stv-border" />
                 <p className="text-[15px] leading-[1.75] text-stv-body">
                   Psikolog klinis dengan spesialisasi di bidang pendidikan anak berkebutuhan khusus.
-                  Selama lebih dari satu dekade, Psikolog Fitri telah mendampingi ratusan anak dan
+                  Selama lebih dari satu dekade, Psikolog Fitri Effendy telah mendampingi ratusan anak dan
                   keluarga di Sumatera Barat, membantu mereka menemukan cara belajar yang tepat,
                   membangun kepercayaan diri, dan meraih potensi penuhnya. Ia mendirikan Studiva
                   dengan satu keyakinan: setiap anak berhak dilihat, dipahami, dan didukung.
@@ -340,7 +340,7 @@ export default function TentangPage() {
           {/* Tim pendukung */}
           <Reveal>
             <p className="mb-6 text-center text-[15px] leading-[1.7] text-stv-body">
-              Psikolog Fitri didukung oleh tim guru bersertifikat, terapis speech & occupational
+              Psikolog Fitri Effendy didukung oleh tim guru bersertifikat, terapis speech & occupational
               therapy, dan konselor behavioral yang berdedikasi penuh pada perkembangan setiap anak.
             </p>
           </Reveal>

@@ -2,12 +2,26 @@ import React, { useEffect, useState } from 'react';
 import TautanSumber from '../../../components/TautanSumber';
 import { CheckCircle2, AlertTriangle, BookOpen, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CoverImage } from './BookCarousel';
-import { KnowledgeCard, DOMAIN_MAP } from './knowledgeCardData';
+import { KnowledgeCard } from './knowledgeCardData';
 import AudioPlayerWidget from './AudioPlayerWidget';
 import { useAudioPlayer } from '../../../context/AudioPlayerContext';
 import { composeScientific } from '../../../lib/composeScientific';
 import { getBookColors, DOMAIN_CODE_LABEL } from './bekalDomainTokens';
 import { SCI_DATA } from './scienceDetailData';
+
+/** Phase 51: layar HP (≤720px) memakai tampilan baca sederhana satu kolom. */
+const MQ_HP = '(max-width: 720px)';
+function adalahHp() { return typeof window !== 'undefined' && window.matchMedia(MQ_HP).matches; }
+function useHp() {
+  const [hp, setHp] = useState(adalahHp);
+  useEffect(() => {
+    const m = window.matchMedia(MQ_HP);
+    const f = () => setHp(m.matches);
+    m.addEventListener('change', f);
+    return () => m.removeEventListener('change', f);
+  }, []);
+  return hp;
+}
 
 function useReducedMotion() {
   const [r] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -29,11 +43,10 @@ interface BookReaderProps {
 
 export default function BookReader({ card, isRead, onToggleRead, onClose, prevCard, nextCard, onNavigate, onNavigateInReader, noAutoAdvance }: BookReaderProps) {
   const reduced = useReducedMotion();
-  const [page, setPage] = useState<'cover' | 'summary' | 'scientific'>('cover');
+  const hp = useHp();
+  // Di HP animasi sampul dilewati: langsung ke ringkasan.
+  const [page, setPage] = useState<'cover' | 'summary' | 'scientific'>(() => (adalahHp() && !noAutoAdvance ? 'summary' : 'cover'));
   const { segments, setCurrentIndex, registerNavigate } = useAudioPlayer();
-  const [imgErr, setImgErr] = useState(false);
-  const domain = DOMAIN_MAP[card.domain];
-  const DomainIcon = domain.icon;
   const sci = composeScientific(card);
   const hasSections = (sci.sections?.length ?? 0) > 0;
   const hasParagraphs = (sci.paragraphs?.length ?? 0) > 0;
@@ -95,11 +108,11 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
             >
               <span style={{ fontSize:17, lineHeight:1 }}>‹</span> Rak buku
             </button>
-            <div style={{ position:'relative', minHeight:966, padding:'12px 0' }}>
+            <div style={{ position:'relative', minHeight: hp ? 0 : 966, padding:'12px 0' }}>
               <div style={{ display:'flex', alignItems:'stretch', justifyContent:'center' }}>
 
                 {/* Left neighbor */}
-                {prevCard && prevTokens && (
+                {!hp && prevCard && prevTokens && (
                   <div style={{
                     width:196, margin:'24px -86px 24px 0',
                     borderRadius:24, background:prevTokens.soft,
@@ -120,10 +133,10 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
 
                 {/* Reading pane */}
                 <div style={{
-                  width:694, background:'#fff', borderRadius:28,
+                  width: hp ? '100%' : 694, background:'#fff', borderRadius: hp ? 22 : 28, boxSizing:'border-box',
                   boxShadow:'0 34px 64px -42px rgba(90,50,70,.6)',
                   overflowY:'auto', zIndex:3,
-                  padding:'32px 38px 38px',
+                  padding: hp ? '22px 18px 26px' : '32px 38px 38px',
                   flexShrink:0,
                 }}>
 
@@ -150,7 +163,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
 
                   {/* Title */}
                   <h1 style={{
-                    fontFamily:'Fredoka', fontWeight:700, fontSize:31, lineHeight:1.1,
+                    fontFamily:'Fredoka', fontWeight:700, fontSize: hp ? 25 : 31, lineHeight:1.1,
                     color:'#6E3B57', margin:'16px 0 0', letterSpacing:-.3,
                   }}>{card.title}</h1>
 
@@ -246,7 +259,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                 </div>
 
                 {/* Right neighbor */}
-                {nextCard && nextTokens && (
+                {!hp && nextCard && nextTokens && (
                   <div style={{
                     width:196, margin:'24px 0 24px -86px',
                     borderRadius:24, background:nextTokens.soft,
@@ -267,7 +280,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
               </div>
 
               {/* Arrow prev */}
-              {prevCard && onNavigateInReader && (
+              {!hp && prevCard && onNavigateInReader && (
                 <div
                   onClick={() => onNavigateInReader(prevCard)}
                   style={{
@@ -280,7 +293,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                 >‹</div>
               )}
               {/* Arrow next */}
-              {nextCard && onNavigateInReader && (
+              {!hp && nextCard && onNavigateInReader && (
                 <div
                   onClick={() => onNavigateInReader(nextCard)}
                   style={{
@@ -326,17 +339,8 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                 <div style={{ position: 'relative', width: '100%', height: 0, paddingBottom: '130%' }}>
                   <div style={{ position: 'absolute', inset: 0, zIndex: 3, transformOrigin: 'left center', transform: coverRotate, transition, backfaceVisibility: 'hidden', borderRadius: '5px 14px 14px 5px', overflow: 'hidden', boxShadow: '8px 8px 32px rgba(0,0,0,.22)' }}>
                     <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 18, background: 'rgba(0,0,0,0.32)', zIndex: 2 }} />
-                    {!imgErr && card.photo.src ? (
-                      <img src={card.photo.src} alt={card.photo.alt} onError={() => setImgErr(true)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
-                    ) : (
-                      <div style={{ position: 'absolute', inset: 0, background: domain.bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <DomainIcon style={{ width: 80, height: 80, color: domain.fg, opacity: 0.2 }} strokeWidth={1.5} />
-                      </div>
-                    )}
-                    <div style={{ position: 'absolute', bottom: 0, left: 18, right: 0, padding: '20px 16px', background: 'linear-gradient(to top, rgba(0,0,0,0.8), transparent)', zIndex: 3 }}>
-                      <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.75)', fontWeight: 600 }}>{domain.label}</p>
-                      <p style={{ fontSize: 20, color: 'white', fontWeight: 800, lineHeight: 1.3, fontFamily: "'Fredoka', sans-serif" }}>{card.title}</p>
-                    </div>
+                    {/* Phase 51: tanpa foto/ilustrasi — sampul berwarna sesuai domain. */}
+                    <CoverImage card={card} />
                   </div>
                 </div>
               </div>
@@ -379,11 +383,11 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 9, fontFamily: 'Nunito', fontWeight: 800, fontSize: 15, color: '#6E3B57', background: 'none', border: 'none', cursor: 'pointer', marginTop: 10, marginBottom: 12 }}>
                   <span style={{ fontSize: 17, lineHeight: 1 }}>‹</span> Kembali ke ringkasan
                 </button>
-                <div style={{ position: 'relative', minHeight: 800 }}>
+                <div style={{ position: 'relative', minHeight: hp ? 0 : 800 }}>
                   <div style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'center' }}>
 
                     {/* Left neighbor */}
-                    {prevCard && prevTokens && (
+                    {!hp && prevCard && prevTokens && (
                       <div onClick={() => navigateTo(prevCard)} style={{ width: 196, margin: '24px -86px 24px 0', borderRadius: 24, background: prevTokens.soft, border: `2px solid ${prevTokens.border}`, position: 'relative', overflow: 'hidden', zIndex: 1, boxShadow: '0 20px 34px -26px rgba(90,50,70,.5)', flexShrink: 0, cursor: 'pointer' }}>
                         <div style={{ position: 'absolute', right: -46, bottom: -52, width: 170, height: 170, borderRadius: '50%', background: prevTokens.blob, opacity: .5 }} />
                         <div style={{ position: 'relative', padding: '24px 22px', fontFamily: 'Nunito', fontWeight: 800, fontSize: 12, letterSpacing: .6, color: prevTokens.ink, textTransform: 'uppercase' }}>
@@ -394,7 +398,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                     )}
 
                     {/* Science pane */}
-                    <div style={{ width: 756, background: '#fff', borderRadius: 28, boxShadow: '0 34px 64px -42px rgba(90,50,70,.6)', overflowY: 'auto', zIndex: 3, padding: '34px 42px 40px', flexShrink: 0 }}>
+                    <div style={{ width: hp ? '100%' : 756, boxSizing: 'border-box', background: '#fff', borderRadius: hp ? 22 : 28, boxShadow: '0 34px 64px -42px rgba(90,50,70,.6)', overflowY: 'auto', zIndex: 3, padding: hp ? '22px 18px 26px' : '34px 42px 40px', flexShrink: 0 }}>
 
                       {/* Eyebrow pill */}
                       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
@@ -415,7 +419,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                       </div>
 
                       {/* Title */}
-                      <h1 style={{ fontFamily: 'Fredoka', fontWeight: 700, fontSize: 33, lineHeight: 1.1, color: '#6E3B57', margin: '18px 0 0', letterSpacing: -.4 }}>
+                      <h1 style={{ fontFamily: 'Fredoka', fontWeight: 700, fontSize: hp ? 26 : 33, lineHeight: 1.1, color: '#6E3B57', margin: '18px 0 0', letterSpacing: -.4 }}>
                         {sci.title || card.title}
                       </h1>
 
@@ -501,7 +505,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                     </div>
 
                     {/* Right neighbor */}
-                    {nextCard && nextTokens && (
+                    {!hp && nextCard && nextTokens && (
                       <div onClick={() => navigateTo(nextCard)} style={{ width: 196, margin: '24px 0 24px -86px', borderRadius: 24, background: nextTokens.soft, border: `2px solid ${nextTokens.border}`, position: 'relative', overflow: 'hidden', zIndex: 1, boxShadow: '0 20px 34px -26px rgba(90,50,70,.5)', flexShrink: 0, cursor: 'pointer' }}>
                         <div style={{ position: 'absolute', left: -46, bottom: -52, width: 170, height: 170, borderRadius: '50%', background: nextTokens.blob, opacity: .5 }} />
                         <div style={{ position: 'relative', padding: '24px 22px 24px 40px', textAlign: 'right', fontFamily: 'Nunito', fontWeight: 800, fontSize: 12, letterSpacing: .6, color: nextTokens.ink, textTransform: 'uppercase' }}>
@@ -513,12 +517,12 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                   </div>
 
                   {/* Arrow prev */}
-                  {prevCard && onNavigateInReader && (
+                  {!hp && prevCard && onNavigateInReader && (
                     <div onClick={() => onNavigateInReader(prevCard)}
                       style={{ position: 'absolute', left: 'calc(50% - 432px)', top: 340, width: 54, height: 54, borderRadius: '50%', background: '#fff', boxShadow: '0 12px 26px -12px rgba(90,50,70,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 5, color: '#6E3B57', fontSize: 24 }}>‹</div>
                   )}
                   {/* Arrow next */}
-                  {nextCard && onNavigateInReader && (
+                  {!hp && nextCard && onNavigateInReader && (
                     <div onClick={() => onNavigateInReader(nextCard)}
                       style={{ position: 'absolute', left: 'calc(50% + 378px)', top: 340, width: 54, height: 54, borderRadius: '50%', background: '#fff', boxShadow: '0 12px 26px -12px rgba(90,50,70,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 5, color: '#6E3B57', fontSize: 24 }}>›</div>
                   )}
@@ -556,11 +560,11 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                 <span style={{ fontSize: 17, lineHeight: 1 }}>‹</span> Kembali ke ringkasan
               </button>
 
-              <div style={{ position: 'relative', minHeight: 1160 }}>
+              <div style={{ position: 'relative', minHeight: hp ? 0 : 1160 }}>
                 <div style={{ display: 'flex', alignItems: 'stretch', justifyContent: 'center' }}>
 
                   {/* Left neighbor */}
-                  {prevCard && prevTokens && (
+                  {!hp && prevCard && prevTokens && (
                     <div onClick={() => navigateTo(prevCard)} style={{ width: 196, margin: '24px -86px 24px 0', borderRadius: 24, background: prevTokens.soft, border: `2px solid ${prevTokens.border}`, position: 'relative', overflow: 'hidden', zIndex: 1, boxShadow: '0 20px 34px -26px rgba(90,50,70,.5)', flexShrink: 0, cursor: 'pointer' }}>
                       <div style={{ position: 'absolute', right: -46, bottom: -52, width: 170, height: 170, borderRadius: '50%', background: prevTokens.blob, opacity: .5 }} />
                       <div style={{ position: 'relative', padding: '24px 22px', fontFamily: 'Nunito', fontWeight: 800, fontSize: 12, letterSpacing: .6, color: prevTokens.ink, textTransform: 'uppercase' }}>
@@ -571,7 +575,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                   )}
 
                   {/* Science pane */}
-                  <div style={{ width: 756, background: '#fff', borderRadius: 28, boxShadow: '0 34px 64px -42px rgba(90,50,70,.6)', overflowY: 'auto', zIndex: 3, padding: '34px 42px 40px', flexShrink: 0 }}>
+                  <div style={{ width: hp ? '100%' : 756, boxSizing: 'border-box', background: '#fff', borderRadius: hp ? 22 : 28, boxShadow: '0 34px 64px -42px rgba(90,50,70,.6)', overflowY: 'auto', zIndex: 3, padding: hp ? '22px 18px 26px' : '34px 42px 40px', flexShrink: 0 }}>
 
                     {/* Eyebrow pill */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
@@ -592,7 +596,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                     </div>
 
                     {/* Title */}
-                    <h1 style={{ fontFamily: 'Fredoka', fontWeight: 700, fontSize: 33, lineHeight: 1.1, color: '#6E3B57', margin: '18px 0 0', letterSpacing: -.4 }}>{sciDetail.title}</h1>
+                    <h1 style={{ fontFamily: 'Fredoka', fontWeight: 700, fontSize: hp ? 26 : 33, lineHeight: 1.1, color: '#6E3B57', margin: '18px 0 0', letterSpacing: -.4 }}>{sciDetail.title}</h1>
 
                     {/* Meta row */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 12, fontFamily: 'Nunito', fontWeight: 700, fontSize: 14, color: '#A98DA0' }}>
@@ -616,7 +620,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                     </div>
 
                     {/* Stat cards */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginTop: 20 }}>
+                    <div style={{ display: 'grid', gridTemplateColumns: hp ? '1fr' : '1fr 1fr', gap: 16, marginTop: 20 }}>
                       {sciDetail.stats.map((st, i) => (
                         <div key={i} style={{ background: soft, border: `1.5px solid ${border}`, borderRadius: 20, padding: '22px 20px', textAlign: 'center' }}>
                           <div style={{ fontFamily: 'Fredoka', fontWeight: 700, fontSize: 38, lineHeight: 1, color: ink }}>
@@ -647,34 +651,6 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                           </div>
                         </div>
                       ))}
-                    </div>
-
-                    {/* Figure (relationship diagram) */}
-                    <div style={{ marginTop: 26, background: '#FBF6EE', border: '1.5px solid #EFE4D2', borderRadius: 22, padding: '30px 26px 24px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
-                        {/* Circle A */}
-                        <div style={{ flexShrink: 0, width: 112, height: 112, borderRadius: '50%', background: soft, border: `2.5px solid ${border}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                          <div style={{ fontSize: 34, lineHeight: 1 }}>{sciDetail.fig.ae}</div>
-                          <div style={{ fontFamily: 'Nunito', fontWeight: 800, fontSize: 12, color: ink, marginTop: 3 }}>{sciDetail.fig.al}</div>
-                          <div style={{ fontFamily: 'Nunito', fontWeight: 700, fontSize: 10, color: '#A98DA0' }}>{sciDetail.fig.asSub}</div>
-                        </div>
-                        {/* Connector */}
-                        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                          <div style={{ width: '100%', borderTop: `2.5px dashed ${border}`, position: 'relative', marginBottom: 0 }} />
-                          <div style={{ marginTop: -16, background: '#fff', border: `2px solid ${border}`, borderRadius: 12, padding: '7px 14px', textAlign: 'center' }}>
-                            <div style={{ fontFamily: 'Fredoka', fontWeight: 700, fontSize: 16, color: ink, lineHeight: 1 }}>{sciDetail.fig.big}</div>
-                            <div style={{ fontFamily: 'Nunito', fontWeight: 700, fontSize: 11, color: '#A98DA0', marginTop: 2 }}>{sciDetail.fig.small}</div>
-                          </div>
-                        </div>
-                        {/* Circle B */}
-                        <div style={{ flexShrink: 0, width: 112, height: 112, borderRadius: '50%', background: soft, border: `2.5px solid ${border}`, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-                          <div style={{ fontSize: 34, lineHeight: 1 }}>{sciDetail.fig.be}</div>
-                          <div style={{ fontFamily: 'Nunito', fontWeight: 800, fontSize: 12, color: ink, marginTop: 3 }}>{sciDetail.fig.bl}</div>
-                          <div style={{ fontFamily: 'Nunito', fontWeight: 700, fontSize: 10, color: '#A98DA0' }}>{sciDetail.fig.bsSub}</div>
-                        </div>
-                      </div>
-                      <div style={{ fontFamily: 'Nunito', fontWeight: 700, fontSize: 13, color: '#8A7280', textAlign: 'center', marginTop: 18 }}>{sciDetail.fig.cap}</div>
-                      <div style={{ fontFamily: 'Nunito', fontWeight: 800, fontSize: 12, color: '#B49C6A', textAlign: 'center', marginTop: 6 }}>Gambar {sciDetail.fig.num}. {sciDetail.fig.title}</div>
                     </div>
 
                     {/* Poin penting callout */}
@@ -736,7 +712,7 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                   </div>
 
                   {/* Right neighbor */}
-                  {nextCard && nextTokens && (
+                  {!hp && nextCard && nextTokens && (
                     <div onClick={() => navigateTo(nextCard)} style={{ width: 196, margin: '24px 0 24px -86px', borderRadius: 24, background: nextTokens.soft, border: `2px solid ${nextTokens.border}`, position: 'relative', overflow: 'hidden', zIndex: 1, boxShadow: '0 20px 34px -26px rgba(90,50,70,.5)', flexShrink: 0, cursor: 'pointer' }}>
                       <div style={{ position: 'absolute', left: -46, bottom: -52, width: 170, height: 170, borderRadius: '50%', background: nextTokens.blob, opacity: .5 }} />
                       <div style={{ position: 'relative', padding: '24px 22px 24px 40px', textAlign: 'right', fontFamily: 'Nunito', fontWeight: 800, fontSize: 12, letterSpacing: .6, color: nextTokens.ink, textTransform: 'uppercase' }}>
@@ -748,12 +724,12 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
                 </div>
 
                 {/* Arrow prev — wider pane: 432px offset */}
-                {prevCard && onNavigateInReader && (
+                {!hp && prevCard && onNavigateInReader && (
                   <div onClick={() => onNavigateInReader(prevCard)}
                     style={{ position: 'absolute', left: 'calc(50% - 432px)', top: 340, width: 54, height: 54, borderRadius: '50%', background: '#fff', boxShadow: '0 12px 26px -12px rgba(90,50,70,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 5, color: '#6E3B57', fontSize: 24 }}>‹</div>
                 )}
                 {/* Arrow next */}
-                {nextCard && onNavigateInReader && (
+                {!hp && nextCard && onNavigateInReader && (
                   <div onClick={() => onNavigateInReader(nextCard)}
                     style={{ position: 'absolute', left: 'calc(50% + 378px)', top: 340, width: 54, height: 54, borderRadius: '50%', background: '#fff', boxShadow: '0 12px 26px -12px rgba(90,50,70,.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', zIndex: 5, color: '#6E3B57', fontSize: 24 }}>›</div>
                 )}
@@ -762,6 +738,22 @@ export default function BookReader({ card, isRead, onToggleRead, onClose, prevCa
           </div>
         );
       })()}
+      {hp && page !== 'cover' && (prevCard || nextCard) && (
+        <nav aria-label="Buku lain" style={{ display: 'flex', gap: 10, padding: '0 16px 24px' }}>
+          {prevCard ? (
+            <button type="button" onClick={() => navigateTo(prevCard)} style={{ flex: 1, minHeight: 48, display: 'flex', alignItems: 'center', gap: 6, padding: '8px 12px', borderRadius: 16, border: `1.5px solid ${prevTokens?.border ?? '#EADCE4'}`, background: prevTokens?.soft ?? '#fff', color: '#6E3B57', fontFamily: 'Nunito', fontWeight: 800, fontSize: 13, textAlign: 'left', cursor: 'pointer' }}>
+              <ChevronLeft size={18} strokeWidth={2.4} aria-hidden="true" style={{ flexShrink: 0 }} />
+              <span style={{ minWidth: 0 }}>Sebelumnya<span style={{ display: 'block', fontWeight: 700, fontSize: 11.5, color: '#8A6F86', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{DOMAIN_CODE_LABEL[prevCard.domain]}</span></span>
+            </button>
+          ) : <span style={{ flex: 1 }} />}
+          {nextCard ? (
+            <button type="button" onClick={() => navigateTo(nextCard)} style={{ flex: 1, minHeight: 48, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 6, padding: '8px 12px', borderRadius: 16, border: `1.5px solid ${nextTokens?.border ?? '#EADCE4'}`, background: nextTokens?.soft ?? '#fff', color: '#6E3B57', fontFamily: 'Nunito', fontWeight: 800, fontSize: 13, textAlign: 'right', cursor: 'pointer' }}>
+              <span style={{ minWidth: 0 }}>Berikutnya<span style={{ display: 'block', fontWeight: 700, fontSize: 11.5, color: '#8A6F86', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{DOMAIN_CODE_LABEL[nextCard.domain]}</span></span>
+              <ChevronRight size={18} strokeWidth={2.4} aria-hidden="true" style={{ flexShrink: 0 }} />
+            </button>
+          ) : <span style={{ flex: 1 }} />}
+        </nav>
+      )}
     </div>
   );
 }

@@ -135,7 +135,7 @@ export default function EditorTemani() {
         setDraf(baru);
         navigate(`/rekah-admin/temani/draf/${baru.id}`, { replace: true });
       }
-      setPesan({ tipe: 'sukses', teks: ajukan ? 'Terkirim ke antrean tinjauan Psikolog Fitri.' : 'Draf tersimpan.' });
+      setPesan({ tipe: 'sukses', teks: ajukan ? 'Terkirim ke antrean tinjauan Psikolog Fitri Effendy.' : 'Draf tersimpan.' });
     } catch (e) {
       setPesan({ tipe: 'galat', teks: (e as Error).message ?? 'Gagal menyimpan.' });
     } finally {

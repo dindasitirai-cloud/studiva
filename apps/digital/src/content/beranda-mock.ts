@@ -137,7 +137,7 @@ export const MOCK_BACAAN_LAINNYA: Bacaan[] = [
 // TODO: nomor WhatsApp dari konfigurasi, bukan hardcode
 export const MOCK_KONSULTASI = {
   nomorWhatsapp: '6281234567890',
-  pesanAwal: 'Halo Fitri, saya ingin berkonsultasi tentang tumbuh kembang si kecil.',
+  pesanAwal: 'Halo Psikolog Fitri Effendy, saya ingin berkonsultasi tentang tumbuh kembang si kecil.',
 };
 
 /**

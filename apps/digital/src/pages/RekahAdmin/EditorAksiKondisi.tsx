@@ -100,7 +100,7 @@ export default function EditorAksiKondisi() {
     setMenyimpan(true);
     try {
       await buatDraf({ jenis: 'aksi_kondisi', judul: form.judul.trim(), isi: isi(), catatan_penulis: form.catatan_penulis.trim() || undefined });
-      setSukses('Draf disimpan. Ajukan bila sudah siap untuk ditinjau Fitri.');
+      setSukses('Draf disimpan. Ajukan bila sudah siap untuk ditinjau Psikolog Fitri Effendy.');
     } catch (e) { setGalat((e as Error).message ?? 'Gagal menyimpan draf.'); }
     finally { setMenyimpan(false); }
   }
@@ -110,7 +110,7 @@ export default function EditorAksiKondisi() {
     setMenyimpan(true);
     try {
       await buatDanAjukan({ jenis: 'aksi_kondisi', judul: form.judul.trim(), isi: isi(), catatan_penulis: form.catatan_penulis.trim() || undefined });
-      setSukses('Konten berhasil diajukan untuk tinjauan Fitri.');
+      setSukses('Konten berhasil diajukan untuk tinjauan Psikolog Fitri Effendy.');
       setForm(awal(spec));
     } catch (e) { setGalat((e as Error).message ?? 'Gagal mengajukan konten.'); }
     finally { setMenyimpan(false); }
@@ -126,7 +126,7 @@ export default function EditorAksiKondisi() {
         tema="tracker"
         eyebrow="Aksi & Panduan per Kondisi"
         judul="Teks yang muncul dari kondisi keluarga"
-        deskripsi="Tambah atau ubah teks yang Rekah tampilkan saat kondisi tertentu muncul (persiapan rumah, satu langkah hari ini, panduan toilet/layar/saudara). Pemicunya diatur sistem; kamu mengisi teksnya. Semua melewati tinjauan Psikolog Fitri sebelum tayang."
+        deskripsi="Tambah atau ubah teks yang Rekah tampilkan saat kondisi tertentu muncul (persiapan rumah, satu langkah hari ini, panduan toilet/layar/saudara). Pemicunya diatur sistem; kamu mengisi teksnya. Semua melewati tinjauan Psikolog Fitri Effendy sebelum tayang."
       />
 
       {kataBermasalah.length > 0 && (
@@ -188,7 +188,7 @@ export default function EditorAksiKondisi() {
         )}
 
         <div>
-          <label className="mb-1.5 block text-[13px] font-semibold text-pekat">Catatan untuk Fitri <span className="font-normal text-pekat/40">(opsional)</span></label>
+          <label className="mb-1.5 block text-[13px] font-semibold text-pekat">Catatan untuk Psikolog Fitri Effendy <span className="font-normal text-pekat/40">(opsional)</span></label>
           <textarea value={form.catatan_penulis} onChange={e => atur('catatan_penulis', e.target.value)} rows={2} placeholder="Konteks tambahan atau sumber…" className={inp} />
         </div>
 

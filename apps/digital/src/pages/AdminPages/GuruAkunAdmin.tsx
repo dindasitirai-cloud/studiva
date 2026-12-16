@@ -40,10 +40,10 @@ function daysAgo(n: number) {
 }
 
 const SEED_ACCOUNTS: GuruAccount[] = [
-  { id: 'g-1', namaLengkap: 'Bu Ratna Sari, S.Pd', email: 'ratna@studiva.id',  phone: '081234500001', kelas: 'Kelompok Cendana', panggilan: 'Bu',  status: 'aktif',    createdAt: daysAgo(120) },
-  { id: 'g-2', namaLengkap: 'Pak Joko Widodo',       email: 'joko@studiva.id',   phone: '081234500002', kelas: 'Kelompok Merah',  panggilan: 'Pak', status: 'aktif',    createdAt: daysAgo(90)  },
-  { id: 'g-3', namaLengkap: 'Bu Leni Marlina',        email: 'leni@studiva.id',   phone: '081234500003', kelas: 'Kelompok Biru',   panggilan: 'Bu',  status: 'aktif',    createdAt: daysAgo(60)  },
-  { id: 'g-4', namaLengkap: 'Bu Sari Dewi',           email: 'sari@studiva.id',   phone: '081234500004', kelas: 'Kelompok Hijau',  panggilan: 'Bu',  status: 'nonaktif', createdAt: daysAgo(200) },
+  { id: 'g-1', namaLengkap: 'Guru Kelompok Cendana', email: 'guru.cendana@studiva.id',  phone: '081234500001', kelas: 'Kelompok Cendana', panggilan: 'Bu',  status: 'aktif',    createdAt: daysAgo(120) },
+  { id: 'g-2', namaLengkap: 'Guru Kelompok Merah',   email: 'guru.merah@studiva.id',   phone: '081234500002', kelas: 'Kelompok Merah',  panggilan: 'Pak', status: 'aktif',    createdAt: daysAgo(90)  },
+  { id: 'g-3', namaLengkap: 'Guru Kelompok Biru',    email: 'guru.biru@studiva.id',   phone: '081234500003', kelas: 'Kelompok Biru',   panggilan: 'Bu',  status: 'aktif',    createdAt: daysAgo(60)  },
+  { id: 'g-4', namaLengkap: 'Guru Kelompok Hijau',   email: 'guru.hijau@studiva.id',   phone: '081234500004', kelas: 'Kelompok Hijau',  panggilan: 'Bu',  status: 'nonaktif', createdAt: daysAgo(200) },
 ];
 
 // ── Credentials modal ────────────────────────────────────────────────────────

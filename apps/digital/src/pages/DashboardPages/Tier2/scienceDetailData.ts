@@ -22,7 +22,7 @@ export interface ScienceDetailData {
 // Keyed by `${DomainCode}-${AgeKey}` e.g. 'FM-0-3m'
 export const SCI_DATA: Record<string, ScienceDetailData> = {
   'FM-0-3m': {
-    reviewer: 'dr. Sinta Wijaya, Sp.A', date: 'Juli 2026',
+    reviewer: 'Psikolog Fitri Effendy', date: 'Juli 2026',
     title: 'Bagaimana bayi menegakkan kepala: otot, saraf, dan tummy time',
     readMin: 5, audioTotal: 12,
     stats: [
@@ -50,7 +50,7 @@ export const SCI_DATA: Record<string, ScienceDetailData> = {
   },
 
   'KG-0-3m': {
-    reviewer: 'Psikolog Fitri Effendy, M.Psi', date: 'Juli 2026',
+    reviewer: 'Psikolog Fitri Effendy', date: 'Juli 2026',
     title: 'Bagaimana bayi belajar lewat mata dan indra',
     readMin: 6, audioTotal: 14,
     stats: [
@@ -78,7 +78,7 @@ export const SCI_DATA: Record<string, ScienceDetailData> = {
   },
 
   'BH-0-3m': {
-    reviewer: 'Terapis Wicara Rani Kusuma, S.Tr', date: 'Juli 2026',
+    reviewer: 'Psikolog Fitri Effendy', date: 'Juli 2026',
     title: 'Cooing: fondasi bahasa sebelum kata pertama',
     readMin: 5, audioTotal: 11,
     stats: [
@@ -105,7 +105,7 @@ export const SCI_DATA: Record<string, ScienceDetailData> = {
   },
 
   'SE-0-3m': {
-    reviewer: 'Psikolog Fitri Effendy, M.Psi', date: 'Juli 2026',
+    reviewer: 'Psikolog Fitri Effendy', date: 'Juli 2026',
     title: 'Senyum sosial: akar ikatan aman',
     readMin: 5, audioTotal: 10,
     stats: [
@@ -132,7 +132,7 @@ export const SCI_DATA: Record<string, ScienceDetailData> = {
   },
 
   'KS-0-3m': {
-    reviewer: 'dr. Sinta Wijaya, Sp.A', date: 'Juli 2026',
+    reviewer: 'Psikolog Fitri Effendy', date: 'Juli 2026',
     title: 'Tidur aman & ritme menyusu di bulan pertama',
     readMin: 6, audioTotal: 13,
     stats: [
@@ -159,7 +159,7 @@ export const SCI_DATA: Record<string, ScienceDetailData> = {
   },
 
   'PS-0-3m': {
-    reviewer: 'Psikolog Fitri Effendy, M.Psi', date: 'Juli 2026',
+    reviewer: 'Psikolog Fitri Effendy', date: 'Juli 2026',
     title: 'Kontak kulit & suara menenangkan',
     readMin: 5, audioTotal: 12,
     stats: [
@@ -186,7 +186,7 @@ export const SCI_DATA: Record<string, ScienceDetailData> = {
   },
 
   'DK-0-3m': {
-    reviewer: 'dr. Sinta Wijaya, Sp.A', date: 'Juli 2026',
+    reviewer: 'Psikolog Fitri Effendy', date: 'Juli 2026',
     title: 'Deteksi dini: membaca tanda dengan tenang',
     readMin: 6, audioTotal: 9,
     stats: [
@@ -213,7 +213,7 @@ export const SCI_DATA: Record<string, ScienceDetailData> = {
   },
 
   'FM-3-6m': {
-    reviewer: 'dr. Sinta Wijaya, Sp.A', date: 'Juli 2026',
+    reviewer: 'Psikolog Fitri Effendy', date: 'Juli 2026',
     title: 'Berguling & meraih: koordinasi mulai terbentuk',
     readMin: 5, audioTotal: 12,
     stats: [

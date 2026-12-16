@@ -411,7 +411,7 @@ function PanelKegiatan({ templates, rutin, admin, onSimpan, sibuk }: {
     <div className="flex flex-col gap-4">
       <div className="rounded-xl bg-[color:var(--ra-tint)] px-5 py-3 text-[13px] leading-relaxed text-pekat/80">
         Kegiatan template adalah kerangka hari di papan Irama Hari orang tua (mereka tetap bisa menambah, menyembunyikan, dan mengubah urutan di papannya sendiri).
-        Perubahan di sini <b>langsung berlaku</b> tanpa tinjauan karena tidak berisi saran pengasuhan — isi kebiasaan tetap lewat tinjauan Psikolog Fitri.
+        Perubahan di sini <b>langsung berlaku</b> tanpa tinjauan karena tidak berisi saran pengasuhan — isi kebiasaan tetap lewat tinjauan Psikolog Fitri Effendy.
       </div>
       <div className="grid gap-4 lg:grid-cols-3">
         {WAKTU.map(w => {

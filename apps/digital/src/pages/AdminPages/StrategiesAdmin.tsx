@@ -260,7 +260,7 @@ function ActivityModal({ initial, id, onClose, pipelineOnly = false }: { initial
         isi: a as unknown as Record<string, unknown>,
         id_konten_sumber: id !== undefined ? String(id) : undefined,
       });
-      setAjukanPesan('Diajukan ke antrean tinjauan Fitri. Belum tayang sampai disetujui.');
+      setAjukanPesan('Diajukan ke antrean tinjauan Psikolog Fitri Effendy. Belum tayang sampai disetujui.');
     } catch (e) {
       setErr((e as Error).message ?? 'Gagal mengajukan.');
     } finally {
@@ -436,7 +436,7 @@ function ActivityModal({ initial, id, onClose, pipelineOnly = false }: { initial
         <div className="rounded-xl border border-slate-200">
           <button type="button" onClick={() => setMetaOpen(o => !o)}
             className="flex w-full items-center justify-between px-3 py-2 text-[12px] font-bold text-stv-navy">
-            <span>Metadata Phase 25 (DRAFT - tinjauan Fitri)</span>
+            <span>Metadata Phase 25 (DRAFT - tinjauan Psikolog Fitri Effendy)</span>
             {metaOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
           {metaOpen && (
@@ -534,7 +534,7 @@ function ActivityModal({ initial, id, onClose, pipelineOnly = false }: { initial
               </Field>
 
               <Field label="Ditinjau oleh">
-                <input className={inp} value={meta.ditinjauOleh ?? ''} placeholder="mis. Fitri"
+                <input className={inp} value={meta.ditinjauOleh ?? ''} placeholder="mis. Psikolog Fitri Effendy"
                   onChange={e => setMeta({ ditinjauOleh: e.target.value || undefined })} />
               </Field>
             </div>

@@ -40,7 +40,7 @@ export interface AdminUser {
 }
 
 const ADMIN_USERS: AdminUser[] = [
-  { id: 'admin-1', name: 'Fitri Effendy', email: 'fitri@studiva.id', role: 'Super Admin' },
+  { id: 'admin-1', name: 'Psikolog Fitri Effendy', email: 'fitri@studiva.id', role: 'Super Admin' },
   { id: 'admin-2', name: 'Rani Oktaviani', email: 'rani@studiva.id', role: 'Pengelola Konten' },
   { id: 'admin-3', name: 'Dimas Aulia', email: 'dimas@studiva.id', role: 'Staf Operasional' },
 ];

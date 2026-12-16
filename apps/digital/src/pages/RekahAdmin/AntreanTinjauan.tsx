@@ -40,7 +40,7 @@ export default function AntreanTinjauan() {
         judul="Antrean Tinjauan"
         deskripsi={peninjau
           ? 'Mulai dari yang paling lama menunggu. Setelah memutuskan, Ibu langsung bisa lanjut ke konten berikutnya.'
-          : 'Konten yang sudah diajukan dan menunggu persetujuan Psikolog Fitri. Penulis tidak bisa menyetujui kontennya sendiri.'}
+          : 'Konten yang sudah diajukan dan menunggu persetujuan Psikolog Fitri Effendy. Penulis tidak bisa menyetujui kontennya sendiri.'}
         aksi={tampil.length > 0 && peninjau ? (
           <button type="button" onClick={() => buka(tampil[0])} className="flex items-center gap-2 rounded-full px-5 py-2.5 text-[13px] font-bold text-white" style={{ background: '#5B3FAF' }}>
             Tinjau dari yang terlama <ArrowRight className="h-4 w-4" />

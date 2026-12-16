@@ -11,7 +11,7 @@ import type { DomainKey, EduTool, Downloadable, DownloadKategori } from './learn
 import type { NilaiAkar } from '../features/akar-keluarga/content';
 
 const MC = 'Davies & Uzodike (2024), The Montessori Child — Apendiks Kegiatan';
-const CATATAN = 'DRAFT dari apendiks The Montessori Child — menunggu tinjauan Psikolog Fitri.';
+const CATATAN = 'DRAFT dari apendiks The Montessori Child — menunggu tinjauan Psikolog Fitri Effendy.';
 const BUAT_SENDIRI = 'Buat sendiri dari barang di rumah';
 
 interface AlatMC {

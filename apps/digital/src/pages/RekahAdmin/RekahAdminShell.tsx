@@ -102,10 +102,10 @@ export default function RekahAdminShell() {
           {peninjau ? (
             <div className="mb-1 flex items-center gap-2.5 rounded-2xl bg-[#EEE8FB] px-3 py-2.5">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-[13px] font-extrabold text-white" style={{ background: 'linear-gradient(150deg,#F890BE,#9C7BF0)' }}>
-                {namaPeninjau(supabaseUser?.user_metadata).replace('Bu ', '').charAt(0)}
+                {namaPeninjau(supabaseUser?.user_metadata).replace('Psikolog ', '').charAt(0)}
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[13px] font-bold text-pekat">{namaPeninjau(supabaseUser?.user_metadata).replace('Bu ', 'Psikolog ')}</span>
+                <span className="block truncate text-[13px] font-bold text-pekat">{namaPeninjau(supabaseUser?.user_metadata)}</span>
                 <span className="block text-[11px] font-semibold text-[#5B3FAF]">Peninjau klinis</span>
               </span>
             </div>

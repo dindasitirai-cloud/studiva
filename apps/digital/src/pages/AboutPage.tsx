@@ -25,7 +25,7 @@ export default function AboutPage() {
         <h2 className="text-h2 font-bold text-navy">Kisah Kami</h2>
         <p className="mt-4 text-textdark">
           Studiva didirikan oleh Psikolog Fitri Effendy di Bukittinggi, lahir dari pengalaman
-          pribadinya mendampingi anak dengan kebutuhan belajar berbeda. Psikolog Fitri menyadari
+          pribadinya mendampingi anak dengan kebutuhan belajar berbeda. Psikolog Fitri Effendy menyadari
           bahwa banyak orang tua merasa sendirian dalam perjalanan ini, kurangnya akses ke pendidik
           yang memahami kebutuhan unik anak mereka, serta minimnya kolaborasi antara sekolah dan
           rumah. Dari situ, Studiva lahir sebagai jawaban: sebuah sekolah yang merayakan
@@ -55,7 +55,7 @@ export default function AboutPage() {
             <FitriProfileCard />
           </div>
           <p className="mt-8 text-textdark">
-            Psikolog Fitri didukung oleh tim guru bersertifikat, terapis speech &amp; occupational
+            Psikolog Fitri Effendy didukung oleh tim guru bersertifikat, terapis speech &amp; occupational
             therapy, serta konselor behavioral yang berdedikasi penuh pada perkembangan anak.
           </p>
         </div>

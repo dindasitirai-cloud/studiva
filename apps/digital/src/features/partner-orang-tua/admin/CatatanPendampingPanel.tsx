@@ -23,7 +23,7 @@ export default function CatatanPendampingPanel({ childId, childName }: CatatanPe
     mockCatatan.filter((c) => c.childId === childId),
   );
   const [formValue, setFormValue] = useState('');
-  const [authorName, setAuthorName] = useState('Kak Sari');
+  const [authorName, setAuthorName] = useState('Kak Pendamping');
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

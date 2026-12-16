@@ -119,10 +119,10 @@ export const BACAAN = {
 };
 
 export const KONSULTASI = {
-  namaPsikolog: 'Fitri Effendy, M.Psi.',
+  namaPsikolog: 'Psikolog Fitri Effendy',
   peranPsikolog: 'Psikolog · Pendiri Sekolah Studiva',
   pengantar:
-    'Punya pertanyaan tentang tumbuh kembang si kecil? Fitri siap menemani Ayah dan Bunda mengobrol — tidak harus ada masalah untuk mulai bicara.',
+    'Punya pertanyaan tentang tumbuh kembang si kecil? Psikolog Fitri Effendy siap menemani Ayah dan Bunda mengobrol — tidak harus ada masalah untuk mulai bicara.',
   tombolWhatsapp: 'Mulai percakapan di WhatsApp',
   catatan:
     'Anda akan diarahkan ke WhatsApp. Konsultasi ini berbayar terpisah dan tidak termasuk langganan Rekah. Rekah tidak memberikan diagnosis, dan layanan ini bukan untuk keadaan darurat.',
@@ -190,7 +190,7 @@ export const FORUM_SHORTCUT = {
 
 export const KONSULTASI_CTA = {
   judul: 'Konsultasi online bersama psikolog',
-  sub: 'Bicara langsung dengan Psikolog Fitri',
+  sub: 'Bicara langsung dengan Psikolog Fitri Effendy',
   pengantar: 'Ada hal yang ingin dibicarakan lebih dalam tentang tumbuh kembang si kecil? Buat janji sesi personal, di waktu yang kamu pilih.',
   tombol: 'Buat janji konsultasi',
   disclaimer: 'Layanan berbayar terpisah · bukan layanan darurat · tidak menggantikan pemeriksaan atau diagnosis medis.',

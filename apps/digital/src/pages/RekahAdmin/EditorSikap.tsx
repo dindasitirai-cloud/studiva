@@ -122,7 +122,7 @@ export default function EditorSikap() {
         },
         catatan_penulis: form.catatan_penulis.trim() || undefined,
       });
-      setSukses('Draf disimpan. Ajukan bila sudah siap untuk ditinjau Fitri.');
+      setSukses('Draf disimpan. Ajukan bila sudah siap untuk ditinjau Psikolog Fitri Effendy.');
     } catch (e) {
       setGalat((e as Error).message ?? 'Gagal menyimpan draf.');
     } finally {
@@ -151,7 +151,7 @@ export default function EditorSikap() {
         },
         catatan_penulis: form.catatan_penulis.trim() || undefined,
       });
-      setSukses('Konten berhasil diajukan untuk tinjauan Fitri.');
+      setSukses('Konten berhasil diajukan untuk tinjauan Psikolog Fitri Effendy.');
       setForm(KOSONG);
     } catch (e) {
       setGalat((e as Error).message ?? 'Gagal mengajukan konten.');
@@ -174,7 +174,7 @@ export default function EditorSikap() {
         tema="sikap"
         eyebrow="Kebiasaan Baik · Bekal"
         judul="Sikap per Fase"
-        deskripsi="Daftar sikap per nilai × 5 fase yang tampil di kartu nilai Bekal. Kebiasaan rutin & situasional untuk Irama Hari diatur di halaman Kebiasaan Baik. Semua konten melewati tinjauan Psikolog Fitri sebelum tayang."
+        deskripsi="Daftar sikap per nilai × 5 fase yang tampil di kartu nilai Bekal. Kebiasaan rutin & situasional untuk Irama Hari diatur di halaman Kebiasaan Baik. Semua konten melewati tinjauan Psikolog Fitri Effendy sebelum tayang."
       />
 
       {/* Tabs */}
@@ -401,7 +401,7 @@ export default function EditorSikap() {
             {/* Catatan penulis */}
             <div>
               <label className="mb-1.5 block text-[13px] font-semibold text-pekat">
-                Catatan untuk Fitri{' '}
+                Catatan untuk Psikolog Fitri Effendy{' '}
                 <span className="font-normal text-pekat/40">(opsional)</span>
               </label>
               <textarea

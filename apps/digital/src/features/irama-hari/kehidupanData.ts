@@ -376,13 +376,14 @@ export function useBidangStore(idAnak: string): BidangStore {
 
 // ─── Cara kita mengasuh (multi-caregiver) — 3C-c ──────────────────────────────
 
-export type SiapaPengasuh = 'bunda' | 'ayah' | 'nenek' | 'pengasuh';
-export const SIAPA_LABEL: Record<SiapaPengasuh, string> = { bunda: 'Bunda', ayah: 'Ayah', nenek: 'Nenek', pengasuh: 'Pengasuh' };
+export type SiapaPengasuh = 'bunda' | 'ayah' | 'nenek' | 'pengasuh' | 'semua';
+export const SIAPA_LABEL: Record<SiapaPengasuh, string> = { bunda: 'Bunda', ayah: 'Ayah', nenek: 'Nenek', pengasuh: 'Pengasuh', semua: 'Semua' };
 export const SIAPA_WARNA: Record<SiapaPengasuh, { tile: string; ink: string }> = {
   bunda: { tile: '#FBE7EC', ink: '#C6407F' },
   ayah: { tile: '#EAF2FF', ink: '#3F6FD8' },
   nenek: { tile: '#FBF0D8', ink: '#B4831F' },
   pengasuh: { tile: '#E7F2E4', ink: '#4F7A48' },
+  semua: { tile: '#EFE9FB', ink: '#7A5CA6' },
 };
 
 export interface CaraMengasuh { id: string; siapa: SiapaPengasuh; teks: string; dibagikan: boolean }

@@ -43,6 +43,7 @@ import { itemPersiapanRuang, pengingatAman } from './persiapanRuangan';
 import { saranAgendaUntuk } from './saranAgenda';
 import type { SaranAgenda } from './saranAgenda';
 import { PersiapanRumahRuang } from './PersiapanRumahRuang';
+import MenjadiContoh from './MenjadiContoh';
 
 
 const PLUM = '#6E3B57';
@@ -1315,6 +1316,8 @@ export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwa
             {/* Belum ada caregiver berperan ibu di Profil Anak → lembar ibu ditaruh di sini. */}
             {idxIbu < 0 && lembarIbu}
           </KartuJawaban>
+          {/* Phase 44: kebiasaan orang dewasa yang dicontoh anak (Montessori Child), semua usia. */}
+          <MenjadiContoh idAnak={idAnak} usiaBulan={usiaBulan ?? null} />
         </>
       )}
 

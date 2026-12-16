@@ -7,7 +7,7 @@
 import { persiapanRumah, tahapRumah, AMAN_REMINDER } from './kontenMetadata';
 import type { KategoriPersiapan, BarisAksiPersiapan } from './kontenMetadata';
 
-export type IdRuangan = 'seluruh' | 'depan' | 'keluarga' | 'dapur' | 'tidur' | 'pakaian' | 'mandi' | 'saudara';
+export type IdRuangan = 'seluruh' | 'depan' | 'keluarga' | 'dapur' | 'tidur' | 'pakaian' | 'mandi' | 'luar' | 'saudara';
 
 export interface RuanganPersiapan { id: IdRuangan; nama: string; petunjuk: string; warna: string; hanyaBanyakAnak?: boolean }
 
@@ -24,6 +24,9 @@ export interface ItemPersiapanRuang {
   judulLama?: string;
   /** Opsi jawaban r_aman yang menaikkan butir ini ke "Mulai dari sini". */
   dariAman?: string[];
+  /** Phase 50: rentang usia (bulan, inklusif). Tanpa ini = butir prasekolah (36–71). */
+  usiaMin?: number;
+  usiaMax?: number;
 }
 
 /** Warna kartu ruangan dari palet Langit Peony (tailwind: mawar, langit, kuning, madu, ungu, daun, pucuk).
@@ -36,6 +39,7 @@ export const RUANGAN: RuanganPersiapan[] = [
   { id: 'tidur', nama: 'Kamar tidur anak', petunjuk: 'Kasur rendah, lampu, sudut tenang', warna: '#C9B8F0' },
   { id: 'pakaian', nama: 'Berpakaian', petunjuk: 'Gantungan rendah, laci berlabel', warna: '#CDE6D5' },
   { id: 'mandi', nama: 'Kamar mandi', petunjuk: 'Bangku pijakan, sabun, handuk', warna: '#A9CBF9' },
+  { id: 'luar', nama: 'Luar ruangan', petunjuk: 'Bergerak bebas, kebun, mengamati alam', warna: '#D6EBC4' },
   { id: 'saudara', nama: 'Bila ada lebih dari satu anak', petunjuk: 'Rak bertingkat, sudut sendiri', warna: '#F0E8F4', hanyaBanyakAnak: true },
 ];
 
@@ -319,8 +323,116 @@ const ITEM_PRASEKOLAH: ItemPersiapanRuang[] = [
     sumber: 'montessori-child' },
 ];
 
+// Phase 50: tambahan dari The Montessori Child hlm. 90–107 (kamar mandi, area orang dewasa,
+// ruang bermain, luar ruangan), masing-masing dengan rentang usia. Tampil di tahap mana pun
+// selama usia anak masuk rentangnya. DRAFT → Fitri.
+const ITEM_TAMBAHAN: ItemPersiapanRuang[] = [
+  { id: 'o1', ruangan: 'luar', kategori: 'logistik', esensial: true, usiaMin: 0, usiaMax: 71, judul: 'Kunjungi taman atau ruang hijau terdekat',
+    kenapa: 'Udara segar, cahaya matahari, dan alam memberi anak banyak hal untuk dilihat, didengar, dan disentuh.',
+    cara: 'Kalau rumah tidak punya halaman, jadwalkan jalan-jalan ke taman, kebun, atau lapangan terdekat beberapa kali seminggu. Untuk bayi, cukup dibawa duduk atau berbaring di tikar.',
+    sumber: 'montessori-child' },
+  { id: 'o2', ruangan: 'luar', kategori: 'penataan', esensial: false, usiaMin: 0, usiaMax: 71, judul: 'Tempat teduh untuk bersantai di luar',
+    kenapa: 'Anak, juga orang dewasa, butuh tempat untuk beristirahat dan menikmati pemandangan di luar.',
+    cara: 'Siapkan tikar di naungan pohon atau di area beratap, atau satu kursi di teras. Hindari terik matahari siang.',
+    sumber: 'montessori-child' },
+  { id: 'o3', ruangan: 'luar', kategori: 'logistik', esensial: false, usiaMin: 6, usiaMax: 35, judul: 'Topi, tabir surya, dan losion antinyamuk siap dipakai',
+    kenapa: 'Kulit anak lebih mudah terbakar matahari dan digigit nyamuk.',
+    cara: 'Simpan topi bertepi lebar dan losion di satu keranjang dekat pintu. Pilih tabir surya dan losion antinyamuk yang sesuai usia anak, dan tanyakan ke tenaga kesehatan bila ragu.',
+    sumber: 'montessori-child' },
+  { id: 'o4', ruangan: 'luar', kategori: 'keamanan', esensial: true, usiaMin: 9, usiaMax: 71, judul: 'Balkon ditata aman: pagar tinggi, tanpa pijakan',
+    kenapa: 'Anak yang mulai merangkak dan memanjat bisa naik ke kursi, pot, atau kotak di dekat pagar balkon.',
+    cara: 'Pastikan pagar balkon cukup tinggi dan celahnya rapat. Jauhkan kursi, pot, dan kotak dari pagar. Kunci pintu balkon saat tidak ada orang dewasa.',
+    sumber: 'montessori-child' },
+  { id: 'o5', ruangan: 'luar', kategori: 'penataan', esensial: true, usiaMin: 12, usiaMax: 71, judul: 'Ruang lapang untuk berlari, melempar bola, dan bersepeda',
+    kenapa: 'Anak belajar mengendalikan tubuhnya lewat gerak besar: berlari, melompat, melempar. Ruang yang lapang dan aman membuatnya bisa bergerak tanpa sering dilarang.',
+    cara: 'Pakai halaman, teras, atau lapangan terdekat. Singkirkan benda tajam dan pastikan jauh dari jalan. Sediakan bola dan sepeda roda tiga atau skuter sesuai usianya.',
+    sumber: 'montessori-child' },
+  { id: 'o6', ruangan: 'luar', kategori: 'penataan', esensial: false, usiaMin: 12, usiaMax: 71, judul: 'Kotak pasir atau bak tanah untuk menggali',
+    kenapa: 'Menggali, menuang, dan mencetak melatih tangan dan rasa ingin tahu.',
+    cara: 'Pakai bak plastik atau kotak kayu berisi pasir bersih. Tutup saat tidak dipakai agar tidak jadi tempat kotoran hewan atau genangan air.',
+    sumber: 'montessori-child' },
+  { id: 'o7', ruangan: 'luar', kategori: 'penataan', esensial: false, usiaMin: 18, usiaMax: 71, judul: 'Kebun kecil di pot atau kotak, dirawat bersama',
+    kenapa: 'Menyiram dan merawat tanaman memberi anak tugas nyata setiap hari, sekaligus mengenalkan cara tumbuhan tumbuh.',
+    cara: 'Isi satu kotak atau beberapa pot dengan tanaman yang cepat tumbuh, seperti kangkung atau bayam. Taruh penyiram kecil di dekatnya, lalu siram bersama tiap pagi.',
+    sumber: 'montessori-child' },
+  { id: 'o8', ruangan: 'luar', kategori: 'logistik', esensial: false, usiaMin: 18, usiaMax: 71, judul: 'Perkakas berkebun ukuran anak',
+    kenapa: 'Alat yang pas di tangan membuat anak bisa ikut berkebun sungguhan, bukan sekadar menonton.',
+    cara: 'Sediakan penyiram kecil, sekop, dan garu kecil. Gantung atau taruh di keranjang yang bisa ia ambil dan kembalikan sendiri.',
+    sumber: 'montessori-child' },
+  { id: 'o9', ruangan: 'luar', kategori: 'penataan', esensial: false, usiaMin: 18, usiaMax: 71, judul: 'Balok keseimbangan rendah dan medan naik-turun',
+    kenapa: 'Berjalan di atas balok atau gundukan melatih keseimbangan dan keberanian mencoba.',
+    cara: 'Pakai papan atau batang kayu yang diletakkan rendah di tanah, atau manfaatkan gundukan dan undakan di taman. Dampingi di awal.',
+    sumber: 'montessori-child' },
+  { id: 'o10', ruangan: 'luar', kategori: 'logistik', esensial: false, usiaMin: 36, usiaMax: 71, judul: 'Alat mengamati alam: kaca pembesar, stoples, pres daun',
+    kenapa: 'Anak prasekolah senang mengumpulkan temuan dan mengamatinya dari dekat.',
+    cara: 'Siapkan kaca pembesar, stoples kecil bertutup, dan buku tebal untuk mengepres daun. Ajak menggambar atau memotret temuannya.',
+    sumber: 'montessori-child' },
+  { id: 'o11', ruangan: 'luar', kategori: 'keamanan', esensial: false, usiaMin: 48, usiaMax: 71, judul: 'Sudut pertukangan sederhana, selalu didampingi',
+    kenapa: 'Memaku dengan alat asli memberi rasa mampu dan melatih ketelitian.',
+    cara: 'Mulai dengan palu kecil, paku berkepala besar, dan kayu lunak. Sediakan kacamata pengaman dan tempat simpan tiap alat. Tunjukkan caranya, lalu selalu dampingi.',
+    sumber: 'montessori-child' },
+  { id: 'k13', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 12, usiaMax: 71, judul: 'Satu wadah untuk satu mainan',
+    kenapa: 'Saat semua bagian mainan disimpan bersama, anak bisa mengambilnya sendiri dan tahu ke mana mengembalikannya.',
+    cara: 'Simpan tiap mainan beserta semua bagiannya dalam satu keranjang, nampan, atau kotak. Taruh di rak rendah.',
+    sumber: 'montessori-child' },
+  { id: 'k14', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 12, usiaMax: 71, judul: 'Sudut nyaman dari rak yang disusun menyiku',
+    kenapa: 'Ceruk kecil terasa aman dan membantu anak fokus pada kegiatannya.',
+    cara: 'Letakkan rak rendah menyiku dari dinding untuk membuat sudut. Pastikan rak stabil atau diikat ke dinding.',
+    sumber: 'montessori-child' },
+  { id: 'k15', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 12, usiaMax: 35, judul: 'Bantal dan bola lembut untuk bergerak di dalam rumah',
+    kenapa: 'Batita butuh banyak bergerak, juga saat hujan atau tidak bisa keluar.',
+    cara: 'Sediakan bola lembut dan beberapa bantal atau kasur lipat yang bisa disusun jadi jalur rintangan rendah.',
+    sumber: 'montessori-child' },
+  { id: 'k16', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 24, usiaMax: 71, judul: 'Sebagian lantai dialasi, sebagian dibiarkan kosong',
+    kenapa: 'Lantai yang mudah dibersihkan membuat kegiatan kotor seperti melukis dan main tanah liat lebih santai.',
+    cara: 'Pakai karpet untuk area bermain dan membaca. Biarkan sebagian lantai kosong, atau gelar alas plastik saat melukis.',
+    sumber: 'montessori-child' },
+  { id: 'k17', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 36, usiaMax: 71, judul: 'Benda temuan alam di rak untuk ilham berkarya',
+    kenapa: 'Batu, kerang, dan daun yang dipajang mengundang anak mengamati dan menggambarnya.',
+    cara: 'Taruh beberapa temuan alam di nampan atau rak rendah. Ganti sesekali dengan temuan baru dari jalan-jalan.',
+    sumber: 'montessori-child' },
+  { id: 'm6', ruangan: 'mandi', kategori: 'logistik', esensial: false, usiaMin: 6, usiaMax: 71, judul: 'Mainan mandi secukupnya',
+    kenapa: 'Beberapa mainan membuat waktu mandi menyenangkan. Terlalu banyak justru sulit dibereskan.',
+    cara: 'Pilih dua atau tiga mainan, seperti gelas tuang atau bebek karet. Keringkan di keranjang berlubang setelah dipakai. Selalu dampingi anak di air.',
+    sumber: 'montessori-child' },
+  { id: 'm7', ruangan: 'mandi', kategori: 'logistik', esensial: false, usiaMin: 18, usiaMax: 71, judul: 'Tempat sampah kecil yang bisa dibuka anak',
+    kenapa: 'Anak bisa membuang tisu atau bungkus sabun sendiri.',
+    cara: 'Taruh tempat sampah kecil berpedal atau tanpa tutup di sudut kamar mandi.',
+    sumber: 'montessori-child' },
+  { id: 'm8', ruangan: 'mandi', kategori: 'penataan', esensial: false, usiaMin: 24, usiaMax: 71, judul: 'Panduan bergambar urutan memakai toilet',
+    kenapa: 'Gambar membantu anak mengingat urutannya sendiri, tanpa perlu diingatkan berulang kali.',
+    cara: 'Tempel tiga atau empat gambar setinggi mata anak: siram, tutup kloset, cuci tangan, keringkan. Tunjuk gambarnya sambil menemani di awal.',
+    sumber: 'montessori-child' },
+  { id: 'm9', ruangan: 'mandi', kategori: 'logistik', esensial: false, usiaMin: 36, usiaMax: 71, judul: 'Alat membersihkan kamar mandi ukuran anak',
+    kenapa: 'Ikut membersihkan setelah memakai kamar mandi melatih tanggung jawab.',
+    cara: 'Sediakan lap, sikat kecil, atau pel kecil di gantungan rendah. Simpan cairan pembersih tetap di luar jangkauan.',
+    sumber: 'montessori-child' },
+  { id: 'a5', ruangan: 'saudara', kategori: 'logistik', esensial: false, usiaMin: 12, usiaMax: 71, judul: 'Sikat gigi dan handuk beda warna untuk tiap anak',
+    kenapa: 'Warna membantu tiap anak mengenali miliknya sendiri.',
+    cara: 'Pilih satu warna untuk tiap anak, untuk sikat gigi, gelas, dan handuk.',
+    sumber: 'montessori-child' },
+  { id: 't8', ruangan: 'tidur', kategori: 'penataan', esensial: false, usiaMin: 24, usiaMax: 71, judul: 'Kasur lipat di pojok kamar orang tua',
+    kenapa: 'Saat takut, sakit, atau sulit tidur, anak bisa dekat dengan orang tua tanpa berbagi kasur.',
+    cara: 'Siapkan kasur lipat atau matras di pojok kamar orang tua. Sepakati kapan anak boleh tidur di sana.',
+    sumber: 'montessori-child' },
+  { id: 't9', ruangan: 'tidur', kategori: 'penataan', esensial: false, usiaMin: 36, usiaMax: 71, judul: 'Kesepakatan masuk kamar orang tua',
+    kenapa: 'Anak belajar menghargai ruang pribadi orang lain, dan orang tua tetap punya waktu tenang.',
+    cara: 'Sepakati bersama, misalnya mengetuk pintu dan menunggu jawaban, atau tanda di pintu yang berarti boleh masuk. Jelaskan dengan singkat dan konsisten.',
+    sumber: 'montessori-child' },
+];
+
+/** Phase 50: label usia mulai, mis. "Mulai 18 bln" / "Mulai 2 thn". Null bila tanpa rentang atau sejak lahir. */
+export function labelMulaiUsia(it: Pick<ItemPersiapanRuang, 'usiaMin'>): string | null {
+  const u = it.usiaMin;
+  if (u == null || u <= 0) return null;
+  if (u < 24) return `Mulai ${u} bln`;
+  return u % 12 === 0 ? `Mulai ${u / 12} thn` : `Mulai ${Math.floor(u / 12)} thn ${u % 12} bln`;
+}
+
+const cocokUsiaTambahan = (it: ItemPersiapanRuang, usia: number) => usia >= (it.usiaMin ?? 36) && usia <= (it.usiaMax ?? 71);
+
 /** Urutan "Mulai dari sini" (setelah butir yang dipicu jawaban r_aman). */
-const PRIORITAS = ['s5', 's1', 'd1', 'p1', 's4', 'k1', 'm1', 't1'];
+const PRIORITAS = ['s5', 's1', 'd1', 'p1', 's4', 'k1', 'm1', 't1', 'o4', 'o5', 'o1'];
 
 export const SUASANA_RUMAH: { judul: string; isi: string }[] = [
   { judul: 'Kasih sayang', isi: 'Rumah jadi tempat yang aman secara perasaan: tersenyum, memeluk, mendengar, hadir sepenuhnya.' },
@@ -381,9 +493,10 @@ export function itemPersiapanRuang(usiaBulan: number | null, rowsDb?: readonly B
   const keRuang = (it: (typeof dasar)[number], i: number): ItemPersiapanRuang => ({
     id: `x${i}`, ruangan: 'seluruh', kategori: it.kategori, esensial: it.esensial, judul: it.judul, sumber: 'phase27',
   });
-  if (tahapRumah(usiaBulan) !== 'prasekolah') return dasar.map(keRuang);
+  const tambahan = ITEM_TAMBAHAN.filter(it => cocokUsiaTambahan(it, usiaBulan ?? 0));
+  if (tahapRumah(usiaBulan) !== 'prasekolah') return [...dasar.map(keRuang), ...tambahan];
   const dikenal = new Set(ITEM_PRASEKOLAH.flatMap(i => [i.judul, i.judulLama ?? '']));
-  return [...ITEM_PRASEKOLAH, ...dasar.filter(it => !dikenal.has(it.judul)).map(keRuang)];
+  return [...ITEM_PRASEKOLAH, ...tambahan, ...dasar.filter(it => !dikenal.has(it.judul)).map(keRuang)];
 }
 
 export function dipicuAman(it: ItemPersiapanRuang, jawabanAman: readonly string[]): boolean {

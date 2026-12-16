@@ -8,17 +8,18 @@
 // INVARIANT: tanpa angka/progres; tanpa emoji; copy DRAFT → Fitri.
 // =============================================================
 import React, { useEffect, useRef, useState } from 'react';
-import { House, DoorOpen, Sofa, CookingPot, BedDouble, Shirt, Bath, Users, FilePlus, Heart, ChevronRight, ChevronLeft, X, Check } from 'lucide-react';
+import { House, DoorOpen, Sofa, CookingPot, BedDouble, Shirt, Bath, Trees, Users, FilePlus, Heart, ChevronRight, ChevronLeft, X, Check } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { KategoriPersiapan } from './kontenMetadata';
-import { RUANGAN, SUASANA_RUMAH, COPY_PERSIAPAN as C, mulaiDariSini, dipicuAman } from './persiapanRuangan';
+import { RUANGAN, SUASANA_RUMAH, COPY_PERSIAPAN as C, mulaiDariSini, dipicuAman, labelMulaiUsia } from './persiapanRuangan';
+import IlustrasiPersiapan from './ilustrasiPersiapan';
 import type { ItemPersiapanRuang, IdRuangan } from './persiapanRuangan';
 
 const PLUM = '#6E3B57';
 const TEKS2 = '#7A5A6C';
 const IKON: Record<IdRuangan | 'tambahan' | 'suasana', LucideIcon> = {
   seluruh: House, depan: DoorOpen, keluarga: Sofa, dapur: CookingPot, tidur: BedDouble,
-  pakaian: Shirt, mandi: Bath, saudara: Users, tambahan: FilePlus, suasana: Heart,
+  pakaian: Shirt, mandi: Bath, luar: Trees, saudara: Users, tambahan: FilePlus, suasana: Heart,
 };
 // Kartu & layar ruangan: latar pastel Langit Peony, teks & ikon Plum. Suasana rumah: latar Plum, teks putih.
 const TINTA = '#6E3B57';
@@ -353,8 +354,10 @@ export function PersiapanRumahRuang({ items, stageLabel, onTambah, sudah, kustom
                 <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '22px 16px 28px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {butirBuka ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                      {!butirBuka.sendiri && <IlustrasiPersiapan id={butirBuka.id} />}
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                         {(() => { const p = PIL[butirBuka.sendiri ? 'sendiri' : butirBuka.kategori]; return <span style={pilStyle(p.soft, p.ink)}>{p.label}</span>; })()}
+                        {labelMulaiUsia(butirBuka) && <span style={pilStyle('#EFE9FB', '#5E4590')}>{labelMulaiUsia(butirBuka)}</span>}
                         {dipicuAman(butirBuka, aman) && <span style={pilStyle('#F1EAFB', '#5B3F8C')}>{C.dariJawaban} di Rumah sekarang</span>}
                       </div>
                       {butirBuka.kenapa && (

@@ -354,7 +354,7 @@ export function PersiapanRumahRuang({ items, stageLabel, onTambah, sudah, kustom
                 <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '22px 16px 28px', display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {butirBuka ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                      {!butirBuka.sendiri && <IlustrasiPersiapan id={butirBuka.id} />}
+                      {!butirBuka.sendiri && <IlustrasiPersiapan id={butirBuka.id} judul={butirBuka.judul} />}
                       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                         {(() => { const p = PIL[butirBuka.sendiri ? 'sendiri' : butirBuka.kategori]; return <span style={pilStyle(p.soft, p.ink)}>{p.label}</span>; })()}
                         {labelMulaiUsia(butirBuka) && <span style={pilStyle('#EFE9FB', '#5E4590')}>{labelMulaiUsia(butirBuka)}</span>}

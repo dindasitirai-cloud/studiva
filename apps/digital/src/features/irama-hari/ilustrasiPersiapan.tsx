@@ -475,17 +475,6 @@ const TidurAman = () => (
     <circle cx={128} cy={104} r={11} fill={KULIT} /><path d="M120 104 h6 M131 104 h6" stroke={PLUM} strokeWidth={1.5} strokeLinecap="round" />
   </Ruang>
 );
-const AirMatang = () => (
-  <Ruang label="Ceret berisi air mendidih dan botol susu bayi di sebelahnya">
-    <rect x={40} y={128} width={280} height={10} rx={3} fill={KAYU} />
-    <path d="M92 128 Q86 82 128 78 Q170 82 164 128 Z" fill={BIRU_TUA} /><path d="M162 104 L190 86" stroke={BIRU_TUA} strokeWidth={8} strokeLinecap="round" />
-    <path d="M104 80 Q128 54 152 80" stroke={PLUM} strokeWidth={4} fill="none" />
-    <g stroke="#fff" strokeWidth={4} strokeLinecap="round" fill="none" opacity={0.9}><path d="M194 72 q-6 -8 0 -16 q6 -8 0 -16" /><path d="M208 76 q-6 -8 0 -16" /></g>
-    <rect x={236} y={78} width={34} height={50} rx={10} fill="#fff" stroke={BIRU} strokeWidth={3} />
-    <rect x={236} y={98} width={34} height={30} rx={8} fill="#F7F3EC" />
-    <rect x={240} y={68} width={26} height={12} rx={3} fill={PINK} /><path d="M246 68 Q253 50 260 68 Z" fill={MADU} />
-  </Ruang>
-);
 const BebasAsap = () => (
   <Ruang label="Pintu rumah dengan tanda dilarang merokok">
     <rect x={130} y={26} width={100} height={132} rx={6} fill={KAYU_TUA} /><rect x={140} y={36} width={80} height={122} rx={4} fill={KAYU} />
@@ -1300,20 +1289,6 @@ const Stopkontak = ({ x, y, tutup = false }: { x: number; y: number; tutup?: boo
   </g>
 );
 
-const LihatDariLantai = () => (
-  <Ruang label="Orang tua berbaring di lantai, melihat stopkontak dan kabel dari tinggi mata bayi">
-    <Stopkontak x={262} y={126} /><path d="M273 148 Q280 160 300 158 H340" stroke={PLUM} strokeWidth={3} fill="none" />
-    <g strokeLinecap="round">
-      <rect x={96} y={136} width={92} height={22} rx={10} fill={BIRU} />
-      <path d="M186 150 H236" stroke={PLUM} strokeWidth={10} />
-      <path d="M110 140 L94 128" stroke={KULIT} strokeWidth={7} />
-      <circle cx={80} cy={138} r={15} fill={KULIT} />
-      <path d="M66 132 Q72 118 88 124" stroke={PLUM} strokeWidth={5} fill="none" />
-    </g>
-    <path d="M92 134 L258 134" stroke={PLUM} strokeWidth={2} strokeDasharray="6 6" opacity={0.4} />
-    <BatasJangkau y={110} />
-  </Ruang>
-);
 const AreaAman = () => (
   <Ruang label="Area main lapang berbatas rak rendah dan pagar ringan, bayi merangkak di dalamnya">
     <Karpet x={60} y={160} w={240} h={22} warna={PINK} />
@@ -1574,7 +1549,7 @@ const ILUSTRASI: Record<string, React.FC> = {
   m1: PijakanWastafel, m2: KaitHanduk, m3: CerminMandi, m4: WadahMandi, m5: SabunLap, m6: MainanMandi, m7: SampahKecil, m9: BersihMandi,
   a1: RakBertingkat, a2: WadahKunci, a3: SudutSendiri, a4: AreaMasing, a5: WarnaMasing,
   // Phase 52 (bayi & batita)
-  s14: LihatDariLantai, s15: AreaAman, s16: KabelTirai, s17: LantaiLapang,
+  s15: AreaAman, s16: KabelTirai, s17: LantaiLapang,
   k18: AlasGerak, k19: CerminAlas, k20: MainanGantung, k21: RakPilihan, k22: KeranjangBuku, k23: BerdiriBerpegangan,
   k24: GambarRendah, k25: MainanDorong, k26: AlatPanjat,
   d14: MejaMakanRendah, d15: LaciPiring, d16: KeranjangDapur,
@@ -1586,7 +1561,6 @@ const ILUSTRASI: Record<string, React.FC> = {
 /** Daftar keamanan Phase 27 (tahap di bawah 3 thn, id x0…): dikenali lewat judulnya. */
 const ILUSTRASI_JUDUL: Record<string, React.FC> = {
   'Pastikan tempat tidur bayi aman: telentang, kasur keras, area kosong': TidurAman,
-  'Gunakan air matang untuk menyiapkan susu': AirMatang,
   'Jadikan rumah bebas asap rokok': BebasAsap,
   'Jangkar lemari, rak & TV ke dinding': JangkarTv,
   'Pasang gerbang di atas & bawah tangga': GerbangTangga,

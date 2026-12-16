@@ -55,6 +55,9 @@ const GAYA = `
 .rk-pr-kartu{width:auto;height:184px;padding:14px 12px!important}.rk-pr-kartu-judul{font-size:16px}.rk-pr-kartu-ikon{width:38px;height:38px}
 }
 @media (min-width:641px){.rk-ruang-layar{inset:auto;top:4vh;bottom:4vh;left:50%;width:440px;margin-left:-220px;border-radius:28px;box-shadow:0 24px 60px rgba(90,40,70,.3)}}
+.rk-pr-baris{transition:border-color .15s,box-shadow .15s}
+.rk-pr-baris:hover{border-color:#A9C3E6!important;box-shadow:0 4px 12px rgba(63,109,176,.16)!important}
+.rk-pr-baris:hover .rk-pr-baca{text-decoration:underline}
 @media (prefers-reduced-motion:reduce){.rk-ruang-layar,.rk-ruang-panel{animation:none}}
 `;
 
@@ -162,7 +165,7 @@ export function PersiapanRumahRuang({ items, stageLabel, onTambah, sudah, kustom
   const baris = (it: Butir, dariRuang: boolean) => {
     const p = PIL[it.sendiri ? 'sendiri' : it.kategori];
     return (
-      <div key={it.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 2, borderRadius: 16, background: '#F7FAFE', padding: '2px 4px 2px 0' }}>
+      <div key={it.id} className="rk-pr-baris" style={{ display: 'flex', alignItems: 'flex-start', gap: 2, borderRadius: 16, background: '#fff', border: '1.5px solid #DCE6F3', boxShadow: '0 2px 6px rgba(63,109,176,.08)', padding: '2px 4px 2px 0' }}>
         <button type="button" onClick={() => { if (!daftarAda.includes(it.judul)) onAturAda([...daftarAda, it.judul]); }} aria-label={`${C.sudahAda}: ${it.judul}`}
           style={{ width: 44, height: 52, flexShrink: 0, border: 'none', background: 'transparent', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
           <span style={{ width: 22, height: 22, boxSizing: 'border-box', borderRadius: 7, border: '2px solid #9FB3CF', background: '#fff' }} />
@@ -172,12 +175,18 @@ export function PersiapanRumahRuang({ items, stageLabel, onTambah, sudah, kustom
           style={{ width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 6px', border: 'none', background: 'transparent', textAlign: 'left', cursor: 'pointer', color: PLUM }}>
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
             <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 14, lineHeight: 1.35 }}>{it.judul}</span>
-            <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            {it.kenapa && (
+              <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 12.5, lineHeight: 1.45, color: TEKS2, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{it.kenapa}</span>
+            )}
+            <span style={{ display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center' }}>
               <span style={pilStyle(p.soft, p.ink)}>{p.label}</span>
               {dipicuAman(it, aman) && <span style={pilStyle('#F1EAFB', '#5B3F8C')}>{C.dariJawaban}</span>}
+              {!it.sendiri && <span className="rk-pr-baca" style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 12, color: '#3F6DB0' }}>{it.kenapa ? C.bacaPenjelasan : C.lihatDetail}</span>}
             </span>
           </span>
-          <ChevronRight size={18} strokeWidth={2.2} color={TEKS2} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <span aria-hidden="true" style={{ width: 30, height: 30, flexShrink: 0, borderRadius: 999, background: '#E6EEF9', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
+            <ChevronRight size={18} strokeWidth={2.6} color="#3F6DB0" />
+          </span>
         </button>
         {dariRuang && (
           <button type="button" onClick={() => keReminderSaja(it)} aria-label={`${C.keReminder}: ${it.judul}`}

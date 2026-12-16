@@ -390,7 +390,6 @@ export function tahapRumahLabel(usiaBulan: number | null): string { return TAHAP
 const PERSIAPAN: Record<TahapRumah, ItemPersiapan[]> = {
   bayi_diam: [
     { kategori: 'keamanan', judul: 'Pastikan tempat tidur bayi aman: telentang, kasur keras, area kosong', esensial: true },
-    { kategori: 'logistik', judul: 'Gunakan air matang untuk menyiapkan susu', esensial: true },
     { kategori: 'logistik', judul: 'Jadikan rumah bebas asap rokok', esensial: true, khasIndonesia: true },
   ],
   merangkak: [

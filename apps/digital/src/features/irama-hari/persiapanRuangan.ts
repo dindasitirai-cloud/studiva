@@ -421,10 +421,6 @@ const ITEM_TAMBAHAN: ItemPersiapanRuang[] = [
     cara: 'Sepakati bersama, misalnya mengetuk pintu dan menunggu jawaban, atau tanda di pintu yang berarti boleh masuk. Jelaskan dengan singkat dan konsisten.',
     sumber: 'montessori-child' },  // Phase 52: The Montessori Baby (Davies & Uzodike), Bab 4 "Menyiapkan Rumah" — bayi & batita awal.
   // Disesuaikan dengan pedoman tidur aman (AAP): kasur lantai baru mulai 12 bln.
-  { id: 's14', ruangan: 'seluruh', kategori: 'keamanan', esensial: false, usiaMin: 0, usiaMax: 23, judul: 'Berbaring di lantai, lihat rumah dari tinggi mata bayi',
-    kenapa: 'Dari lantai, kita melihat apa yang bayi lihat dan bisa ia raih: kabel, sudut tajam, atau benda kecil yang terlewat dari ketinggian orang dewasa.',
-    cara: 'Berbaring atau merangkak di tiap ruangan yang dipakai bayi. Singkirkan yang belum aman untuknya, lalu ulangi setiap kali ia bisa bergerak lebih jauh.',
-    sumber: 'montessori-baby' },
   { id: 's15', ruangan: 'seluruh', kategori: 'keamanan', esensial: true, usiaMin: 4, usiaMax: 23, judul: 'Satu area aman tempat bayi bebas menjelajah',
     kenapa: 'Di area yang semua isinya boleh disentuh, bayi bisa bergerak dan mencoba sendiri, dan kita tidak perlu terus berkata "jangan".',
     cara: 'Pilih satu area yang cukup luas. Batasi dengan perabot atau pagar ringan yang tidak menghalangi pandangan bayi. Isi dengan beberapa mainan di rak rendah, dan pastikan tidak ada yang berbahaya bila masuk mulut.',
@@ -574,6 +570,8 @@ export const COPY_PERSIAPAN = {
   ruangPetunjuk: 'Centang yang sudah ada, atau ketuk untuk penjelasan dan pilihan Reminder.',
   ruangKosong: 'Semua hal di sini sudah ada di Riwayat.',
   kenapa: 'KENAPA INI PENTING',
+  bacaPenjelasan: 'Baca penjelasan',
+  lihatDetail: 'Lihat detail',
   cara: 'CARA MENYIAPKANNYA',
   sudahAda: 'Sudah ada di rumah',
   keReminder: '+ Masukkan ke Reminder di Kelola',

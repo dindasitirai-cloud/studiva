@@ -10,6 +10,7 @@
 // INVARIANT: tanpa skor/angka progres; reversible. Copy DRAFT → review Psikolog Fitri.
 // =============================================================
 import React, { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLearningStrategies } from '../../context/LearningStrategiesContext';
 import { getJurnalHariRentang, simpanJurnalHari } from '../../lib/supabase/rekah';
 import { useCaraStore, SIAPA_LABEL, useParameterPenyesuaian, catatanPenyesuaianRingkas } from './kehidupanData';
@@ -43,6 +44,8 @@ const MOOD: { id: Rasa; label: string; ikon: React.ReactNode }[] = [
 ];
 
 const kunciNanti = (idAnak: string, senin: string) => `rekah_tinjau_nanti_${idAnak}_${senin}`;
+// Phase 46: jawaban "kapan paling dekat" per minggu (tersimpan di perangkat; ikut ke Jurnal bila dipilih).
+const kunciDekat = (idAnak: string, senin: string) => `rekah_tinjau_dekat_${idAnak}_${senin}`;
 
 export default function TinjauMingguKartu({ idAnak, nama, hariIni, tinjau, onCeritakanBerat, onKeKeluarga, onKeBekal, onKeIrama, mulaiLangsung, onBatal }: {
   idAnak: string; nama: string; hariIni: string; tinjau: TinjauStore;
@@ -62,6 +65,8 @@ export default function TinjauMingguKartu({ idAnak, nama, hariIni, tinjau, onCer
   const [rasa, setRasa] = useState<Rasa | null>(null);
   const [pilihan, setPilihan] = useState<Record<string, Keputusan>>({});
   const [catatan, setCatatan] = useState('');
+  const navigate = useNavigate();
+  const [dekat, setDekat] = useState(() => { try { return localStorage.getItem(kunciDekat(idAnak, senin)) ?? ''; } catch { return ''; } });
   const [keJurnal, setKeJurnal] = useState(true);
   const [nanti, setNanti] = useState<string | null>(() => { try { return localStorage.getItem(kunciNanti(idAnak, senin)); } catch { return null; } });
   const timer = useRef<number | null>(null);
@@ -82,7 +87,8 @@ export default function TinjauMingguKartu({ idAnak, nama, hariIni, tinjau, onCer
   };
 
   const kirim = async () => {
-    const tulisJurnal = keJurnal && catatan.trim().length > 0;
+    try { if (dekat.trim()) localStorage.setItem(kunciDekat(idAnak, senin), dekat.trim()); } catch { /* abaikan */ }
+    const tulisJurnal = keJurnal && (catatan.trim().length > 0 || dekat.trim().length > 0);
     tinjau.simpan({
       rasa,
       pilihan: kegiatan.map(k => ({ k, keputusan: kepDari(k), teksVersiRingan: kepDari(k) === 'ringan' ? versiRingan(k) : undefined })),
@@ -94,7 +100,7 @@ export default function TinjauMingguKartu({ idAnak, nama, hariIni, tinjau, onCer
       try {
         const ada = await getJurnalHariRentang(idAnak, [hariIni]);
         const lama = ada[hariIni];
-        const blok = `Tinjau minggu: ${catatan.trim()}`;
+        const blok = [dekat.trim() && `Paling dekat minggu ini: ${dekat.trim()}`, catatan.trim() && `Tinjau minggu: ${catatan.trim()}`].filter(Boolean).join('\n');
         await simpanJurnalHari(idAnak, hariIni, { cerita: lama?.cerita ? `${lama.cerita}\n\n${blok}` : blok, foto: lama?.foto ?? [] });
         tinjau.setJurnal('tersimpan');
       } catch {
@@ -288,6 +294,15 @@ export default function TinjauMingguKartu({ idAnak, nama, hariIni, tinjau, onCer
 
       {langkah === 3 && (
         <div className="jbp-pop mt-[22px]">
+          {/* Phase 46: pertanyaan reflektif kedekatan + tautan ke Bantu › Saya ingin… */}
+          <div className="mb-6 rounded-[22px] border-[1.5px] border-[#F2DDE7] bg-white px-[18px] py-4">
+            <label htmlFor="tinjau-dekat" className="block font-fredoka text-[20px] font-bold leading-snug text-pekat">Kapan minggu ini kamu merasa paling dekat dengan {nama}?</label>
+            <textarea id="tinjau-dekat" value={dekat} onChange={e => setDekat(e.target.value)} rows={2}
+              placeholder="Misalnya: saat memasak bersama hari Sabtu"
+              className="mt-3 block w-full resize-y rounded-[16px] border-[1.5px] border-[#F2DDE7] bg-[#FFFCF6] px-4 py-3 font-nunito text-[15px] font-semibold text-pekat placeholder:text-pekat/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-rekah/40" />
+            <button type="button" onClick={() => navigate('/dashboard/tier2/bantu?situasi=lebih_dekat')}
+              className="mt-2 inline-flex min-h-[40px] items-center font-nunito text-[14px] font-extrabold text-[#B23A73]">Ide untuk lebih dekat →</button>
+          </div>
           <div className="flex flex-wrap items-baseline gap-2.5">
             <div className="font-fredoka text-[24px] font-bold text-pekat">Ada yang ingin diingat?</div>
             <div className="font-nunito text-[14px] font-bold text-[#B48DA3]">boleh dilewati</div>

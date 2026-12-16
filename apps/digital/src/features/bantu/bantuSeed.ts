@@ -118,6 +118,18 @@ const SITUASI_DASAR: BantuSituasi[] = [
       kenapaSumber: null,
     },
   },
+  // Phase 46 — bagian "Saya ingin…" di hub Bantu (lihat SLUG_SAYA_INGIN di bantuKatalog.ts).
+  {
+    slug: 'lebih_dekat', label: 'Lebih dekat dengan anak', ringkas: 'Momen kecil yang mendekatkan, sesuai usianya', kategori: 'relasional', status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Yang paling terasa sekarang...', opsi: ['Waktu bersama sedikit', 'Anak jarang bercerita', 'Sering berselisih', 'Ingin saja lebih dekat'] }],
+    respons: {
+      validasi: 'Keinginan untuk lebih dekat sudah menjadi langkah pertama. Kedekatan tumbuh dari momen kecil yang berulang, bukan dari waktu yang panjang.',
+      langkah: ['Sediakan beberapa menit berduaan setiap hari, tanpa gawai.', 'Ikuti apa yang sedang ia minati.', 'Dengarkan sampai selesai sebelum menanggapi.', 'Ulangi momen kecil yang sama agar menjadi kebiasaan.'],
+      yangDiamati: 'Momen apa yang membuat kalian sama-sama tersenyum?',
+      kenapaSederhana: 'Anak merasa dekat saat ia diperhatikan sepenuhnya, walau sebentar.',
+      kenapaSumber: null,
+    },
+  },
   // Situasi dari apendiks The Montessori Child (3–6 tahun) — lihat bantuMontessori36.ts.
   ...BANTU_MONTESSORI_36,
   {

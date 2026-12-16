@@ -11,7 +11,7 @@
 // SEMUA copy DRAFT → tinjauan Psikolog Fitri Effendy.
 // =============================================================
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { LABEL_PERAN } from '../../types/anak';
 import { Baby, Users2, Home, Plus, Sparkles, X, ChevronDown, Pencil, Leaf, Trash2, Heart, CheckCircle2, Check, Utensils, Shield } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -1222,7 +1222,9 @@ export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwa
   useEffect(() => { if (konteksAwal) onKonteksAwalDipakai?.(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // Phase 38: tiga tab di dalam Kehidupan Keluarga — Anak, Caregiver (satu kartu per orang), Rumah.
   type SubTab = 'anak' | 'caregiver' | 'rumah';
-  const [sub, setSub] = useState<SubTab>('anak');
+  // Phase 46: tautan ?bagian=caregiver|rumah (mis. dari Bantu › Saya ingin…) membuka tab itu.
+  const [searchParams] = useSearchParams();
+  const [sub, setSub] = useState<SubTab>(() => { const b = searchParams.get('bagian'); return b === 'caregiver' || b === 'rumah' ? b : 'anak'; });
   // Pop-up peta: pertanyaan satu per satu untuk kelompok yang dipilih.
   const [popup, setPopup] = useState<{ judul: string; daftar: LangkahPeta[] } | null>(null);
 

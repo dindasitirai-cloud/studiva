@@ -223,4 +223,39 @@ export const VARIAN_USIA_BANTU: Record<string, BantuVarianUsia[]> = {
       yangDiamati: 'Kapan biasanya rasa lelah itu memuncak, dan siapa yang bisa membantumu di jam itu?',
     },
   ],
+
+  // Phase 46: "Saya ingin… lebih dekat dengan anak" (The Montessori Child — "Memupuk kedekatan").
+  lebih_dekat: [
+    {
+      kelompok: BAYI,
+      langkah: [
+        'Tatap mata dan ajak bicara saat menyusui, mengganti popok, atau mandi.',
+        'Tanggapi celoteh dan senyumnya, lalu tunggu ia membalas.',
+        'Simpan gawai saat menyusui atau menidurkan.',
+        'Nyanyikan lagu yang sama setiap menjelang tidur.',
+      ],
+      yangDiamati: 'Saat apa ia paling sering menatap dan tersenyum padamu?',
+    },
+    {
+      kelompok: BATITA,
+      langkah: [
+        'Duduk di lantai dan ikuti permainannya beberapa menit tanpa mengarahkan.',
+        'Makan bersama tanpa gawai.',
+        'Ajak ikut kegiatanmu, seperti memasak atau menyiram tanaman, sambil mengobrol.',
+        'Nyalakan musik dan menari bersama.',
+      ],
+      yangDiamati: 'Kegiatan apa yang membuatnya paling lama bertahan di dekatmu?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      langkah: [
+        'Sediakan waktu berduaan 10–15 menit, ia yang memilih kegiatannya.',
+        'Dengarkan ceritanya sampai selesai, tanpa langsung menasihati.',
+        'Tunjukkan minat pada hal yang ia sukai.',
+        'Ngobrol saat di perjalanan atau saat memasak bersama.',
+        'Berkelakar bersama, karena tawa mendekatkan.',
+      ],
+      yangDiamati: 'Apakah ia lebih sering bercerita setelah ada waktu berduaan?',
+    },
+  ],
 };

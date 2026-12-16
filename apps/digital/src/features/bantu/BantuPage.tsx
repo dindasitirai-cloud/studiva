@@ -23,7 +23,8 @@ import { dispatchRekahError } from '../../utils/rekahApiError';
 import {
   adaSinyalBahaya, RUJUKAN_KESELAMATAN,
 } from './bantuSeed';
-import { useBantuKatalog, opsiMemicuB5, cocokUsiaBantu, responsUntukUsia } from './bantuKatalog'; // katalog admin (025) → fallback seed
+import { useBantuKatalog, opsiMemicuB5, cocokUsiaBantu, responsUntukUsia, termasukSayaIngin } from './bantuKatalog';
+import { useNavigate, useSearchParams } from 'react-router-dom'; // katalog admin (025) → fallback seed
 import type { BantuSituasi } from './bantuSeed';
 
 type Layar = 'hub' | 'clarify' | 'guide' | 'safety';
@@ -76,6 +77,34 @@ function tulisTersimpan(idAnak: string, list: Tersimpan[]) {
 }
 function tanggalPendek(iso: string): string {
   try { return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' }); } catch { return ''; }
+}
+
+// Phase 46 — kartu di bagian "Saya ingin…". Tanpa onClick = topik yang kontennya menyusul.
+const WARNA_INGIN = {
+  pink: { tile: '#FCE3EE', ink: '#C6407F', chip: '#9E3A6E' },
+  hijau: { tile: '#E7F2E4', ink: '#4F7A48', chip: '#3F6A39' },
+  ungu: { tile: '#EFE9FB', ink: '#7A5CA6', chip: '#5E4590' },
+  kuning: { tile: '#FBF0D8', ink: '#9A6A12', chip: '#7D560E' },
+} as const;
+function KartuIngin({ judul, ringkas, chip, warna, onClick }: {
+  judul: string; ringkas?: string; chip: string; warna: keyof typeof WARNA_INGIN; onClick?: () => void;
+}) {
+  const w = WARNA_INGIN[warna];
+  const isi = (
+    <>
+      <span aria-hidden className="h-[38px] w-[38px] flex-none rounded-xl" style={{ background: w.tile, boxShadow: `inset 0 0 0 2px ${w.ink}22` }} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="font-fredoka text-[16px] font-semibold leading-snug" style={{ color: '#6E3B57' }}>{judul}</span>
+        {ringkas && <span className="font-nunito text-[12.5px] font-semibold leading-snug" style={{ color: '#5E7A58' }}>{ringkas}</span>}
+      </span>
+      <span className="flex-none rounded-full px-2.5 py-0.5 font-nunito text-[11px] font-extrabold" style={{ background: onClick ? w.tile : '#F1EEF3', color: onClick ? w.chip : '#6F6070' }}>{chip}</span>
+    </>
+  );
+  const kelas = 'flex min-h-[64px] w-full items-center gap-3 rounded-[18px] bg-white px-3.5 py-3 text-left';
+  const bayang = { boxShadow: '0 18px 40px -34px rgba(60,90,50,.5)' };
+  return onClick
+    ? <button type="button" onClick={onClick} className={`${kelas} transition hover:-translate-y-[2px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2`} style={{ ...bayang, outlineColor: w.ink }}>{isi}</button>
+    : <div className={kelas} style={{ ...bayang, opacity: 0.85 }} aria-label={`${judul}, segera hadir`}>{isi}</div>;
 }
 
 export default function BantuPage() {
@@ -146,9 +175,20 @@ export default function BantuPage() {
   // Waktu awal yang paling masuk akal untuk situasinya; orang tua tetap bisa mengganti.
   useEffect(() => {
     if (!pilih) return;
-    setSlotPlanner(pilih.slug === 'sulit_tidur' ? 'malam' : pilih.slug === 'tidak_mau_makan' || pilih.slug === 'dapur_berantakan' ? 'siang' : 'pagi');
+    setSlotPlanner(pilih.slug === 'sulit_tidur' ? 'malam' : pilih.slug === 'lebih_dekat' ? 'siang' : pilih.slug === 'tidak_mau_makan' || pilih.slug === 'dapur_berantakan' ? 'siang' : 'pagi');
     setRutinPlanner(false);
   }, [pilih]);
+
+  // Phase 46: tautan langsung ke satu panduan (mis. dari Beranda atau Tinjau Minggu): ?situasi=<slug>.
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const slugAwal = searchParams.get('situasi');
+  useEffect(() => {
+    if (!slugAwal) return;
+    const s = BANTU_SITUASI.find(x => x.slug === slugAwal);
+    if (s) keGuideAtauClarify(s);
+    setSearchParams(p => { p.delete('situasi'); return p; }, { replace: true });
+  }, [slugAwal, BANTU_SITUASI]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const keHub = () => { setLayar('hub'); setWhyOpen(false); setToast(null); setCoba('tawar'); setSavedTick(t => t + 1); };
 
@@ -237,7 +277,9 @@ export default function BantuPage() {
   const inputCls = 'w-full rounded-2xl border bg-white px-3.5 py-2.5 font-nunito text-[13.5px] focus:outline-none focus:ring-2 focus:ring-langit';
 
   // Hanya situasi yang sesuai usia anak aktif (situasi tanpa rentang usia tampil untuk semua).
-  const situasiTampil = BANTU_SITUASI.filter(s => s.kategori !== 'meta' && cocokUsiaBantu(s, usiaBulan));
+  const situasiTampil = BANTU_SITUASI.filter(s => s.kategori !== 'meta' && !termasukSayaIngin(s) && cocokUsiaBantu(s, usiaBulan));
+  // Phase 46: bagian "Saya ingin…" — keinginan, bukan masalah.
+  const sayaIngin = BANTU_SITUASI.filter(s => termasukSayaIngin(s) && cocokUsiaBantu(s, usiaBulan));
   const waHref = `https://wa.me/${NOMOR_WA_KONSELING}?text=${encodeURIComponent(PESAN_WA_KONSELING)}`;
   const sneakPeek = threadsTampil.slice(0, 2);
 
@@ -310,12 +352,13 @@ export default function BantuPage() {
             <Dot c="#F06BA8" s={8} /><span className="font-nunito text-[11.5px] font-extrabold uppercase" style={{ letterSpacing: '1px', color: '#B4477F' }}>Ruang Dukungan</span>
           </span>
           <h1 className="mt-2 font-shantell font-bold leading-none" style={{ fontSize: 52, color: '#6E3B57' }}>Bantu</h1>
-          <p className="mt-2 font-nunito text-[17px] font-semibold" style={{ color: '#7A4A64' }}>Dukungan saat kamu membutuhkannya. Kami ada di sini.</p>
+          <p className="mt-2 font-nunito text-[17px] font-semibold" style={{ color: '#7A4A64' }}>Dukungan saat kamu membutuhkannya, dan ide saat kamu ingin tumbuh.</p>
         </div>
       </div>
 
       {/* Body dua kolom */}
       <div className="mt-6 grid grid-cols-1 items-start gap-[22px] md:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="space-y-[22px]">
         {/* Kiri — Apa yang sedang terjadi? */}
         <section className="relative overflow-hidden rounded-[28px] px-[26px] py-6" style={{ background: 'linear-gradient(150deg,#F7E9FA,#FBEFF7 55%,#FDF3F8)' }}>
           <div className="pointer-events-none absolute -right-1.5 top-2.5" style={{ opacity: 0.35 }}><Sprig cfg={{ type: 'fivepetal', bloom: '#C9B8F0', bloom2: '#EFE9FD', stem: '#A7C63E', stemDark: '#8FB84A', leaf: '#A7C63E' }} w={54} h={80} /></div>
@@ -347,6 +390,21 @@ export default function BantuPage() {
           </div>
 
         </section>
+
+        {/* Phase 46 — Saya ingin…: ide untuk tumbuh bersama, bukan karena ada masalah. */}
+        <section aria-labelledby="judul-saya-ingin" className="rounded-[28px] px-[22px] py-6 sm:px-[26px]" style={{ background: 'linear-gradient(150deg,#EEF6EA,#F5FAF2 55%,#FBFDF9)' }}>
+          <h2 id="judul-saya-ingin" className="font-fredoka text-[25px] font-semibold" style={{ color: '#3F6A39' }}>Saya ingin…</h2>
+          <p className="mt-1 font-nunito text-[14px] font-semibold" style={{ color: '#5E7A58' }}>Ide untuk tumbuh bersama, kapan saja.</p>
+          <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+            {sayaIngin.map(s => (
+              <KartuIngin key={s.slug} judul={s.label} ringkas={s.ringkas} chip="Panduan" warna="pink" onClick={() => keGuideAtauClarify(s)} />
+            ))}
+            <KartuIngin judul="Membangun kepercayaan" ringkas="Agar anak percaya diri dan percaya padamu" chip="Segera" warna="hijau" />
+            <KartuIngin judul="Menjadi contoh untuk anak" ringkas="Kebiasaan orang dewasa yang ditiru anak" chip="Di Kelola" warna="ungu" onClick={() => navigate('/dashboard/tier2/kelola?tab=keluarga&bagian=caregiver')} />
+            <KartuIngin judul="Membuat kesepakatan di rumah" ringkas="Aturan kecil yang semua tahu" chip="Di Kelola" warna="kuning" onClick={() => navigate('/dashboard/tier2/kelola?tab=keluarga&bagian=rumah')} />
+          </div>
+        </section>
+        </div>
 
         {/* Kanan — rail */}
         <div className="space-y-5">

@@ -77,3 +77,10 @@ export function responsUntukUsia(s: BantuSituasi, usiaBulan: number | null): Ban
   if (!v) return s.respons;
   return { ...s.respons, validasi: v.validasi || s.respons.validasi, langkah: v.langkah, yangDiamati: v.yangDiamati || s.respons.yangDiamati };
 }
+
+/**
+ * Phase 46 — situasi yang tampil di bagian "Saya ingin…" (keinginan, bukan masalah).
+ * Berdasarkan slug agar ikut berlaku untuk baris yang tayang dari tabel bantu_situasi.
+ */
+export const SLUG_SAYA_INGIN: readonly string[] = ['lebih_dekat'];
+export const termasukSayaIngin = (s: { slug: string }): boolean => SLUG_SAYA_INGIN.includes(s.slug);

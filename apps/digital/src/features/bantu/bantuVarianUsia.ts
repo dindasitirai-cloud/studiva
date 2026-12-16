@@ -298,6 +298,87 @@ export const VARIAN_USIA_BANTU: Record<string, BantuVarianUsia[]> = {
       yangDiamati: 'Apakah ia lebih sering berkata "Aku coba sendiri"?',
     },
   ],
+
+  // Phase 49d: "Saya ingin… anak lebih mandiri".
+  lebih_mandiri: [
+    {
+      kelompok: ['b03'],
+      validasi: 'Di minggu-minggu pertama, kemandirian dimulai dari rasa aman dan ruang untuk bergerak. Peran kita memberi keduanya.',
+      langkah: [
+        'Saat bayi asyik menatap wajah, cahaya, atau mainan gantung, jangan disela. Cukup temani di dekatnya.',
+        'Saat tummy time, biarkan ia berusaha mengangkat kepalanya sendiri, sambil kamu menemani di depannya.',
+        'Pilih pakaian yang leluasa agar tangan dan kakinya bebas bergerak.',
+        'Tanggapi tangisnya dengan konsisten, karena rasa aman menjadi dasar keberanian mencoba nanti.',
+      ],
+      nilaiLangkah: [null, 'Kemandirian', null, null],
+      yangDiamati: 'Apa yang paling lama ia tatap atau gerakkan saat dibiarkan?',
+    },
+    {
+      kelompok: ['b36', 'b69', 'b912'],
+      validasi: 'Sejak bayi, anak sudah ingin melakukan sendiri: meraih, menggenggam, berguling. Peran kita memberi ruang dan waktu.',
+      langkah: [
+        'Beri waktu ia meraih, menggenggam, atau berguling sendiri sebelum dibantu.',
+        'Letakkan mainan sedikit di luar jangkauannya agar ia berusaha meraihnya.',
+        'Saat ia asyik dengan mainannya, jangan disela. Cukup temani di dekatnya.',
+        'Siapkan lantai yang luas dan aman, serta pakaian yang leluasa untuk bergerak.',
+      ],
+      nilaiLangkah: ['Kemandirian', 'Kemandirian', null, null],
+      yangDiamati: 'Gerakan apa yang ia ulang-ulang sampai berhasil?',
+    },
+    {
+      kelompok: BATITA,
+      langkah: [
+        'Kalau sesuatu terasa sulit, kerjakan bersama dulu. Kali berikutnya, bantu langkah pertamanya saja.',
+        'Pecah kegiatan jadi langkah kecil, misalnya memakai celana: masukkan satu kaki, lalu kaki lainnya, lalu tarik ke atas.',
+        'Jadikan tugasnya seru dan ikuti minatnya, misalnya menyiram tanaman dengan teko kecil.',
+        'Beri waktu bermain sendiri, sementara kamu mengerjakan hal lain di ruangan yang sama.',
+        'Siapkan rumah agar ia bisa sendiri, seperti pijakan kaki di wastafel dan gantungan baju yang rendah.',
+      ],
+      nilaiLangkah: ['Kemandirian', 'Kemandirian', 'Tanggung Jawab', 'Kemandirian', null],
+      yangDiamati: 'Langkah mana yang sudah bisa ia lakukan tanpa bantuan?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      langkah: [
+        'Pilih tugas sesuai usianya dan beri penopang, lalu kurangi bantuan sedikit demi sedikit.',
+        'Ajak menyusun rencana: "Menurutmu, apa saja yang perlu kita siapkan untuk besok?"',
+        'Libatkan dalam pekerjaan rumah yang nyata, seperti menyiapkan meja atau melipat baju.',
+        'Kalau pilihannya aman, biarkan ia merasakan akibatnya tanpa kita selamatkan, lalu bicarakan bersama.',
+        'Perpanjang waktu bermain sendiri: kamu ke ruangan sebelah sebentar, lalu kembali.',
+      ],
+      nilaiLangkah: ['Kemandirian', 'Kemandirian', 'Tanggung Jawab', 'Tanggung Jawab', 'Kemandirian'],
+      yangDiamati: 'Apa yang sekarang ia kerjakan sendiri yang dulu masih dibantu?',
+    },
+  ],
+
+  // Phase 49d: situasi "Anak minta dibantu terus" (18 bln–6 thn).
+  minta_dibantu: [
+    {
+      kelompok: ['t1824', 'u23'],
+      langkah: [
+        'Amati dulu apa yang menghalanginya, lalu singkirkan, misalnya celana terlalu sempit atau gelas terlalu tinggi.',
+        'Kerjakan bersama dulu, lalu serahkan langkah terakhirnya: "Ibu bantu masukkan kakinya, kamu yang tarik ke atas."',
+        'Kalau pagi terasa buru-buru, sisihkan waktu lebih supaya ia sempat mencoba sendiri.',
+        'Kalau ia sedang lelah atau ada perubahan di rumah, mungkin ia sedang ingin dekat. Peluk dan temani dulu.',
+        'Tawarkan pilihan kecil agar ia merasa punya kendali: "Mau pakai baju merah atau biru?"',
+      ],
+      nilaiLangkah: ['Kemandirian', 'Kemandirian', null, null, 'Kemandirian'],
+      yangDiamati: 'Langkah mana yang mau ia coba saat bantuannya dikurangi sedikit?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      langkah: [
+        'Amati dulu apa yang menghalanginya, lalu singkirkan bersama.',
+        'Tawarkan bantuan sedikit saja: "Ayah bantu yang ini, selanjutnya kamu lanjutkan sendiri."',
+        'Kalau pagi terasa buru-buru, tata ulang rutinitas supaya ada waktu lebih, misalnya menyiapkan baju sejak malam.',
+        'Kalau ia sedang lelah atau ada perubahan di rumah, mungkin ia sedang ingin dekat. Penuhi dulu kebutuhan itu.',
+        'Beri kendali atas hal kecil: "Menurutmu, bagaimana kita bisa selesai bersiap lebih cepat?"',
+        'Ajari cara minta tolong dengan tenang: "Bisa bantu aku yang ini?"',
+      ],
+      nilaiLangkah: ['Kemandirian', 'Kemandirian', null, null, 'Kemandirian', 'Kemandirian'],
+      yangDiamati: 'Kapan ia paling sering minta dibantu, dan apa yang terjadi sebelumnya?',
+    },
+  ],
 };
 
 /**
@@ -310,4 +391,15 @@ export const KEBIASAAN_TERKAIT_BANTU: Record<string, Record<string, string[]>> =
     Keberanian: ['kb-010', 'kb-015', 'kb-026', 'kb-044', 'kb-051', 'kb-057', 'sit-4'],
     Kemandirian: ['kb-018', 'kbd-msiang-1', 'kb-022', 'kb-030', 'kb-034', 'mom-pulang-2', 'mom-bersiap-besok-1', 'kb-050', 'kb-056', 'kbd-mandi-1'],
   },
+  // Phase 49d
+  lebih_mandiri: {
+    Kemandirian: ['kb-010', 'kb-015', 'kb-018', 'kbm-009', 'kbm-008', 'kbm-011', 'kbm-006', 'kbm-007'],
+    'Tanggung Jawab': ['kb-022', 'kb-029', 'kb-039', 'kb-052', 'kbm-012', 'kbd-mmalam-1'],
+  },
+  minta_dibantu: {
+    Kemandirian: ['kbm-010', 'kbm-009', 'kbm-006', 'kbm-011'],
+  },
 };
+
+/** Phase 49d — berapa Kebiasaan Baik per nilai yang ditampilkan di panduan (bawaan 1). */
+export const JUMLAH_KEBIASAAN_TERKAIT: Record<string, number> = { lebih_mandiri: 2, minta_dibantu: 2 };

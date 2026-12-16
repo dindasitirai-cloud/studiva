@@ -24,7 +24,7 @@ import {
   adaSinyalBahaya, RUJUKAN_KESELAMATAN,
 } from './bantuSeed';
 import { useBantuKatalog, opsiMemicuB5, cocokUsiaBantu, responsUntukUsia, termasukSayaIngin, nilaiLangkahDari } from './bantuKatalog';
-import { KEBIASAAN_TERKAIT_BANTU } from './bantuVarianUsia';
+import { KEBIASAAN_TERKAIT_BANTU, JUMLAH_KEBIASAAN_TERKAIT } from './bantuVarianUsia';
 import { useIramaKatalog } from '../irama-hari/iramaKatalog';
 import { tambahKebiasaanKePapan } from '../irama-hari/dayPlanData';
 import { cocokKelompokUsia } from '../../lib/kelompokUsia';
@@ -90,6 +90,7 @@ const WARNA_INGIN = {
   ungu: { tile: '#EFE9FB', ink: '#7A5CA6', chip: '#5E4590' },
   kuning: { tile: '#FBF0D8', ink: '#9A6A12', chip: '#7D560E' },
   biru: { tile: '#E3EEFC', ink: '#2F5BB7', chip: '#244A99' },
+  jingga: { tile: '#FDE8DC', ink: '#C25E2E', chip: '#9C4A22' },
 } as const;
 function KartuIngin({ judul, ringkas, chip, warna, onClick }: {
   judul: string; ringkas?: string; chip: string; warna: keyof typeof WARNA_INGIN; onClick?: () => void;
@@ -408,7 +409,7 @@ export default function BantuPage() {
           <p className="mt-1 font-nunito text-[14px] font-semibold" style={{ color: '#5E7A58' }}>Ide untuk tumbuh bersama, kapan saja.</p>
           <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {sayaIngin.map(s => (
-              <KartuIngin key={s.slug} judul={s.label} ringkas={s.ringkas} chip="Panduan" warna={s.slug === 'membangun_kepercayaan' ? 'hijau' : 'pink'} onClick={() => keGuideAtauClarify(s)} />
+              <KartuIngin key={s.slug} judul={s.label} ringkas={s.ringkas} chip="Panduan" warna={s.slug === 'membangun_kepercayaan' ? 'hijau' : s.slug === 'lebih_mandiri' ? 'jingga' : 'pink'} onClick={() => keGuideAtauClarify(s)} />
             ))}
             <KartuIngin judul="Lebih memahami anak" ringkas="Amati 5 menit tanpa menilai, sesuai usianya" chip="Di Jurnal" warna="biru" onClick={() => navigate('/dashboard/tier2/kelola?tab=jurnal&amati=1')} />
             <KartuIngin judul="Menjadi contoh untuk anak" ringkas="Kebiasaan orang dewasa yang ditiru anak" chip="Di Kelola" warna="ungu" onClick={() => navigate('/dashboard/tier2/kelola?tab=keluarga&bagian=caregiver')} />
@@ -610,13 +611,18 @@ export default function BantuPage() {
     const kebTerkait: { id: string; judul: string; nilai: NilaiAkar }[] = [];
     if (peta) {
       const dipakai = new Set<string>();
-      const urutNilai = Object.keys(peta).sort((a, b) => Number(!(jawabanClarify ?? '').includes(b === 'Keberanian' ? 'berani' : 'mandiri')) - Number(!(jawabanClarify ?? '').includes(a === 'Keberanian' ? 'berani' : 'mandiri')));
+      // Kata di jawaban awal yang mendahulukan nilai tertentu.
+      const KATA_NILAI: Record<string, string> = { Keberanian: 'berani', Kemandirian: 'mandiri', 'Tanggung Jawab': 'rumah' };
+      const cocokJawab = (n: string) => (jawabanClarify ?? '').toLowerCase().includes(KATA_NILAI[n] ?? '\u0000');
+      const urutNilai = Object.keys(peta).sort((a, b) => Number(!cocokJawab(a)) - Number(!cocokJawab(b)));
+      const maks = JUMLAH_KEBIASAAN_TERKAIT[pilih.slug] ?? 1;
       for (const nilai of urutNilai) {
         // Yang paling spesifik untuk usia anak (rentang tersempit) didahulukan; seri → urutan daftar.
-        const k = peta[nilai].map(id => katalogIrama.kebiasaan.find(x => x.id === id && x.status !== 'diarsipkan'))
+        const calon = peta[nilai].map(id => katalogIrama.kebiasaan.find(x => x.id === id && x.status !== 'diarsipkan'))
           .filter((x): x is NonNullable<typeof x> => !!x && !dipakai.has(x.id) && cocokKelompokUsia(usiaBulan, x.kelompok_usia, x.usia_min_bulan, x.usia_max_bulan))
-          .sort((a, b) => (a.usia_max_bulan - a.usia_min_bulan) - (b.usia_max_bulan - b.usia_min_bulan))[0];
-        if (k) { dipakai.add(k.id); kebTerkait.push({ id: k.id, judul: k.judul, nilai: nilai as NilaiAkar }); }
+          .sort((a, b) => (a.usia_max_bulan - a.usia_min_bulan) - (b.usia_max_bulan - b.usia_min_bulan))
+          .slice(0, maks);
+        calon.forEach(k => { dipakai.add(k.id); kebTerkait.push({ id: k.id, judul: k.judul, nilai: nilai as NilaiAkar }); });
       }
     }
     const tanam = { stem: '#8FB84A', stemDark: '#6F9E3F', leaf: '#A7C63E', leaf2: '#8FB84A' };

@@ -144,6 +144,37 @@ const SITUASI_DASAR: BantuSituasi[] = [
       kenapaSumber: null,
     },
   },
+  // Phase 49d — The Montessori Child, "Memupuk kemandirian" (hlm. 68–70) & "Cara mendorong kemandirian" (hlm. 203–204).
+  {
+    slug: 'lebih_mandiri', label: 'Anak lebih mandiri', ringkas: 'Beri ruang mencoba sendiri, sesuai usianya', kategori: 'relasional', status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Yang paling ingin kamu tumbuhkan...', opsi: ['Merawat diri sendiri', 'Bermain sendiri', 'Membantu di rumah', 'Berpikir dan memutuskan sendiri'] }],
+    respons: {
+      validasi: 'Anak ingin bisa melakukan sendiri. Peran kita menyiapkan jalannya, bukan mengerjakannya untuknya.',
+      langkah: ['Singkirkan hal yang menghalanginya, termasuk kebiasaan kita yang terlalu cepat menolong.', 'Kalau sesuatu terasa sulit, kerjakan bersama dulu, lalu kurangi bantuan sedikit demi sedikit.', 'Pecah kegiatan jadi langkah kecil yang bisa ia kuasai.', 'Beri waktu lebih, karena anak bekerja lebih pelan dari kita.'],
+      nilaiLangkah: [null, 'Kemandirian', 'Kemandirian', null],
+      yangDiamati: 'Apa yang sekarang ia kerjakan sendiri yang dulu masih dibantu?',
+      kenapaSederhana: 'Makin kita memaksa, makin anak melawan. Saat hambatannya disingkirkan dan tugasnya sesuai usia, anak terdorong dari dalam dirinya untuk melakukannya sendiri.',
+      kenapaSumber: null,
+    },
+  },
+  {
+    slug: 'minta_dibantu', label: 'Anak minta dibantu terus', ringkas: '"Ayah saja. Aku tidak bisa!"', kategori: 'perilaku_anak', usiaMinBulan: 18, usiaMaxBulan: 71, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Biasanya kapan ia minta dibantu?', opsi: ['Saat buru-buru di pagi hari', 'Saat tugasnya terasa sulit', 'Saat lelah atau ada perubahan di rumah', 'Hampir sepanjang hari'] }],
+    respons: {
+      validasi: 'Saat anak berkata "Aku tidak bisa", sering ada alasan di baliknya: ada yang menghalanginya, ia sedang diburu waktu, atau ia sedang ingin dekat denganmu.',
+      langkah: [
+        'Amati dulu apa yang menghalanginya, lalu singkirkan, misalnya baju terlalu sempit atau barang terlalu tinggi.',
+        'Tawarkan bantuan sedikit saja: "Ayah bantu yang ini, selanjutnya kamu lanjutkan sendiri."',
+        'Kalau pagi terasa buru-buru, sisihkan waktu lebih supaya ia sempat melakukannya sendiri.',
+        'Kalau ia sedang lelah atau ada perubahan di rumah, mungkin ia sedang ingin dekat. Penuhi dulu kebutuhan itu.',
+        'Beri ia kendali atas hal kecil, dan ajari cara minta tolong dengan tenang: "Bisa bantu aku yang ini?"',
+      ],
+      nilaiLangkah: ['Kemandirian', 'Kemandirian', null, null, 'Kemandirian'],
+      yangDiamati: 'Kapan ia paling sering minta dibantu, dan apa yang terjadi sebelumnya?',
+      kenapaSederhana: 'Anak lebih mau mencoba saat hambatannya disingkirkan dan ia merasa punya kendali. Kita tidak perlu pasrah mengerjakan semuanya, dan tidak perlu memaksa.',
+      kenapaSumber: null,
+    },
+  },
   // Situasi dari apendiks The Montessori Child (3–6 tahun) — lihat bantuMontessori36.ts.
   ...BANTU_MONTESSORI_36,
   {

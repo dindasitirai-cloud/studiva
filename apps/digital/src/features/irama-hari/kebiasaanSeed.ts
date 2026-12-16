@@ -172,6 +172,8 @@ export const SUMBER_KEBIASAAN: Record<string, KunciSumber[]> = {
   'kbm-001': ['tanya', 'montessoriChild'], 'kbm-002': ['dialogik'], 'kbm-003': ['pujianProses'],
   'kbm-004': ['montessoriChild', 'tanya'], 'kbm-005': ['kenangan', 'sejarahKeluarga'], 'kbm-006': ['otonomi'],
   'kbm-007': ['montessoriChild'],
+  'kbm-008': ['montessoriChild'], 'kbm-009': ['otonomi', 'montessoriChild'], 'kbm-010': ['montessoriChild'],
+  'kbm-011': ['otonomi', 'montessoriChild'], 'kbm-012': ['montessoriChild'],
 };
 
 export function sumberUntuk(id: string): string {
@@ -209,6 +211,12 @@ const BAWAAN: Baris[] = [
   { id: 'kbm-005', judul: 'Cerita masa kecil Ayah dan Ibu', deskripsi: 'Ceritakan masa kecil Ayah atau Ibu, atau kisah kakek dan nenek. Anak mengenal asal-usulnya dan belajar bercerita.', nilai: ['Cinta Ilmu', 'Kasih Sayang'], kategori: 'rutin', template_key: 'tidur', kapan: null, urutan: 50 },
   { id: 'kbm-006', judul: 'Tanya dulu: "Mau dibantu?"', deskripsi: 'Saat anak kesulitan, tunggu sejenak. Tawarkan bantuan sekecil mungkin, lalu biarkan ia melanjutkan sendiri.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat anak kesulitan', urutan: 30 },
   { id: 'kbm-007', judul: 'Tunjukkan pelan, tanpa kata', deskripsi: 'Saat mengajari hal baru, peragakan gerakannya pelan-pelan sambil diam, baru bicara setelahnya. Anak bisa fokus pada tangan kita.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat mengajari hal baru', urutan: 30 },
+  // Phase 49c — "Cara mendorong kemandirian" (hlm. 203–204). DRAFT, review Fitri.
+  { id: 'kbm-008', judul: 'Beri waktu anak bermain sendiri', deskripsi: 'Biarkan anak memimpin permainannya. Awalnya kita mengerjakan hal lain di ruangan yang sama, lalu lama-lama bisa ke ruangan sebelah sebentar dan kembali lagi.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat anak asyik bermain', urutan: 30 },
+  { id: 'kbm-009', judul: 'Bantu di awal, lalu biarkan ia melanjutkan', deskripsi: 'Kalau sesuatu terasa sulit, kerjakan bersama dulu. Kali berikutnya, bantu langkah pertamanya saja, lalu biarkan ia melanjutkan sendiri.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat anak belajar hal yang sulit', urutan: 30 },
+  { id: 'kbm-010', judul: 'Cari tahu kenapa anak bilang "tidak bisa"', deskripsi: 'Sebelum mengambil alih, cari tahu apa yang menghalanginya, misalnya baju terlalu sempit atau gantungan terlalu tinggi, lalu singkirkan.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat anak bilang "tidak bisa"', urutan: 30 },
+  { id: 'kbm-011', judul: 'Ajak anak mencari caranya sendiri', deskripsi: 'Beri anak kendali atas hal kecil dengan bertanya, "Menurutmu bagaimana supaya kita sampai tepat waktu?" Dengarkan idenya dulu.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat menyusun rencana bersama', urutan: 30 },
+  { id: 'kbm-012', judul: 'Biarkan ia merasakan akibat yang wajar', deskripsi: 'Kalau pilihannya aman, biarkan anak merasakan akibatnya tanpa kita selamatkan. Misalnya lupa membawa mainan, jadi tidak bisa memainkannya di rumah nenek.', nilai: ['Tanggung Jawab'], kategori: 'situasional', template_key: null, kapan: 'saat anak memilih sendiri', urutan: 30 },
 ];
 
 /**
@@ -239,6 +247,11 @@ export const KELOMPOK_BAWAAN: Record<string, string[]> = {
   'kbm-005': DARI('u23'),       // cerita masa kecil ayah dan ibu
   'kbm-006': DARI('t1218'),     // tanya dulu "mau dibantu?"
   'kbm-007': DARI('t1218'),     // tunjukkan pelan, tanpa kata
+  'kbm-008': DARI('t1218'),     // beri waktu anak bermain sendiri
+  'kbm-009': DARI('t1218'),     // bantu di awal, lalu biarkan ia melanjutkan
+  'kbm-010': DARI('t1824'),     // cari tahu kenapa anak bilang "tidak bisa"
+  'kbm-011': DARI('u34'),       // ajak anak mencari caranya sendiri
+  'kbm-012': DARI('u34'),       // biarkan ia merasakan akibat yang wajar
 };
 
 function bangunSeed(): KebiasaanKatalog[] {

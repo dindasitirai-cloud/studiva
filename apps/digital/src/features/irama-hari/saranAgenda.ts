@@ -28,6 +28,9 @@ export const SARAN_AGENDA: SaranAgenda[] = [
   { id: 'menanam', judul: 'Menanam bersama', ringkas: 'Biji atau stek dari sisa dapur, lalu diamati tiap pekan', jenis: 'ritme', slot: 'pagi', usiaMinBulan: 36, usiaMaxBulan: 71 },
   // Phase 45: rapat keluarga (The Montessori Child — "Meletakkan fondasi yang kuat").
   { id: 'rapat_keluarga', judul: 'Rapat keluarga', ringkas: 'Singkat dan santai: bahas kesepakatan dan rencana pekan depan, lalu tutup dengan hal yang menyenangkan', jenis: 'keluarga', slot: 'malam', usiaMinBulan: 36, usiaMaxBulan: 71 },
+  // Phase 47b: ritual keluarga (The Montessori Child — "Memupuk kedekatan").
+  { id: 'tamasya', judul: 'Tamasya keluarga', ringkas: 'Sekali sepekan ke tempat yang disukai bersama, bergantian memilih tujuannya', jenis: 'keluarga', slot: 'pagi', usiaMinBulan: 36, usiaMaxBulan: 71 },
+  { id: 'daftar_favorit', judul: 'Menyusun daftar kegiatan favorit keluarga', ringkas: 'Tulis atau gambar bersama, lalu pilih satu untuk dilakukan pekan ini', jenis: 'keluarga', slot: 'malam', usiaMinBulan: 36, usiaMaxBulan: 71 },
   { id: 'keluarga_besar', judul: 'Telepon atau video call dengan keluarga besar', ringkas: 'Anak bercerita kepada kakek, nenek, atau saudara', jenis: 'keluarga', slot: 'malam', usiaMinBulan: 36, usiaMaxBulan: 71 },
 ];
 

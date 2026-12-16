@@ -140,7 +140,7 @@ const SITUASI_DASAR: BantuSituasi[] = [
       langkah: ['Beri kesempatan melakukan sendiri sebelum dibantu.', 'Saat ia keliru, ajak memperbaiki bersama tanpa dimarahi.', 'Hargai pilihan dan pendapatnya.', 'Jawab pertanyaannya dengan jujur, sesuai usianya.'],
       nilaiLangkah: ['Kemandirian', 'Keberanian', 'Keberanian', null],
       yangDiamati: 'Apa yang mulai ia coba lakukan sendiri?',
-      kenapaSederhana: 'Kepercayaan yang kita tunjukkan tumbuh menjadi rasa percaya anak pada dirinya sendiri.',
+      kenapaSederhana: 'Kita berperan sebagai pendamping, bukan pengatur segalanya. Kepercayaan yang kita tunjukkan tumbuh menjadi rasa percaya anak pada dirinya sendiri, dan ia berkembang di waktunya sendiri.',
       kenapaSumber: null,
     },
   },

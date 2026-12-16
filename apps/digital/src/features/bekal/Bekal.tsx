@@ -732,10 +732,15 @@ export default function Bekal({
   // Ditambah katalog Kebiasaan Baik (tabel kebiasaan_baik / seed) yang punya rentang usia persis,
   // agar setiap usia 0–6 tahun punya kebiasaan untuk tiap nilai.
   const { kebiasaan: katalogKebiasaan } = useIramaKatalog();
-  const katalogSikap = useMemo(
-    () => [...katalogSikapStatis, ...sikapTayang, ...sikapDariKebiasaan(katalogKebiasaan)],
-    [katalogSikapStatis, sikapTayang, katalogKebiasaan],
-  );
+  // Katalog Kebiasaan Baik (rutin + kapan saja) jadi sumber utama. Salinan lama berbasis fase
+  // yang menunjuk butir katalog yang sama dibuang, supaya rentang usia mengikuti katalog
+  // (mis. 0–2 bln tidak ikut tampil sampai 11 bln).
+  const katalogSikap = useMemo(() => {
+    const dariKatalog = sikapDariKebiasaan(katalogKebiasaan);
+    const adaDiKatalog = new Set(katalogKebiasaan.map(k => k.id));
+    const lama = [...katalogSikapStatis, ...sikapTayang].filter(s => !s.kebiasaanId || !adaDiKatalog.has(s.kebiasaanId));
+    return [...dariKatalog, ...lama];
+  }, [katalogSikapStatis, sikapTayang, katalogKebiasaan]);
 
   const profilAnak = useMemo<ProfilAnak | null>(() => {
     if (!profile.tanggalLahir) return null;

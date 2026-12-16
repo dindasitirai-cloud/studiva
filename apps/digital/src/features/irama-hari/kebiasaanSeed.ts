@@ -139,6 +139,14 @@ export const SUMBER_RUJUKAN = {
   perhatian: 'Tomasello, M. & Farrar, M. J. (1986). Joint attention and early language. Child Development, 57(6). https://pubmed.ncbi.nlm.nih.gov/3802971/',
   uang: 'CFPB (2016). Building Blocks to Help Youth Achieve Financial Capability. https://files.consumerfinance.gov/f/documents/092016_cfpb_BuildingBlocksReport_ModelAndRecommendations_web.pdf',
   tahap: 'CDC — Learn the Signs. Act Early. (tahapan perkembangan). https://www.cdc.gov/act-early/',
+  // Phase 49 — The Montessori Child bab kemandirian & rasa ingin tahu (diverifikasi Desember 2026)
+  tanya: 'Chouinard, M. M. (2007). Children\'s Questions: A Mechanism for Cognitive Development. Monographs of the Society for Research in Child Development, 72(1). https://doi.org/10.1111/j.1540-5834.2007.00412.x',
+  dialogik: 'Whitehurst, G. J. dkk. (1988). Accelerating Language Development Through Picture Book Reading. Developmental Psychology, 24(4). https://doi.org/10.1037/0012-1649.24.4.552',
+  pujianProses: 'Gunderson, E. A. dkk. (2013). Parent Praise to 1- to 3-Year-Olds Predicts Children\'s Motivational Frameworks 5 Years Later. Child Development, 84(5). https://doi.org/10.1111/cdev.12064',
+  kenangan: 'Reese, E. & Newcombe, R. (2007). Training Mothers in Elaborative Reminiscing Enhances Children\'s Autobiographical Memory and Narrative. Child Development, 78(4). https://doi.org/10.1111/j.1467-8624.2007.01058.x',
+  sejarahKeluarga: 'Duke, M. P., Lazarus, A. & Fivush, R. (2008). Knowledge of family history as a clinically useful index of psychological well-being and prognosis. Psychotherapy, 45(2). https://doi.org/10.1037/0033-3204.45.2.268',
+  otonomi: 'Bernier, A., Carlson, S. M. & Whipple, N. (2010). From External Regulation to Self-Regulation: Early Parenting Precursors of Young Children\'s Executive Functioning. Child Development, 81(1). https://doi.org/10.1111/j.1467-8624.2009.01397.x',
+  montessoriChild: 'Davies, S. & Uzodike, J. (2024). The Montessori Child — bab memupuk kemandirian dan rasa ingin tahu.',
 } as const;
 type KunciSumber = keyof typeof SUMBER_RUJUKAN;
 
@@ -161,6 +169,9 @@ export const SUMBER_KEBIASAAN: Record<string, KunciSumber[]> = {
   'kbd-beres-1': ['tugas'], 'kbd-tidur-1': ['gigi'], 'kbd-tidur-2': ['tidur'],
   'msh-001': ['serve'], 'msh-002': ['empati'], 'msh-003': ['jujur'], 'msh-004': ['main'], 'msh-005': ['perhatian'],
   'sit-1': ['kendali'], 'sit-2': ['berbagi'], 'sit-3': ['jujur'], 'sit-4': ['berani'],
+  'kbm-001': ['tanya', 'montessoriChild'], 'kbm-002': ['dialogik'], 'kbm-003': ['pujianProses'],
+  'kbm-004': ['montessoriChild', 'tanya'], 'kbm-005': ['kenangan', 'sejarahKeluarga'], 'kbm-006': ['otonomi'],
+  'kbm-007': ['montessoriChild'],
 };
 
 export function sumberUntuk(id: string): string {
@@ -190,6 +201,14 @@ const BAWAAN: Baris[] = [
   { id: 'sit-2', judul: 'Berbagi mainan saat ada teman', nilai: ['Berbagi'],    kategori: 'situasional', template_key: null, kapan: 'saat main dgn teman', urutan: 10 },
   { id: 'sit-3', judul: 'Minta maaf saat berbuat salah', nilai: ['Kejujuran'],  kategori: 'situasional', template_key: null, kapan: 'saat ada masalah',    urutan: 10 },
   { id: 'sit-4', judul: 'Berani coba hal baru',          nilai: ['Keberanian'], kategori: 'situasional', template_key: null, kapan: 'saat ragu',           urutan: 10 },
+  // Phase 49 — dari The Montessori Child (kemandirian & rasa ingin tahu). DRAFT, review Fitri.
+  { id: 'kbm-001', judul: 'Ayo kita cari tahu bersama', deskripsi: 'Saat anak bertanya, ajak mencari jawabannya bersama: lihat langsung, buka buku, atau tanya orang yang tahu. Kalau kita tidak tahu jawabannya, tidak apa-apa.', nilai: ['Cinta Ilmu'], kategori: 'situasional', template_key: null, kapan: 'saat anak bertanya', urutan: 30 },
+  { id: 'kbm-002', judul: 'Tanya "Menurutmu…?" saat membaca', deskripsi: 'Berhenti sejenak dan tanya: "Menurutmu tokoh ini memikirkan apa?" atau "Apa yang terjadi selanjutnya?" Tidak ada jawaban yang salah.', nilai: ['Cinta Ilmu'], kategori: 'rutin', template_key: 'tidur', kapan: null, urutan: 40 },
+  { id: 'kbm-003', judul: 'Tanggapi karyanya dengan penasaran', deskripsi: 'Ganti "bagus" dengan "Oooh. Ceritakan, ini apa?" Anak merasa usahanya dilihat dan senang bercerita.', nilai: ['Cinta Ilmu'], kategori: 'situasional', template_key: null, kapan: 'saat anak menunjukkan karyanya', urutan: 30 },
+  { id: 'kbm-004', judul: 'Tembok tanya keluarga', deskripsi: 'Tulis pertanyaan anak yang belum terjawab di kertas, tempel di dinding, lalu cari jawabannya bersama di akhir pekan.', nilai: ['Cinta Ilmu'], kategori: 'situasional', template_key: null, kapan: 'sepekan sekali', urutan: 30 },
+  { id: 'kbm-005', judul: 'Cerita masa kecil Ayah dan Ibu', deskripsi: 'Ceritakan masa kecil Ayah atau Ibu, atau kisah kakek dan nenek. Anak mengenal asal-usulnya dan belajar bercerita.', nilai: ['Cinta Ilmu', 'Kasih Sayang'], kategori: 'rutin', template_key: 'tidur', kapan: null, urutan: 50 },
+  { id: 'kbm-006', judul: 'Tanya dulu: "Mau dibantu?"', deskripsi: 'Saat anak kesulitan, tunggu sejenak. Tawarkan bantuan sekecil mungkin, lalu biarkan ia melanjutkan sendiri.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat anak kesulitan', urutan: 30 },
+  { id: 'kbm-007', judul: 'Tunjukkan pelan, tanpa kata', deskripsi: 'Saat mengajari hal baru, peragakan gerakannya pelan-pelan sambil diam, baru bicara setelahnya. Anak bisa fokus pada tangan kita.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat mengajari hal baru', urutan: 30 },
 ];
 
 /**
@@ -213,6 +232,13 @@ export const KELOMPOK_BAWAAN: Record<string, string[]> = {
   'sit-2': DARI('u34'),         // berbagi mainan (di bawah 3 thn: bergiliran)
   'sit-3': DARI('u23'),         // minta maaf saat berbuat salah (2 thn: dicontohkan)
   'sit-4': DARI('t1218'),       // berani coba hal baru
+  'kbm-001': DARI('u23'),       // ayo kita cari tahu bersama
+  'kbm-002': DARI('u34'),       // tanya "menurutmu" saat membaca
+  'kbm-003': DARI('u23'),       // tanggapi karya dengan penasaran
+  'kbm-004': DARI('u34'),       // tembok tanya keluarga
+  'kbm-005': DARI('u23'),       // cerita masa kecil ayah dan ibu
+  'kbm-006': DARI('t1218'),     // tanya dulu "mau dibantu?"
+  'kbm-007': DARI('t1218'),     // tunjukkan pelan, tanpa kata
 };
 
 function bangunSeed(): KebiasaanKatalog[] {

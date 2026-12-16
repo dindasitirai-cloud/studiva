@@ -93,4 +93,16 @@ export const BANTU_MONTESSORI_36: BantuSituasi[] = [
       kenapaSumber: null,
     },
   },
+  // Phase 45: kesepakatan ad hoc (The Montessori Child — "Meletakkan fondasi yang kuat").
+  {
+    slug: "sulit_berhenti", label: "Anak sulit berhenti atau menunda", ringkas: "Sulit menyudahi main atau menunda saat diminta", kategori: "perilaku_anak", usiaMinBulan: 36, usiaMaxBulan: 71, status: 'menunggu_review',
+    clarify: [{ pertanyaan: "Biasanya terjadi saat...", opsi: ["Waktunya berhenti main", "Diminta membereskan sesuatu", "Bersiap pergi atau tidur"] }],
+    respons: {
+      validasi: "Wajar anak ingin menyelesaikan apa yang sedang ia kerjakan. Ia lebih mudah berhenti saat ikut menentukan kapan.",
+      langkah: ["Buat kesepakatan saat suasana tenang: \"Mainnya selesai jam berapa?\"", "Biarkan anak memilih jamnya, walau terdengar lucu seperti jam 5.33.", "Saat waktunya tiba, ingatkan dengan ramah dan jelas: \"Sudah jam 5.33.\"", "Kalau ia menawar, cukup ulangi kesepakatannya dengan tenang, tanpa menjelaskan panjang."],
+      yangDiamati: "Apakah anak lebih mudah berhenti saat ia sendiri yang memilih waktunya?",
+      kenapaSederhana: "Anak lebih mau menepati janji yang ia buat sendiri daripada perintah dari luar.",
+      kenapaSumber: null,
+    },
+  },
 ];

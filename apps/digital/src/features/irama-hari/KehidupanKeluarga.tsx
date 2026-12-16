@@ -44,6 +44,8 @@ import { saranAgendaUntuk } from './saranAgenda';
 import type { SaranAgenda } from './saranAgenda';
 import { PersiapanRumahRuang } from './PersiapanRumahRuang';
 import MenjadiContoh from './MenjadiContoh';
+import KesepakatanRumahKartu from './KesepakatanRumahKartu';
+import { KUNCI_KESEPAKATAN } from './kesepakatanRumahData';
 
 
 const PLUM = '#6E3B57';
@@ -1323,6 +1325,8 @@ export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwa
 
       {sub === 'rumah' && (
         <>
+          {/* Phase 45: kesepakatan keluarga (Montessori Child), disimpan di Peta keluarga → sama untuk semua anak. */}
+          <KesepakatanRumahKartu nama={nama} usiaBulan={usiaBulan ?? null} nilai={peta.jawaban[KUNCI_KESEPAKATAN]} onAtur={v => peta.atur(KUNCI_KESEPAKATAN, v)} />
           {/* Persiapan rumah selalu terbuka; "+ Masukkan ke Reminder di Kelola" menambah ke Reminder di kartu Untuk Dikelola. */}
           {(
             <PersiapanRumahRuang items={persiapanRuang} stageLabel={`${nama} · ${usiaTeks || 'bayi'} · ${tahapRumahLabel(usiaBulan ?? null)}`}

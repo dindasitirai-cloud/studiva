@@ -26,6 +26,8 @@ export const SARAN_AGENDA: SaranAgenda[] = [
   { id: 'galeri', judul: 'Ke pasar kriya, galeri, atau konser keluarga', ringkas: 'Mengenal karya dan musik', jenis: 'keluarga', slot: 'siang', usiaMinBulan: 36, usiaMaxBulan: 71 },
   { id: 'alam', judul: 'Jalan-jalan di alam', ringkas: 'Mendengarkan bunyi, berburu harta karun, mengamati burung', jenis: 'keluarga', slot: 'pagi', usiaMinBulan: 36, usiaMaxBulan: 71 },
   { id: 'menanam', judul: 'Menanam bersama', ringkas: 'Biji atau stek dari sisa dapur, lalu diamati tiap pekan', jenis: 'ritme', slot: 'pagi', usiaMinBulan: 36, usiaMaxBulan: 71 },
+  // Phase 45: rapat keluarga (The Montessori Child — "Meletakkan fondasi yang kuat").
+  { id: 'rapat_keluarga', judul: 'Rapat keluarga', ringkas: 'Singkat dan santai: bahas kesepakatan dan rencana pekan depan, lalu tutup dengan hal yang menyenangkan', jenis: 'keluarga', slot: 'malam', usiaMinBulan: 36, usiaMaxBulan: 71 },
   { id: 'keluarga_besar', judul: 'Telepon atau video call dengan keluarga besar', ringkas: 'Anak bercerita kepada kakek, nenek, atau saudara', jenis: 'keluarga', slot: 'malam', usiaMinBulan: 36, usiaMaxBulan: 71 },
 ];
 

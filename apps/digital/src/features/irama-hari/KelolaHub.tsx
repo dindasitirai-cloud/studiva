@@ -33,6 +33,7 @@ import DaftarDikelola, { type ItemDikelola } from './DaftarDikelola';
 import JurnalTemani from '../temani/JurnalTemani';
 import SampulJurnal from '../temani/SampulJurnal';
 import { useTerlihat, labelTerlihat as labelIdTerlihat } from './terlihatData';
+import AmatiModal from './AmatiModal';
 
 interface PropsKelolaHub {
   nilaiFokus?: readonly NilaiAkar[];
@@ -464,7 +465,10 @@ export default function KelolaHub({ nilaiFokus = [], centangKebiasaan, tanggalHa
   const [konteksAwal, setKonteksAwal] = useState<KonteksAwal | null>(null);
   const [tanggalJurnal, setTanggalJurnal] = useState<string | undefined>(undefined);
   const { anakAktif: anakJurnal } = useAnak();
-  const { profile: profilJurnal } = useChildProfile();
+  const { profile: profilJurnal, usiaBulan: usiaJurnal } = useChildProfile();
+  // Phase 48: "Amati 5 menit" — dibuka dari tab Jurnal, Bantu › Saya ingin…, atau Ajakan minggu ini (?amati=1).
+  const [amatiTerbuka, setAmatiTerbuka] = useState(() => searchParams.get('amati') === '1');
+  const [jurnalVersi, setJurnalVersi] = useState(0);
   // Phase 38: tab Jurnal membuka sampul buku dulu. Dari "Catat hari ini" (tanggal tertentu) langsung ke isi.
   // ?buka=1 (dari sampul di Beranda) → jurnal langsung terbuka.
   const [sampulTerbuka, setSampulTerbuka] = useState(() => searchParams.get('buka') === '1');
@@ -518,11 +522,24 @@ export default function KelolaHub({ nilaiFokus = [], centangKebiasaan, tanggalHa
         <IramaKeseharian nilaiFokus={nilaiFokus} centangKebiasaan={centangKebiasaan} tanggalHariIni={tanggalHariIni} onCentangToggle={onCentangToggle}
           dikelolaTerbuka={dikelolaTerbuka} setDikelolaTerbuka={setDikelolaTerbuka} onKeKeluarga={() => setTab('Kehidupan Keluarga')} onKeJurnal={keJurnal} />
       )}
+      {tab === 'Jurnal' && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-[20px] px-4 py-3" style={{ background: '#FDE9F2', border: '1.5px solid #F6CFE0' }}>
+          <div className="min-w-0 flex-1">
+            <p className="font-fredoka text-[17px] font-semibold" style={{ color: '#6E3B57' }}>Amati {profilJurnal.namaAnak || 'si kecil'} 5 menit</p>
+            <p className="font-nunito text-[12.5px] font-semibold leading-snug" style={{ color: '#8A5A74' }}>Pilih satu hal, amati tanpa menilai, lalu catat di Jurnal.</p>
+          </div>
+          <button type="button" onClick={() => setAmatiTerbuka(true)} className="min-h-[44px] rounded-full px-4 font-nunito text-[13.5px] font-extrabold text-white" style={{ background: '#E0418F' }}>Mulai amati</button>
+        </div>
+      )}
+      {amatiTerbuka && (
+        <AmatiModal idAnak={anakJurnal?.id ?? 'anon'} nama={profilJurnal.namaAnak || 'si kecil'} usiaBulan={usiaJurnal ?? null}
+          onTutup={() => setAmatiTerbuka(false)} onTersimpan={() => { setSampulTerbuka(true); setJurnalVersi(v => v + 1); }} />
+      )}
       {tab === 'Jurnal' && !sampulTerbuka && (
         <SampulJurnal nama={profilJurnal.namaAnak || 'si kecil'} onBuka={() => setSampulTerbuka(true)} />
       )}
       {tab === 'Jurnal' && sampulTerbuka && (
-        <JurnalTemani tertanam key={tanggalJurnal ?? 'hari-ini'} idAnak={anakJurnal?.id ?? 'anon'} nama={profilJurnal.namaAnak || 'si kecil'}
+        <JurnalTemani tertanam key={`${tanggalJurnal ?? 'hari-ini'}-${jurnalVersi}`} idAnak={anakJurnal?.id ?? 'anon'} nama={profilJurnal.namaAnak || 'si kecil'}
           tanggalAwal={tanggalJurnal} keteranganMusim={nilaiFokus.length ? `musim ${nilaiFokus.join(' & ')}` : undefined} />
       )}
       {tab === 'Kehidupan Keluarga' && <KehidupanKeluarga nilaiFokus={nilaiFokus} onKeInbox={bukaDikelola} konteksAwal={konteksAwal} onKonteksAwalDipakai={() => setKonteksAwal(null)} />}

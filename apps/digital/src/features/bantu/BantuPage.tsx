@@ -89,6 +89,7 @@ const WARNA_INGIN = {
   hijau: { tile: '#E7F2E4', ink: '#4F7A48', chip: '#3F6A39' },
   ungu: { tile: '#EFE9FB', ink: '#7A5CA6', chip: '#5E4590' },
   kuning: { tile: '#FBF0D8', ink: '#9A6A12', chip: '#7D560E' },
+  biru: { tile: '#E3EEFC', ink: '#2F5BB7', chip: '#244A99' },
 } as const;
 function KartuIngin({ judul, ringkas, chip, warna, onClick }: {
   judul: string; ringkas?: string; chip: string; warna: keyof typeof WARNA_INGIN; onClick?: () => void;
@@ -409,6 +410,7 @@ export default function BantuPage() {
             {sayaIngin.map(s => (
               <KartuIngin key={s.slug} judul={s.label} ringkas={s.ringkas} chip="Panduan" warna={s.slug === 'membangun_kepercayaan' ? 'hijau' : 'pink'} onClick={() => keGuideAtauClarify(s)} />
             ))}
+            <KartuIngin judul="Lebih memahami anak" ringkas="Amati 5 menit tanpa menilai, sesuai usianya" chip="Di Jurnal" warna="biru" onClick={() => navigate('/dashboard/tier2/kelola?tab=jurnal&amati=1')} />
             <KartuIngin judul="Menjadi contoh untuk anak" ringkas="Kebiasaan orang dewasa yang ditiru anak" chip="Di Kelola" warna="ungu" onClick={() => navigate('/dashboard/tier2/kelola?tab=keluarga&bagian=caregiver')} />
             <KartuIngin judul="Membuat kesepakatan di rumah" ringkas="Aturan kecil yang semua tahu" chip="Di Kelola" warna="kuning" onClick={() => navigate('/dashboard/tier2/kelola?tab=keluarga&bagian=rumah')} />
           </div>

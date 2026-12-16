@@ -78,7 +78,8 @@ export default function BerandaPage() {
   // Phase 46 — satu ajakan kedekatan per minggu (Bantu › Saya ingin… › Lebih dekat dengan anak).
   const ajakan = (
     <AjakanMingguIni idAnak={idAnak} nama={namaAnak} usiaBulan={usiaBulan ?? null} nilaiFokus={nilaiFokus ?? []}
-      tanggal={localISO(new Date())} onLihatPanduan={() => navigate('/dashboard/tier2/bantu?situasi=lebih_dekat')} />
+      tanggal={localISO(new Date())} onLihatPanduan={() => navigate('/dashboard/tier2/bantu?situasi=lebih_dekat')}
+      onAmati={() => navigate('/dashboard/tier2/kelola?tab=jurnal&amati=1')} />
   );
   const hrefKonsultasi = `https://wa.me/${MOCK_KONSULTASI.nomorWhatsapp}?text=${encodeURIComponent(MOCK_KONSULTASI.pesanAwal)}`;
 

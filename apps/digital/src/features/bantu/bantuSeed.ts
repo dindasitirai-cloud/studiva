@@ -211,6 +211,61 @@ const SITUASI_DASAR: BantuSituasi[] = [
       kenapaSumber: null,
     },
   },
+  // Phase 57 — The Montessori Baby bab 7 (keseharian). DRAFT, review Psikolog Fitri Effendy.
+  {
+    slug: 'tidak_mau_ditinggal', label: 'Anak tidak mau ditinggal', ringkas: 'Menangis atau menempel saat kita pergi', kategori: 'perilaku_anak', kelompokUsia: ['b69', 'b912', 't1218', 't1824'], usiaMinBulan: 6, usiaMaxBulan: 23, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Biasanya ia menangis saat...', opsi: ['Aku pergi bekerja atau keluar rumah', 'Aku pindah ke ruangan lain', 'Bertemu pengasuh atau orang baru', 'Hampir sepanjang hari'] }],
+    respons: {
+      validasi: 'Menangis saat ditinggal adalah tanda ia sudah sangat terikat padamu. Di usia ini bayi mulai paham bahwa kita bisa pergi, tetapi belum yakin kita akan kembali. Masa ini biasanya paling kuat di sekitar usia 6 sampai 16 bulan, lalu mereda.',
+      langkah: [
+        'Selalu pamit sebelum pergi, walau ia menangis. Pergi diam-diam justru membuatnya makin waspada.',
+        'Pakai kalimat yang sama setiap kali: "Ibu kerja dulu. Nanti sore Ibu pulang." Saat kembali, sapa dengan "Ibu sudah pulang."',
+        'Buat pamit singkat dan tenang. Pamit yang berlarut-larut membuatnya makin cemas.',
+        'Kenalkan pengasuh baru selagi kita masih ada. Biarkan mereka bermain bersama beberapa kali sebelum kita pergi.',
+        'Latih perpisahan kecil di rumah: pindah ke ruangan sebelah sambil tetap bersuara, lalu kembali.',
+      ],
+      nilaiLangkah: ['Kejujuran', null, null, null, 'Keberanian'],
+      yangDiamati: 'Berapa lama ia menangis setelah kita pergi, dan bagaimana ia menyambut saat kita pulang?',
+      kenapaSederhana: 'Saat kepergian dan kepulangan kita selalu bisa ia duga, bayi belajar bahwa orang yang ia sayangi pasti kembali. Rasa percaya inilah yang lama-lama membuatnya berani berpisah.',
+      kenapaSumber: null,
+    },
+  },
+  {
+    slug: 'menolak_ganti_baju', label: 'Anak menolak ganti popok atau baju', ringkas: 'Meronta, berguling, atau kabur saat diganti', kategori: 'perilaku_anak', usiaMinBulan: 9, usiaMaxBulan: 35, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Biasanya ia menolak saat...', opsi: ['Sedang asyik bermain', 'Diminta berbaring', 'Bajunya sulit dipakai', 'Tidak tentu'] }],
+    respons: {
+      validasi: 'Meronta saat diganti adalah tanda ia ingin bergerak dan ikut menentukan, bukan ingin menyulitkan kita. Hampir semua anak melewati masa ini.',
+      langkah: [
+        'Bila ia sedang asyik dan popoknya tidak mendesak, tunggu sampai ia selesai. Beri aba-aba: "Setelah menara ini, kita ganti popok, ya."',
+        'Coba ganti sambil ia berdiri dan berpegangan pada sofa atau dinding. Banyak anak menolak karena tidak suka telentang.',
+        'Ceritakan setiap langkah dan beri ia tugas kecil, misalnya memegang popok bersih atau menarik celananya sendiri.',
+        'Tawarkan pilihan kecil: "Mau ganti di sini atau di kamar?" atau "Kaus merah atau biru?"',
+        'Pilih baju yang mudah dipakai: pinggang karet, kerah lebar, dan sedikit kancing.',
+      ],
+      nilaiLangkah: [null, null, 'Kemandirian', 'Kemandirian', null],
+      yangDiamati: 'Apakah ia lebih tenang saat diganti sambil berdiri, atau saat diberi tugas kecil?',
+      kenapaSederhana: 'Anak lebih mau bekerja sama saat ia diajak terlibat dan tidak dihentikan mendadak. Ganti popok dan berpakaian bisa menjadi waktu berdua, bukan adu tenaga.',
+      kenapaSumber: null,
+    },
+  },
+  {
+    slug: 'berhenti_empeng', label: 'Ingin berhenti memakai empeng', ringkas: 'Mengurangi empeng pelan-pelan, tanpa paksaan', kategori: 'perilaku_anak', kelompokUsia: ['b69', 'b912', 't1218', 't1824'], usiaMinBulan: 6, usiaMaxBulan: 23, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Saat ini ia memakai empeng...', opsi: ['Hanya saat tidur', 'Saat tidur dan saat rewel', 'Hampir sepanjang hari'] }],
+    respons: {
+      validasi: 'Empeng membantu banyak anak menenangkan diri, jadi wajar bila berhenti terasa berat, baginya dan bagi kita. Tidak perlu sekaligus, pelan-pelan saja.',
+      langkah: [
+        'Simpan empeng di tempat tidur. Di luar waktu tidur, empeng tetap di sana.',
+        'Saat ia mencari empeng di siang hari, tawarkan cara lain untuk tenang: pelukan, lagu, atau benda kesayangan yang aman.',
+        'Perhatikan kapan ia paling sering memintanya, misalnya saat bosan atau lelah, lalu siapkan kegiatan pengganti.',
+        'Setelah ia terbiasa tanpa empeng di siang hari, kurangi pemakaiannya saat tidur sedikit demi sedikit.',
+        'Bila ragu soal waktu yang tepat, tanyakan kepada dokter anak atau dokter gigi anak.',
+      ],
+      nilaiLangkah: [null, null, null, 'Keberanian', null],
+      yangDiamati: 'Kapan ia paling sering mencari empeng, dan cara menenangkan apa yang paling berhasil?',
+      kenapaSederhana: 'Bila empeng hanya ada di tempat tidur, anak punya kesempatan belajar cara lain untuk tenang di siang hari. Berhenti sepenuhnya nanti terasa lebih ringan.',
+      kenapaSumber: null,
+    },
+  },
   // Situasi dari apendiks The Montessori Child (3–6 tahun) — lihat bantuMontessori36.ts.
   ...BANTU_MONTESSORI_36,
   {

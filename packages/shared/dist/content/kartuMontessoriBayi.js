@@ -2,13 +2,14 @@
 // ============================================================================
 // Wawasan Tumbuh dari The Montessori Baby (Simone Davies & Junnifa Uzodike),
 // Bab 6 "Aktivitas Montessori untuk Bayi" (edisi Indonesia hasil terjemahan mesin; ditulis ulang).
-// 5 kartu bacaan orang tua, bentuk sama dengan kartuMontessori36.ts.
+// Kartu bacaan orang tua (bab 6 dan bab 7), bentuk sama dengan kartuMontessori36.ts.
 // DRAFT — belum ditinjau Psikolog Fitri Effendy, jadi sengaja tanpa reviewedBy.
 // ============================================================================
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.KARTU_MONTESSORI_BAYI = void 0;
 const R = '[ref:davies-uzodike-2021-baby]';
 const SUMBER = ['Simone Davies & Junnifa Uzodike, The Montessori Baby (bab aktivitas untuk bayi)'];
+const SUMBER_HARIAN = ['Simone Davies & Junnifa Uzodike, The Montessori Baby (bab menerapkan dalam keseharian)'];
 const BAYI = ['0-3m', '3-6m', '6-9m', '9-12m'];
 const KONSEP = [
     {
@@ -83,6 +84,72 @@ const KONSEP = [
             { judul: 'Tidak perlu mahal', isi: `Botol bekas, kotak makanan, dan kaleng bisa dipercantik dengan pita atau kertas. Pasar barang bekas dan buatan tangan juga menyediakan pilihan yang bagus ${R}.` },
         ],
     },
+    // Phase 57 — bab 7 "Menerapkan dalam keseharian". DRAFT, review Psikolog Fitri Effendy.
+    {
+        id: 'MB-bayi-PS-ritme', ageKey: '0-3m', ageKeys: BAYI, domain: 'PS', alt: 'Lingkaran sederhana bergambar bayi bangun, menyusu, bermain, dan tidur',
+        title: 'Ritme hari bayi: bangun, makan, main, tidur',
+        terjadi: 'Hari bayi berputar dalam siklus yang berulang: bangun, menyusu atau makan, bermain, lalu tidur lagi. Jamnya bisa bergeser dari hari ke hari, tetapi urutannya cenderung sama.',
+        penting: 'Urutan yang bisa diduga membuat bayi merasa aman. Ini bukan jadwal ketat dengan jam pasti, melainkan irama yang mengikuti tanda-tanda dari bayi.',
+        lakukan: ['Setelah bangun dan menyusu, beri waktu bermain di alas gerak sebelum ia mengantuk lagi.', 'Kenali tanda lapar awal: membuka mulut, menoleh mencari, atau memasukkan tangan ke mulut. Menangis adalah tanda lapar yang paling akhir.', 'Kenali tanda lelah: menguap, menatap kosong, mengucek mata, atau rewel. Mulailah menidurkan begitu tanda ini muncul.'],
+        perhatian: 'Bila bayi sering terlalu mengantuk untuk menyusu, jarang buang air kecil, atau berat badannya tidak naik, segera periksakan ke dokter atau bidan.',
+        sciTitle: 'Mengikuti irama, bukan jam',
+        sections: [
+            { judul: 'Ritme, bukan jadwal', isi: `Jadwal mengikuti jam, sedangkan ritme mengikuti urutan kegiatan. Bayi tetap makan saat lapar dan tidur saat lelah, tetapi urutan harinya bisa ia duga ${R}.` },
+            { judul: 'Ritual kecil yang berulang', isi: `Lagu yang sama sebelum tidur, atau menyapa pagi di depan jendela, memberi bayi petunjuk tentang apa yang akan terjadi berikutnya ${R}.` },
+            { judul: 'Bangun, makan, lalu main', isi: `Bermain setelah makan, bukan sebelum tidur, membuat bayi tidak selalu tertidur sambil menyusu. Ia bermain saat segar dan kenyang, lalu tidur saat tanda lelah muncul ${R}.` },
+            { judul: 'Berubah seiring usia', isi: `Di bulan-bulan awal siklusnya pendek dan berulang siang dan malam. Seiring bertambah usia, waktu terjaganya makin panjang dan jumlah tidur siangnya berkurang ${R}.` },
+        ],
+        sumberUtama: SUMBER_HARIAN,
+    },
+    {
+        id: 'MB-bayi-SE-perawatan', ageKey: '0-3m', ageKeys: [...BAYI, '12-18m', '18-24m'], domain: 'SE', alt: 'Orang tua mengganti popok bayi sambil saling menatap dan tersenyum',
+        title: 'Ganti popok, mandi, dan berpakaian: waktu untuk terhubung',
+        terjadi: 'Dalam sehari, bayi diganti popok, dimandikan, dan dipakaikan baju berkali-kali. Kegiatan ini sering kita kerjakan cepat-cepat agar segera selesai.',
+        penting: 'Perawatan sehari-hari adalah waktu berdua yang paling sering terjadi. Bila dilakukan pelan dan bayi diajak terlibat, ia belajar bahwa tubuhnya dihargai dan ia bisa ikut membantu.',
+        lakukan: ['Sebelum mulai, ceritakan apa yang akan dilakukan dan tunggu sebentar sampai ia menanggapi.', 'Gunakan tangan yang lembut dan gerakan yang pelan. Sebut bagian tubuhnya dengan nama yang benar.', 'Beri ia peran kecil: mengulurkan tangan, mengangkat kaki, atau memegang popok bersih.'],
+        perhatian: 'Bila ruam popok tidak membaik, kulit lecet atau berdarah, atau bayi tampak kesakitan saat bagian tubuh tertentu disentuh, periksakan ke dokter.',
+        sciTitle: 'Perawatan yang menghargai bayi',
+        sections: [
+            { judul: 'Tangan yang memberi tahu', isi: `Bayi merasakan beda antara tangan yang terburu-buru dan tangan yang tenang. Gerakan pelan memberinya waktu untuk memahami apa yang terjadi pada tubuhnya ${R}.` },
+            { judul: 'Nama yang benar, nada yang biasa', isi: `Menyebut bagian tubuh dengan nama sebenarnya, dengan nada yang sama seperti menyebut "tangan" atau "kaki", membuat anak tidak menganggap tubuhnya memalukan. Komentar seperti "ih, bau" sebaiknya dihindari ${R}.` },
+            { judul: 'Saat ia mulai menolak', isi: `Bayi yang lebih besar sering meronta saat diminta berbaring. Mengganti popok sambil ia berdiri, menunggu ia selesai bermain, atau memberi pilihan kecil membuat perawatan lebih lancar ${R}.` },
+            { judul: 'Kerja sama yang tumbuh', isi: `Bayi yang sejak awal diajak terlibat lama-lama mengulurkan tangan sendiri, mendorong lengannya ke lubang baju, lalu mencoba berpakaian sendiri ${R}.` },
+        ],
+        sumberUtama: SUMBER_HARIAN,
+    },
+    {
+        id: 'MB-bayi-KS-makan-sendiri', ageKey: '6-9m', ageKeys: ['6-9m', '9-12m', '12-18m', '18-24m'], domain: 'KS', alt: 'Bayi duduk di kursi makan memegang gelas kecil dan potongan makanan',
+        title: 'Makan bersama dan belajar makan sendiri',
+        terjadi: 'Begitu mulai MPASI, bayi ingin ikut memegang makanan dan sendok. Makannya berantakan dan butuh waktu lama.',
+        penting: 'Saat ikut makan sendiri, bayi melatih tangannya, belajar mengenali rasa kenyang, dan merasa menjadi bagian dari meja makan keluarga.',
+        lakukan: ['Dudukkan ia tegak di kursi makan atau meja rendah, dan makan bersama keluarga bila bisa.', 'Tawarkan potongan makanan lunak yang bisa ia genggam, sendok atau garpu kecil, dan gelas kecil terbuka berisi sedikit air.', 'Bagi peran: orang dewasa menentukan apa, kapan, dan di mana makan. Anak menentukan mau makan atau tidak, dan berapa banyak.'],
+        perhatian: 'Selalu dampingi bayi saat makan dalam posisi duduk tegak. Hindari makanan bulat dan keras seperti kacang utuh, anggur utuh, atau potongan sosis bulat. Untuk jenis, jumlah, dan tekstur MPASI, ikuti panduan dokter dan IDAI.',
+        sciTitle: 'Makan sebagai pengalaman bersama',
+        sections: [
+            { judul: 'Refleks muntah dan tersedak itu berbeda', isi: `Refleks muntah adalah cara bayi mendorong makanan yang terlalu besar keluar dari mulut. Ia bisa batuk dan wajahnya memerah, tetapi masih bersuara. Tersedak berbeda: jalan napas tertutup, bayi tidak bisa bersuara atau menangis, dan butuh pertolongan segera. Karena itu, sebaiknya orang tua ikut pelatihan pertolongan pertama ${R}.` },
+            { judul: 'Pembagian peran', isi: `Ellyn Satter menamai cara ini pembagian tanggung jawab dalam memberi makan. Orang dewasa menyediakan makanan bergizi dan suasana yang tenang, sedangkan anak memutuskan seberapa banyak ia makan. Cara ini membantu anak tetap peka pada rasa lapar dan kenyangnya.` },
+            { judul: 'Alat yang pas untuk tangan kecil', isi: `Gelas kecil terbuka, sendok dan garpu berukuran anak, serta piring yang tidak mudah bergeser membantu bayi mencoba sendiri. Tumpahan adalah bagian dari belajar. Sediakan lap kecil agar ia ikut membersihkan ${R}.` },
+            { judul: 'Belajar dengan meniru', isi: `Saat duduk makan bersama, bayi melihat cara orang dewasa makan, minum, dan bercakap di meja. Ia belajar lebih banyak dari contoh ini daripada dari bujukan ${R}.` },
+        ],
+        sumberUtama: SUMBER_HARIAN,
+        sumberTambahan: ['Ellyn Satter Institute, Division of Responsibility in Feeding'],
+    },
+    {
+        id: 'MB-SE-adik-baru', ageKey: '12-18m', ageKeys: ['12-18m', '18-24m', '2-3y', '3-4y', '4-5y', '5-6y'], domain: 'SE', alt: 'Kakak duduk di samping orang tua yang menggendong adik bayi',
+        title: 'Menyambut adik baru: menyiapkan kakak',
+        terjadi: 'Kehadiran adik mengubah banyak hal bagi kakak: perhatian orang tua terbagi, rutinitas berubah, dan rumah terasa berbeda. Wajar bila kakak cemburu, lebih manja, atau kembali melakukan hal yang sudah lama ia tinggalkan.',
+        penting: 'Kakak tidak perlu langsung menyayangi adiknya. Yang ia butuhkan adalah keyakinan bahwa tempatnya di keluarga tetap aman.',
+        lakukan: ['Sebelum adik lahir, ceritakan apa yang akan terjadi: bayi akan sering menangis, menyusu, dan tidur, dan siapa yang menemani kakak saat Ibu melahirkan.', 'Sediakan waktu khusus berdua dengan kakak setiap hari, walau hanya 10 menit, tanpa adik dan tanpa ponsel.', 'Terima semua perasaannya, tetapi tidak semua perilakunya: "Kamu boleh kesal pada adik. Kamu tidak boleh memukulnya."'],
+        perhatian: 'Bila kakak terus berusaha menyakiti adiknya, atau perubahan perilakunya berlangsung berbulan-bulan dan membuat keluarga kewalahan, bicarakan dengan psikolog anak.',
+        sciTitle: 'Dari anak tunggal menjadi kakak',
+        sections: [
+            { judul: 'Menyiapkan sebelum lahir', isi: `Membaca buku tentang bayi baru, melihat foto kakak saat masih bayi, dan berlatih menggendong boneka membantu kakak membayangkan apa yang akan datang ${R}.` },
+            { judul: 'Peran, bukan beban', isi: `Tawarkan peran kecil bila ia mau, seperti mengambilkan popok atau memilihkan baju adik. Jangan memaksanya membantu, dan hindari "Kamu kan sudah besar" saat ia ingin dimanja ${R}.` },
+            { judul: 'Waktu khusus', isi: `Waktu berdua yang rutin, dengan kakak yang memilih kegiatannya, mengisi kembali rasa aman yang terguncang setelah adik lahir ${R}.` },
+            { judul: 'Semua perasaan boleh', isi: `Saat kakak berkata "Kembalikan adik ke rumah sakit", dengarkan dan sebut perasaannya. Perasaan yang diterima lebih cepat reda. Batas tetap dipegang untuk perilaku yang menyakiti ${R}.` },
+        ],
+        sumberUtama: SUMBER_HARIAN,
+    },
 ];
 exports.KARTU_MONTESSORI_BAYI = KONSEP.map(k => ({
     id: k.id,
@@ -98,6 +165,6 @@ exports.KARTU_MONTESSORI_BAYI = KONSEP.map(k => ({
         readMinutes: Math.max(3, k.sections.length + 1),
         sections: k.sections.map(s => ({ type: 'own', judul: s.judul, isi: s.isi })),
     },
-    sources: [...SUMBER, ...(k.sumberTambahan ?? [])],
+    sources: [...(k.sumberUtama ?? SUMBER), ...(k.sumberTambahan ?? [])],
 }));
 //# sourceMappingURL=kartuMontessoriBayi.js.map

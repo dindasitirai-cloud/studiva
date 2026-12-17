@@ -149,6 +149,8 @@ export const SUMBER_RUJUKAN = {
   montessoriChild: 'Davies, S. & Uzodike, J. (2024). The Montessori Child — bab memupuk kemandirian dan rasa ingin tahu.',
   // Phase 54 — The Montessori Baby bab aktivitas untuk bayi
   montessoriBaby: 'Davies, S. & Uzodike, J. (2021). The Montessori Baby — bab aktivitas Montessori untuk bayi.',
+  // Phase 57 — The Montessori Baby bab 7 (menerapkan dalam keseharian)
+  montessoriBabyHarian: 'Davies, S. & Uzodike, J. (2021). The Montessori Baby — bab menerapkan dalam keseharian.',
 } as const;
 type KunciSumber = keyof typeof SUMBER_RUJUKAN;
 
@@ -178,6 +180,8 @@ export const SUMBER_KEBIASAAN: Record<string, KunciSumber[]> = {
   'kbm-011': ['otonomi', 'montessoriChild'], 'kbm-012': ['montessoriChild'],
   'kbb-001': ['serve', 'montessoriBaby'], 'kbb-002': ['otonomi', 'montessoriBaby'], 'kbb-003': ['otonomi', 'montessoriBaby'],
   'kbb-004': ['montessoriBaby'], 'kbb-005': ['montessoriBaby'],
+  'kbb-006': ['serve', 'montessoriBabyHarian'], 'kbb-007': ['montessoriBabyHarian'], 'kbb-008': ['otonomi', 'montessoriBabyHarian'],
+  'kbb-009': ['makanSendiri', 'montessoriBabyHarian'], 'kbb-010': ['tugas', 'menolong', 'montessoriBabyHarian'],
 };
 
 export function sumberUntuk(id: string): string {
@@ -226,6 +230,12 @@ const BAWAAN: Baris[] = [
   { id: 'kbb-003', judul: 'Amati dulu sebelum menolong', deskripsi: "Saat ia berusaha meraih atau berguling, tunggu dan amati. Bantu bila ia mulai frustrasi, secukupnya saja, misalnya membebaskan tangannya yang tertindih, lalu biarkan ia menyelesaikan sendiri.", nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat bayi berusaha melakukan sesuatu', urutan: 25 },
   { id: 'kbb-004', judul: 'Tetap tenang saat ia jatuh', deskripsi: "Tarik napas, pasang wajah tenang, dan tunggu reaksinya. Sering kali ia bangkit dan lanjut bermain. Bila ia menangis, peluk dan sebut perasaannya: \"Kamu kaget, ya.\"", nilai: ['Keberanian'], kategori: 'situasional', template_key: null, kapan: 'saat anak jatuh', urutan: 25 },
   { id: 'kbb-005', judul: 'Biarkan ia asyik tanpa disela', deskripsi: "Saat ia sedang menatap, meraih, atau mencoba sesuatu, tahan dulu pujian dan ajakan bicara. Rayakan dalam hati, atau ceritakan nanti kepada keluarga.", nilai: ['Cinta Ilmu'], kategori: 'situasional', template_key: null, kapan: 'saat bayi asyik bermain', urutan: 25 },
+  // Phase 57 — The Montessori Baby bab 7 (keseharian: menyusui, popok, berpakaian, makan). DRAFT, review Psikolog Fitri Effendy.
+  { id: 'kbb-006', judul: 'Tatap matanya saat menyusui atau memberi susu', deskripsi: "Simpan dulu ponsel dan matikan layar. Tatap wajahnya dan ajak bicara pelan. Waktu menyusu adalah waktu berdua yang datang beberapa kali sehari.", nilai: ['Kasih Sayang'], kategori: 'situasional', template_key: null, kapan: 'saat menyusui atau memberi susu', urutan: 25 },
+  { id: 'kbb-007', judul: 'Sebut bagian tubuhnya dengan nama yang benar saat ganti popok', deskripsi: "Sebut \"penis\", \"vulva\", atau \"bokong\" dengan nada biasa, sama seperti menyebut \"tangan\". Hindari komentar \"ih, bau\" agar ia tidak merasa tubuhnya memalukan.", nilai: ['Hormat pada Sesama'], kategori: 'situasional', template_key: null, kapan: 'saat mengganti popok', urutan: 26 },
+  { id: 'kbb-008', judul: 'Tawarkan dua pilihan baju', deskripsi: "Angkat dua baju dan tanya, \"Mau yang merah atau yang biru?\" Perhatikan baju mana yang ia lirik atau raih, lalu pakaikan yang itu.", nilai: ['Kemandirian'], kategori: 'rutin', template_key: 'mandipagi', kapan: null, urutan: 16 },
+  { id: 'kbb-009', judul: 'Sediakan lap kecil untuk menyeka tangan dan mulutnya', deskripsi: "Letakkan lap kecil yang lembap di dekat piringnya. Setelah makan, contohkan cara menyeka, lalu biarkan ia mencoba sendiri. Sisanya boleh kita rapikan.", nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'setelah makan', urutan: 26 },
+  { id: 'kbb-010', judul: 'Ajak ia ikut mengelap meja setelah makan', deskripsi: "Beri ia lap kecil dan ajak mengelap meja bersama. Hasilnya tidak perlu bersih. Yang penting ia merasa ikut membantu keluarga.", nilai: ['Tanggung Jawab'], kategori: 'situasional', template_key: null, kapan: 'setelah makan', urutan: 26 },
 ];
 
 /**
@@ -267,6 +277,11 @@ export const KELOMPOK_BAWAAN: Record<string, string[]> = {
   'kbb-003': RENTANG('b36', 'b912'),  // amati dulu sebelum menolong (12 bln+: kbm-006/009)
   'kbb-004': RENTANG('b69', 'u23'),   // tetap tenang saat ia jatuh
   'kbb-005': RENTANG('b03', 'b912'),  // biarkan ia asyik (12 bln+: kbm-008)
+  'kbb-006': RENTANG('b03', 'b912'),  // tatap matanya saat menyusui
+  'kbb-007': RENTANG('b03', 't1824'), // nama bagian tubuh yang benar saat ganti popok
+  'kbb-008': RENTANG('b69', 't1824'), // dua pilihan baju (18 bln+ juga kbd-mandi-1)
+  'kbb-009': RENTANG('b69', 't1824'), // lap kecil untuk menyeka sendiri
+  'kbb-010': RENTANG('b912', 't1218'),// ikut mengelap meja (18 bln+: kb-022)
 };
 
 function bangunSeed(): KebiasaanKatalog[] {

@@ -491,7 +491,7 @@ const ITEM_TAMBAHAN: ItemPersiapanRuang[] = [
     sumber: 'montessori-baby' },
   { id: 't12', ruangan: 'tidur', kategori: 'logistik', esensial: false, usiaMin: 0, usiaMax: 17, judul: 'Kursi menyusui yang nyaman, air minum di dekatnya',
     kenapa: 'Menyusui atau memberi minum malam lebih tenang bila semua yang dibutuhkan sudah siap.',
-    cara: 'Siapkan kursi nyaman di sudut kamar, dengan segelas air, tisu, dan lampu redup di dekatnya.',
+    cara: 'Siapkan kursi nyaman di sudut kamar, dengan segelas air, tisu, dan lampu tidur redup berwarna hangat (kuning atau jingga). Cahaya hangat yang redup membantu bayi tetap mengantuk dan lebih mudah tidur lagi setelah menyusu.',
     sumber: 'montessori-baby' },
   { id: 't13', ruangan: 'tidur', kategori: 'penataan', esensial: false, usiaMin: 6, usiaMax: 35, judul: 'Rak kecil berisi mainan tenang dan buku di kamar',
     kenapa: 'Saat bangun, anak bisa menjelajah sesuatu yang tenang tanpa langsung butuh bantuan.',
@@ -549,6 +549,11 @@ const ITEM_TAMBAHAN: ItemPersiapanRuang[] = [
   { id: 'k28', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 0, usiaMax: 35, judul: 'Suara latar dikurangi: TV dan musik tidak menyala terus',
     kenapa: 'Suara latar yang terus-menerus membuat bayi sulit mendengar kata-kata dengan jelas dan bisa membuatnya kewalahan.',
     cara: 'Matikan TV yang tidak sedang ditonton. Putar musik sebagai kegiatan bersama, lalu matikan setelah selesai.',
+    sumber: 'montessori-baby' },
+  // Phase 57 — bab 7 The Montessori Baby. Langkah teknisnya sengaja tidak ditulis: dipelajari langsung di pelatihan.
+  { id: 's19', ruangan: 'seluruh', kategori: 'keamanan', esensial: true, usiaMin: 0, judul: 'Ikut pelatihan pertolongan pertama untuk anak tersedak',
+    kenapa: 'Saat anak tersedak, menit-menit pertama sangat menentukan. Cara menolong bayi berbeda dengan cara menolong anak yang lebih besar, dan keduanya sulit dipelajari hanya dari membaca.',
+    cara: 'Ikuti pelatihan pertolongan pertama dan RJP untuk bayi dan anak, misalnya yang diadakan rumah sakit, puskesmas, atau PMI. Ajak semua orang dewasa yang ikut mengasuh. Simpan nomor darurat dan faskes terdekat di ponsel.',
     sumber: 'montessori-baby' },
 ];
 

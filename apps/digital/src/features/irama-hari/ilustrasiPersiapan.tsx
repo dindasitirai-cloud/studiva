@@ -1591,6 +1591,24 @@ const SuaraLatar = () => (
   </Ruang>
 );
 
+const PelatihanTersedak = () => (
+  <Ruang label="Boneka bayi latihan di atas matras, kotak P3K, dan ponsel berisi nomor darurat">
+    <rect x={40} y={128} width={190} height={10} rx={4} fill={KAYU} />
+    <path d="M60 138 V170 M210 138 V170" stroke={KAYU_TUA} strokeWidth={5} strokeLinecap="round" />
+    <Matras x={62} y={116} w={150} warna={UNGU} />
+    <BayiBaring x={100} y={110} baju={BIRU} />
+    <KotakP3K x={250} y={118} w={62} h={44} />
+    <g transform="translate(262 34)">
+      <rect x={0} y={0} width={40} height={66} rx={7} fill={PLUM} /><rect x={4} y={8} width={32} height={46} rx={3} fill="#fff" />
+      <path d="M12 22 H28 M12 31 H28 M12 40 H22" stroke={BIRU_TUA} strokeWidth={3} strokeLinecap="round" />
+      <circle cx={20} cy={60} r={2.5} fill="#fff" />
+    </g>
+    <g transform="translate(40 36)">
+      <circle cx={24} cy={24} r={24} fill={HIJAU} /><path d="M24 12 V36 M12 24 H36" stroke="#fff" strokeWidth={7} strokeLinecap="round" />
+    </g>
+  </Ruang>
+);
+
 /** id butir → ilustrasi. */
 const ILUSTRASI: Record<string, React.FC> = {
   o1: Taman, o2: Teduh, o3: PerlindunganLuar, o4: Balkon, o5: Lapang, o6: KotakPasir,
@@ -1617,6 +1635,7 @@ const ILUSTRASI: Record<string, React.FC> = {
   p8: GantiPopok, p9: BangkuPakaian, m10: SikatCermin, m11: Pispot, m12: PijakanWastafel,
   r9: GantunganBatita, o12: KainTeduh, o13: AyunanBayi,
   s18: UjiTabung, p10: PakaianBebas, k27: KarpetLembut, k28: SuaraLatar,
+  s19: PelatihanTersedak,
 };
 
 /** Daftar keamanan Phase 27 (tahap di bawah 3 thn, id x0…): dikenali lewat judulnya. */

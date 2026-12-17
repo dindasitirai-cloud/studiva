@@ -27,7 +27,7 @@ export const VARIAN_USIA_BANTU: Record<string, BantuVarianUsia[]> = {
       langkah: [
         'Perhatikan tanda mengantuk (menguap, menatap kosong, rewel) dan mulai menidurkan saat tanda itu muncul.',
         'Bedakan siang dan malam: siang terang dan ramai, malam redup dan tenang.',
-        'Saat bangun malam, susui atau tenangkan dengan lampu redup dan suara pelan.',
+        'Saat bangun malam, susui atau tenangkan dengan lampu redup berwarna hangat dan suara pelan.',
         'Tidurkan telentang di kasur datar tanpa bantal, selimut tebal, atau boneka.',
       ],
       yangDiamati: 'Tanda mengantuk apa yang paling sering muncul sebelum ia tertidur?',
@@ -36,10 +36,11 @@ export const VARIAN_USIA_BANTU: Record<string, BantuVarianUsia[]> = {
       kelompok: BAYI_LANJUT,
       validasi: 'Di usia ini bayi sedang belajar banyak hal baru, seperti duduk dan merangkak, dan itu bisa membuat tidurnya berubah sementara.',
       langkah: [
-        'Buat urutan singkat yang sama tiap malam: ganti popok, susu, lagu atau doa, lalu lampu redup.',
-        'Letakkan bayi saat mengantuk tapi masih terjaga, agar ia mengenal cara mulai tidur.',
-        'Saat terbangun, tunggu sebentar sambil menenangkan dengan suara sebelum menggendong.',
-        'Beri banyak waktu lantai di siang hari untuk berlatih gerak barunya.',
+        'Mulai urutan singkat begitu tanda lelah muncul (menguap, mengucek mata, rewel): ganti popok, susu, lagu atau doa, lalu lampu redup.',
+        'Letakkan ia saat mengantuk tetapi masih terjaga. Bantu secukupnya: mulai dari suara, lalu sentuhan, baru gendongan bila perlu.',
+        'Bila ia selalu tertidur sambil menyusu atau diayun, kurangi pelan-pelan. Misalnya, hentikan ayunan sebelum ia benar-benar terlelap.',
+        'Pilih satu cara dan jalankan sama setiap malam selama sekitar seminggu sebelum menilai hasilnya.',
+        'Beri banyak waktu di lantai pada siang hari untuk berlatih gerak barunya.',
       ],
       yangDiamati: 'Apakah ia lebih mudah tertidur saat urutannya sama tiap malam?',
     },
@@ -301,6 +302,21 @@ export const VARIAN_USIA_BANTU: Record<string, BantuVarianUsia[]> = {
 
   // Phase 56: "Saya ingin… anak bisa bermain sendiri" (The Montessori Baby bab 6; batita & prasekolah
   // dari The Montessori Child — kbm-008).
+  // Phase 57: bayi yang belum berusia 1 tahun — empeng saat tidur tetap boleh (pedoman tidur aman AAP).
+  berhenti_empeng: [
+    {
+      kelompok: BAYI_LANJUT,
+      validasi: 'Untuk bayi yang belum berusia 1 tahun, empeng saat tidur boleh tetap dipakai karena dikaitkan dengan tidur yang lebih aman. Mulailah dari waktu ia terjaga.',
+      langkah: [
+        'Tawarkan empeng hanya saat ia mulai tidur. Bila terlepas setelah ia terlelap, tidak perlu dipasang lagi.',
+        'Saat ia terjaga, simpan empeng di tempat tidur agar mulutnya bebas mengoceh, meniru suara, dan mencoba makanan.',
+        'Saat ia rewel di siang hari, tenangkan dulu dengan gendongan, suara, atau lagu.',
+        'Jangan mengoles empeng dengan madu atau gula, dan ganti empeng yang sudah retak atau lengket.',
+      ],
+      nilaiLangkah: [null, 'Cinta Ilmu', null, null],
+      yangDiamati: 'Saat terjaga, apa yang ia lakukan dengan mulutnya ketika tidak memakai empeng?',
+    },
+  ],
   bermain_sendiri: [
     {
       kelompok: BAYI_AWAL,
@@ -459,6 +475,14 @@ export const KEBIASAAN_TERKAIT_BANTU: Record<string, Record<string, string[]>> =
   },
   jatuh_terbentur: {
     Keberanian: ['kbb-004'],
+  },
+  // Phase 57
+  tidak_mau_ditinggal: {
+    'Hormat pada Sesama': ['kb-021'],
+  },
+  menolak_ganti_baju: {
+    Kemandirian: ['kbb-008', 'kbb-002'],
+    'Hormat pada Sesama': ['kbb-007', 'kbb-001'],
   },
 };
 

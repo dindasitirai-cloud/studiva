@@ -180,7 +180,6 @@ exports.CARDS = [
         scientific: {
             title: "Mengapa tidur telentang dan ASI melindungi bayi",
             readMinutes: 7,
-            reviewedBy: { name: "Apoteker Raisha", date: "2026-07" },
             stats: [
                 { type: "own", value: "~50%", label: "penurunan risiko SIDS dengan tidur sekamar (kasur terpisah)", sourceId: "aap-safe-sleep-2022" },
                 { type: "own", value: "6 bln", label: "durasi ASI eksklusif yang direkomendasikan WHO", sourceId: "who-breastfeeding" },
@@ -349,7 +348,6 @@ exports.CARDS = [
         scientific: {
             title: "Gizi, tidur, dan imunisasi di paruh pertama tahun pertama",
             readMinutes: 7,
-            reviewedBy: { name: "Apoteker Raisha", date: "2026-07" },
             stats: [
                 { type: "own", value: "6 bln", label: "durasi ASI eksklusif yang direkomendasikan sebelum MPASI", sourceId: "who-breastfeeding" },
                 { type: "module", moduleId: "kebutuhan-tidur", statKey: "tidur-4-12m" },
@@ -518,7 +516,6 @@ exports.CARDS = [
         scientific: {
             title: "Memulai MPASI: gizi, zat besi, dan keamanan",
             readMinutes: 7,
-            reviewedBy: { name: "Apoteker Raisha", date: "2026-07" },
             stats: [
                 { type: "own", value: "6 bln", label: "usia umum bayi siap memulai MPASI", sourceId: "who-complementary-2023" },
                 { type: "own", value: "Zat besi", label: "nutrien paling krusial saat MPASI dimulai", sourceId: "who-complementary-2023" },
@@ -688,7 +685,6 @@ exports.CARDS = [
         scientific: {
             title: "Makan mandiri dan aturan susu menjelang usia 1 tahun",
             readMinutes: 7,
-            reviewedBy: { name: "Apoteker Raisha", date: "2026-07" },
             stats: [
                 { type: "own", value: "12 bln", label: "usia minimal sebelum susu sapi jadi minuman utama", sourceId: "aap-cow-milk" },
                 { type: "own", value: "<1 thn", label: "madu harus dihindari sepenuhnya (risiko botulisme)", sourceId: "who-idai-mpasi" },
@@ -1125,7 +1121,6 @@ exports.CARDS = [
         scientific: {
             title: "Memantau pertumbuhan, tidur, dan gizi di usia 3–4 tahun",
             readMinutes: 7,
-            reviewedBy: { name: "Apoteker Raisha", date: "2026-07" },
             stats: [
                 { type: "module", moduleId: "pemantauan-pertumbuhan", statKey: "1x-bulan" },
                 { type: "module", moduleId: "kebutuhan-tidur", statKey: "tidur-3-5y" },
@@ -1298,7 +1293,6 @@ exports.CARDS = [
         scientific: {
             title: "Kurva tetap dipantau: berat dan tinggi bercerita bersama",
             readMinutes: 7,
-            reviewedBy: { name: "Apoteker Raisha", date: "2026-07" },
             stats: [
                 { type: "module", moduleId: "kebutuhan-tidur", statKey: "tidur-3-5y" },
                 { type: "module", moduleId: "kesehatan-gigi", statKey: "fluoride" },

@@ -13,6 +13,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { KategoriPersiapan } from './kontenMetadata';
 import { RUANGAN, SUASANA_RUMAH, COPY_PERSIAPAN as C, mulaiDariSini, dipicuAman, labelMulaiUsia } from './persiapanRuangan';
 import IlustrasiPersiapan from './ilustrasiPersiapan';
+import { KartuTataKamar, DuaPendapatTidur, tahapKamar } from './tataKamarBayi';
 import type { ItemPersiapanRuang, IdRuangan } from './persiapanRuangan';
 
 const PLUM = '#6E3B57';
@@ -40,14 +41,15 @@ const GAYA = `
 .rk-ruang-latar{position:fixed;inset:0;z-index:70;background:rgba(60,30,50,.34)}
 .rk-ruang-layar{position:fixed;inset:0;z-index:71;display:flex;flex-direction:column;overflow:hidden;animation:rkRuangTumbuh .3s cubic-bezier(.2,.8,.2,1)}
 .rk-ruang-panel{animation:rkRuangNaik .36s cubic-bezier(.2,.8,.2,1)}
-.rk-pr-tata{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"tab" "mulai" "ruang" "tambah" "suasana"}
+.rk-pr-tata{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"tab" "mulai" "kamar" "ruang" "tambah" "suasana"}
 .rk-pr-tata[data-tab=riwayat]{grid-template-areas:"tab" "mulai"}
+.rk-pr-tata[data-tab=riwayat] .rk-pr-kamar{display:none!important}
 .rk-pr-tata[data-tab=riwayat] .rk-pr-ruangwrap{display:none!important}
 .rk-pr-ruangwrap{margin:0 -18px}.rk-pr-ruangkepala{padding:0 18px}
 .rk-pr-geser{display:flex;gap:12px;overflow-x:auto;padding:2px 18px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}.rk-pr-geser::-webkit-scrollbar{display:none}
 .rk-pr-kartu{width:150px;height:212px}.rk-pr-kartu-judul{font-size:18px}
 @media (min-width:900px){
-.rk-pr-tata{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"tab ruang" "mulai ruang" "tambah ruang" "suasana ruang";column-gap:28px;row-gap:16px;align-items:start}
+.rk-pr-tata{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"tab ruang" "mulai ruang" "kamar ruang" "tambah ruang" "suasana ruang";column-gap:28px;row-gap:16px;align-items:start}
 .rk-pr-tata[data-tab=riwayat]{grid-template-rows:auto 1fr;grid-template-areas:"tab ruang" "mulai ruang"}
 .rk-pr-tata[data-tab=riwayat] .rk-pr-ruangwrap{display:flex!important}
 .rk-pr-ruangwrap{margin:0}.rk-pr-ruangkepala{padding:0}.rk-pr-geserinfo{display:none}
@@ -64,8 +66,10 @@ const GAYA = `
 const pilStyle = (soft: string, ink: string): React.CSSProperties => ({ padding: '2px 8px', borderRadius: 999, background: soft, color: ink, fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 10.5, letterSpacing: '.06em' });
 const bulat: React.CSSProperties = { width: 44, height: 44, border: 'none', borderRadius: 999, background: 'rgba(255,255,255,.22)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0 };
 
-export function PersiapanRumahRuang({ items, stageLabel, onTambah, sudah, kustom, masuk, ada, jawabanAman, lebihDariSatuAnak, onAturKustom, onAturMasuk, onAturAda, onKembalikan }: {
+export function PersiapanRumahRuang({ items, usiaBulan, stageLabel, onTambah, sudah, kustom, masuk, ada, jawabanAman, lebihDariSatuAnak, onAturKustom, onAturMasuk, onAturAda, onKembalikan }: {
   items: ItemPersiapanRuang[]; stageLabel: string;
+  /** Phase 53: usia anak (bulan) untuk kartu Contoh tata kamar bayi. */
+  usiaBulan?: number | null;
   onTambah: (judul: string) => void; sudah: (judul: string) => boolean;
   kustom?: string[]; masuk?: string[]; ada?: string[]; jawabanAman?: string[]; lebihDariSatuAnak?: boolean;
   onAturKustom: (v: string[]) => void; onAturMasuk: (v: string[]) => void; onAturAda: (v: string[]) => void;
@@ -293,6 +297,12 @@ export function PersiapanRumahRuang({ items, stageLabel, onTambah, sudah, kustom
           </div>
         )}
 
+        {tab === 'daftar' && tahapKamar(usiaBulan) && (
+          <div className="rk-pr-kamar" style={{ gridArea: 'kamar', minWidth: 0 }}>
+            <KartuTataKamar tahap={tahapKamar(usiaBulan)!} bisaDibuka={id => semua.some(it => it.id === id)} onBuka={id => { const it = semua.find(x => x.id === id); if (it) bukaButir(it, false); }} />
+          </div>
+        )}
+
         <div className="rk-pr-ruangwrap" style={{ gridArea: 'ruang', display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
           <div className="rk-pr-ruangkepala" style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
             <h3 style={h3}>{C.perRuangan}</h3>
@@ -381,6 +391,7 @@ export function PersiapanRumahRuang({ items, stageLabel, onTambah, sudah, kustom
                           <span style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 14, lineHeight: 1.55, color: PLUM }}>{butirBuka.cara}</span>
                         </div>
                       )}
+                      {butirBuka.id === 't10' && <DuaPendapatTidur />}
                       {butirBuka.sendiri && <p style={{ margin: 0, fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 14, color: TEKS2 }}>{C.tambahanSendiri}</p>}
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingTop: 4 }}>
                         {dipindah(butirBuka) ? (
@@ -406,6 +417,11 @@ export function PersiapanRumahRuang({ items, stageLabel, onTambah, sudah, kustom
                     </div>
                   ) : (
                     <>
+                      {idRuangLayar === 'tidur' && tahapKamar(usiaBulan) && (
+                        <div style={{ marginBottom: 8 }}>
+                          <KartuTataKamar tahap={tahapKamar(usiaBulan)!} bisaDibuka={id => semua.some(it => it.id === id)} onBuka={id => { const it = semua.find(x => x.id === id); if (it) bukaButir(it, true); }} />
+                        </div>
+                      )}
                       <p style={{ margin: '0 0 4px', fontFamily: 'Nunito, sans-serif', fontWeight: 600, fontSize: 13, lineHeight: 1.5, color: TEKS2 }}>{C.ruangPetunjuk}</p>
                       {isiRuang.length === 0 && <p style={{ margin: '6px 0', fontFamily: 'Nunito, sans-serif', fontWeight: 700, fontSize: 13, color: TEKS2 }}>{C.ruangKosong}</p>}
                       {chipSaring(pilihanSaringRuang, saringRuang, setSaringRuang)}

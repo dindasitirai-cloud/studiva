@@ -1331,7 +1331,7 @@ export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwa
           <KesepakatanRumahKartu nama={nama} usiaBulan={usiaBulan ?? null} nilai={peta.jawaban[KUNCI_KESEPAKATAN]} onAtur={v => peta.atur(KUNCI_KESEPAKATAN, v)} />
           {/* Persiapan rumah selalu terbuka; "+ Masukkan ke Reminder di Kelola" menambah ke Reminder di kartu Untuk Dikelola. */}
           {(
-            <PersiapanRumahRuang items={persiapanRuang} stageLabel={`${nama} · ${usiaTeks || 'bayi'} · ${tahapRumahLabel(usiaBulan ?? null)}`}
+            <PersiapanRumahRuang items={persiapanRuang} usiaBulan={usiaBulan ?? null} stageLabel={`${nama} · ${usiaTeks || 'bayi'} · ${tahapRumahLabel(usiaBulan ?? null)}`}
               onTambah={tambahInboxUnik} sudah={j => inbox.semua.some(i => i.judul === j)}
               kustom={peta.jawaban[PERSIAPAN_KUSTOM]} masuk={peta.jawaban[PERSIAPAN_MASUK]} ada={peta.jawaban[PERSIAPAN_ADA]}
               jawabanAman={peta.jawaban['r_aman']} lebihDariSatuAnak={daftarSemuaAnak.length > 1}

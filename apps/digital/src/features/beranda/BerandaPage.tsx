@@ -9,7 +9,6 @@ import { formatUsia } from '../../types/anak';
 import HeroGarden from './komponen/HeroGarden';
 import BerandaHP from './komponen/BerandaHP';
 import KenalanFitur from './komponen/KenalanFitur';
-import CekSeminggu from './komponen/CekSeminggu';
 import { KartuSituasional } from '../irama-hari/KelolaHub';
 import { useIramaKatalog, situasionalUntuk } from '../irama-hari/iramaKatalog';
 import { buatMekar } from '../irama-hari/dayPlanData';
@@ -85,9 +84,8 @@ export default function BerandaPage() {
 
   return (
     <div style={{ background: '#FFF3E6' }} className="-mx-5 sm:-mx-8 px-5 sm:px-[38px] pt-[30px] pb-11 min-h-screen">
-      {/* Phase 38 — perkenalan fitur pilihan onboarding & cek hari ke-7 "coba seminggu" (HP dan desktop). */}
+      {/* Phase 38 — perkenalan fitur pilihan onboarding (HP dan desktop). Cek hari ke-7 "coba seminggu" pindah ke lonceng notifikasi (Phase 57). */}
       <KenalanFitur key={`kenalan-${idAnak}`} idAnak={idAnak} onBuka={(to) => navigate(to)} />
-      <CekSeminggu key={`cek-${idAnak}`} idAnak={idAnak} tanggal={localISO(new Date())} />
 
       {/* Phase 38 — Beranda versi HP (di bawah lg). Desktop di blok `hidden lg:block` tidak berubah. */}
       <div className="lg:hidden">

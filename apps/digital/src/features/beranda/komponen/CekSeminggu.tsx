@@ -1,9 +1,10 @@
 // REVIEW: copy menunggu approval Psikolog Fitri Effendy (CEK_SEMINGGU di beranda-copy.ts).
-// Beranda (Phase 38) — hari ke-7 "coba seminggu" dari Bantu: "Bagaimana rasanya minggu ini?".
+// Hari ke-7 "coba seminggu" dari Bantu: "Bagaimana rasanya minggu ini?" (Phase 38).
+// Sejak Phase 57 tidak lagi di Beranda: dibuka dari notifikasi lonceng (features/notifikasi/ModalCekSeminggu.tsx).
 // Jawaban masuk ke Jurnal hari ini; tanpa angka, tanpa penilaian.
 import React, { useState } from 'react';
-import { cobaPerluDitanya, jawabCoba, mulaiCoba, LAMA_HARI } from '../../bantu/cobaSeminggu';
-import type { RasaSeminggu } from '../../bantu/cobaSeminggu';
+import { jawabCoba, mulaiCoba, LAMA_HARI } from '../../bantu/cobaSeminggu';
+import type { CobaSeminggu, RasaSeminggu } from '../../bantu/cobaSeminggu';
 import { getJurnalHariRentang, simpanJurnalHari } from '../../../lib/supabase/rekah';
 import { CEK_SEMINGGU as C } from '../../../content/beranda-copy';
 
@@ -11,13 +12,10 @@ const NUNITO = 'Nunito, system-ui, sans-serif';
 const FREDOKA = 'Fredoka, system-ui, sans-serif';
 const RASA: RasaSeminggu[] = ['ringan', 'sama', 'berat'];
 
-export default function CekSeminggu({ idAnak, tanggal }: { idAnak: string; tanggal: string }) {
-  const [coba] = useState(() => cobaPerluDitanya(idAnak, tanggal));
+export default function CekSeminggu({ idAnak, tanggal, coba, onSelesai }: { idAnak: string; tanggal: string; coba: CobaSeminggu; onSelesai?: () => void }) {
   const [rasa, setRasa] = useState<RasaSeminggu | null>(null);
   const [cerita, setCerita] = useState('');
   const [status, setStatus] = useState<'tanya' | 'menyimpan' | 'tersimpan' | 'lanjut' | 'gagal'>('tanya');
-  if (!coba) return null;
-
   const simpan = async () => {
     if (!rasa) return;
     setStatus('menyimpan');
@@ -28,6 +26,7 @@ export default function CekSeminggu({ idAnak, tanggal }: { idAnak: string; tangg
       await simpanJurnalHari(idAnak, tanggal, { cerita: lama?.cerita ? `${lama.cerita}\n\n${blok}` : blok, foto: lama?.foto ?? [] });
       jawabCoba(idAnak, coba, rasa);
       setStatus('tersimpan');
+      onSelesai?.();
     } catch {
       setStatus('gagal');
     }
@@ -38,6 +37,7 @@ export default function CekSeminggu({ idAnak, tanggal }: { idAnak: string; tangg
     try {
       mulaiCoba(idAnak, coba.slug, coba.label, tanggal);
       setStatus('lanjut');
+      onSelesai?.();
     } catch {
       setStatus('gagal');
     }
@@ -46,7 +46,7 @@ export default function CekSeminggu({ idAnak, tanggal }: { idAnak: string; tangg
   const selesai = status === 'tersimpan' || status === 'lanjut';
 
   return (
-    <section aria-label={C.judul} style={{ maxWidth: 720, margin: '0 auto 18px', background: '#fff', border: '2px solid #E4D8FA', borderRadius: 26, padding: '16px 18px', boxShadow: '0 22px 48px -40px rgba(90,50,70,.55)' }}>
+    <section aria-label={C.judul} style={{ maxWidth: 720, margin: '0 auto', background: '#fff', border: '2px solid #E4D8FA', borderRadius: 26, padding: '16px 18px', boxShadow: '0 22px 48px -40px rgba(90,50,70,.55)' }}>
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, borderRadius: 999, padding: '4px 11px', background: '#E4D8FA', fontFamily: NUNITO, fontWeight: 800, fontSize: 11.5, color: '#4A2F94' }}>
         <span aria-hidden style={{ width: 7, height: 7, borderRadius: '50%', background: '#6244B8', display: 'block' }} />
         {C.chip(LAMA_HARI, coba.label)}

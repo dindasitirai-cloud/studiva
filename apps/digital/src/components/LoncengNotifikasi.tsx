@@ -1,10 +1,10 @@
 // Lonceng notifikasi di header HP (Phase 38), di samping tombol akun/profil anak.
-// Saat ini memuat satu jenis notifikasi: "Yang mulai tumbuh", terbit tiap malam pukul 20.00
+// Memuat beberapa notifikasi di dalam aplikasi, mis. "Yang mulai tumbuh" (tiap malam pukul 20.00)
 // (lihat features/notifikasi/useNotifikasiTumbuh.ts). Copy DRAFT → Fitri.
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Sprout, NotebookPen, CalendarCheck, Wind, Heart, Utensils } from 'lucide-react';
+import { Bell, Sprout, NotebookPen, CalendarCheck, Wind, Heart, Utensils, LifeBuoy } from 'lucide-react';
 import { useAnak } from '../context/AnakContext';
 import { useChildProfile } from '../features/beranda-usia/useChildProfile';
 import { waktuRelatif } from '../features/akar-keluarga/bandUsia';
@@ -13,6 +13,9 @@ import { useNotifikasiTinjau } from '../features/notifikasi/useNotifikasiTinjau'
 import ModalTinjauMinggu from '../features/notifikasi/ModalTinjauMinggu';
 import { useNotifikasiBerubah } from '../features/notifikasi/useNotifikasiBerubah';
 import ModalYangBerubah from '../features/notifikasi/ModalYangBerubah';
+import { useNotifikasiCoba } from '../features/notifikasi/useNotifikasiCoba';
+import ModalCekSeminggu from '../features/notifikasi/ModalCekSeminggu';
+import type { CobaSeminggu } from '../features/bantu/cobaSeminggu';
 import { useNotifikasiIbu } from '../features/notifikasi/useNotifikasiIbu';
 import { ModalLembarIbu } from '../features/irama-hari/KehidupanKeluarga';
 import { NOTIFIKASI as C } from '../features/notifikasi/copy';
@@ -43,7 +46,9 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
   const [tinjauBuka, setTinjauBuka] = useState(false);
   const [tanggalTinjau, setTanggalTinjau] = useState(t.tanggalTerbit);
   const [berubahBuka, setBerubahBuka] = useState(false);
-  const belumDibaca = n.belumDibaca || t.belumDibaca || u.belumDibaca || ib.belumDibaca;
+  const c = useNotifikasiCoba(idAnak);
+  const [cobaBuka, setCobaBuka] = useState<CobaSeminggu | null>(null);
+  const belumDibaca = n.belumDibaca || t.belumDibaca || u.belumDibaca || ib.belumDibaca || c.belumDibaca;
   const [, blnU, tglU] = u.tanggalTerbit.split('-').map(Number);
   const [, blnT, tglT] = t.tanggalTerbit.split('-').map(Number);
 
@@ -60,6 +65,7 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
     if (!buka && t.belumDibaca) t.tandaiDibaca();
     if (!buka && u.belumDibaca) u.tandaiDibaca();
     if (!buka && ib.belumDibaca) ib.tandaiDibaca();
+    if (!buka && c.belumDibaca) c.tandaiDibaca();
   };
   const adaIsi = n.sorotan.length > 0 || n.amatan.length > 0;
 
@@ -168,6 +174,22 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
               </button>
             </div>}
 
+            {/* Hari ke-7 "coba seminggu" dari Bantu (Phase 57) — hilang setelah dijawab atau dilanjutkan */}
+            {c.coba && <div style={{ marginTop: 10, background: '#FFF4E6', borderRadius: 16, padding: '12px 13px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                <span aria-hidden="true" style={{ width: 32, height: 32, flex: 'none', borderRadius: 10, background: '#fff', color: '#C6407F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><LifeBuoy style={{ width: 17, height: 17 }} strokeWidth={2} /></span>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontFamily: FREDOKA, fontWeight: 600, fontSize: 15.5, color: '#8A3A66', lineHeight: 1.2 }}>{C.coba}</div>
+                  <div style={{ fontFamily: NUNITO, fontWeight: 700, fontSize: 11.5, color: '#B0708E' }}>{C.cobaWaktu(c.coba.label)}</div>
+                </div>
+              </div>
+              <p style={{ margin: '10px 0 0', fontFamily: NUNITO, fontWeight: 700, fontSize: 13, lineHeight: 1.45, color: '#3A2530' }}>{C.cobaIsi(c.coba.label)}</p>
+              <button type="button" onClick={() => { setBuka(false); setCobaBuka(c.coba); }}
+                style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 7, background: '#F0479B', color: '#fff', border: 'none', borderRadius: 999, padding: '9px 16px', fontFamily: NUNITO, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
+                <NotebookPen aria-hidden="true" style={{ width: 15, height: 15 }} strokeWidth={2.2} /> {C.cobaMulai}
+              </button>
+            </div>}
+
             {/* Yang sedang berubah — terbit tiap Senin 08.00; hilang setelah diisi sampai terbitan berikutnya */}
             {u.tampil && <div style={{ marginTop: 10, background: '#FDE9F2', borderRadius: 16, padding: '12px 13px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
@@ -192,6 +214,7 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
 
       {lembarIbu && createPortal(<ModalLembarIbu idAnak={idAnak} jenis={lembarIbu} onTutup={() => setLembarIbu(null)} />, document.body)}
       {berubahBuka && createPortal(<ModalYangBerubah idAnak={idAnak} onTutup={() => setBerubahBuka(false)} onDiisi={u.tandaiDiisi} />, document.body)}
+      {cobaBuka && createPortal(<ModalCekSeminggu idAnak={idAnak} tanggal={c.hariIni} coba={cobaBuka} onTutup={() => setCobaBuka(null)} onSelesai={c.segarkan} />, document.body)}
       {tinjauBuka && createPortal(<ModalTinjauMinggu idAnak={idAnak} nama={nama} tanggal={tanggalTinjau} onTutup={() => setTinjauBuka(false)} onDiisi={t.tandaiDiisi} />, document.body)}
     </div>
   );

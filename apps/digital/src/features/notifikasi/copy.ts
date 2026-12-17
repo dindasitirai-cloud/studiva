@@ -10,7 +10,7 @@ export const NOTIFIKASI = {
   amatiKet: 'dari Jurnal, 3 minggu terakhir',
   kosong: (nama: string) => `Belum ada yang ditandai. Saat menulis Jurnal, tandai hal yang terlihat dari ${nama} hari itu.`,
   catat: 'Catat di Jurnal',
-  jadwal: 'Yang mulai tumbuh datang tiap malam pukul 20.00, tinjauan minggu tiap Minggu pukul 20.00, dan ajakan bercerita tiap Senin pagi. Pengingat Lembar Nifas dan Piring Ibu tiap pagi pukul 08.00. Kabar percobaan dari Bantu datang di hari ke-7.',
+  jadwal: 'Yang mulai tumbuh datang tiap malam pukul 20.00, tinjauan minggu tiap Minggu pukul 20.00, dan ajakan bercerita tiap Senin pagi. Pengingat Lembar Nifas dan Piring Ibu tiap pagi pukul 08.00. Kabar percobaan dari Bantu datang di hari ke-7, dan pengingat jadwal 15 menit sebelumnya.',
   tinjau: 'Tinjau minggu ini',
   tinjauIsi: 'Lihat lagi minggu yang baru lewat, lalu pilih yang ingin dibawa ke minggu depan.',
   tinjauWaktu: (tanggal: string) => `Minggu, ${tanggal} · 20.00`,
@@ -26,6 +26,9 @@ export const NOTIFIKASI = {
   berubahWaktu: (tanggal: string) => `Senin, ${tanggal} · 08.00`,
   berubahIsi: 'Ada yang sedang berubah di keluargamu minggu ini? Ceritakan, supaya langkah harian ikut menyesuaikan.',
   berubahMulai: 'Ceritakan',
+  // Phase 62 — pengingat dari Jadwalkan di Rekomendasi dari Rekah.
+  pengingatWaktu: (sumber: string, jam: string) => `${sumber} · hari ini pukul ${jam}`,
+  pengingatSelesai: 'Tandai selesai',
   // Phase 57 — hari ke-7 "coba seminggu" dari Bantu (sebelumnya kartu di Beranda).
   coba: 'Bagaimana rasanya minggu ini?',
   cobaWaktu: (label: string) => `Hari ke-7 · ${label}`,

@@ -13,7 +13,6 @@ export default function YangBaruDiRekah({ namaAnak, onOpenItem, onBuka }: Props)
     { kind: 'Wawasan tumbuh baru', title: 'Fase "aku bisa sendiri" pada balita', desc: 'Bacaan baru tentang tumbuhnya kemandirian di usia 2 tahun.', meta: '3 hari lalu', hasMeta: true, accent: '#8B6FD6', border: '#E4D8FA', ink: '#6244B8', dur: '12s', ornamen: plant('fivepetal', { b: '#C9B8F0', b2: '#EFE9FD', c: '#FFE29A' }), to: '/dashboard/tier2/bekal' },
     { kind: 'Kebiasaan baik baru', title: 'Cuci tangan mandiri sebelum makan', desc: 'Cocok untuk usia 2–3 tahun, menumbuhkan kemandirian.', meta: `minggu ini · ${C.sesuaiUsia(namaAnak)}`, hasMeta: true, accent: '#5F84E6', border: '#D9E6FC', ink: '#2F5BB7', dur: '11s', ornamen: plant('bell', { b: '#5F84E6', b2: '#DCEAFD' }), to: '/dashboard/tier2/irama-hari' },
     { kind: 'Wawasan tumbuh baru', title: 'Bermain "sendiri-sendiri" itu wajar', desc: 'Tahap bermain paralel pada balita, dan kenapa itu sehat.', meta: 'minggu ini', hasMeta: true, accent: '#E0A63A', border: '#FFEDC7', ink: '#8A5510', dur: '9s', ornamen: plant('daisy', { b: '#FFE29A', b2: '#FFF3E6', c: '#E0A63A' }), to: '/dashboard/tier2/bekal' },
-    { kind: 'Fitur baru', title: 'Buku Perjalanan di Temani', desc: 'Catat cerita & foto momen anak dalam bentuk buku.', meta: '', hasMeta: false, accent: '#6E9C4A', border: '#DFF2DD', ink: '#4A6E2E', dur: '13s', ornamen: plant('foliage', {}), to: '/dashboard/tier2/temani' },
   ];
 
   return (

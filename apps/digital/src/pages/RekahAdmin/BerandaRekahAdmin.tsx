@@ -23,7 +23,6 @@ const BAGIAN: Array<{ to: string; label: string; tema: KunciTema; jenis?: JenisK
   { to: '/rekah-admin/ajak-main', label: 'Ajak Main', tema: 'ajak', jenis: 'kegiatan_ajak_main', ket: 'Kegiatan main sesuai usia' },
   { to: '/rekah-admin/wawasan', label: 'Wawasan Tumbuh', tema: 'wawasan', jenis: 'panduan_tumbuh', ket: 'Kartu panduan tumbuh kembang' },
   { to: '/rekah-admin/sikap', label: 'Kebiasaan Baik', tema: 'sikap', jenis: 'kebiasaan_baik', ket: 'Rutin di Irama Hari & situasional' },
-  { to: '/rekah-admin/temani', label: 'Temani', tema: 'temani', jenis: 'temani_journey', ket: 'Perjalanan berpandu hari demi hari' },
   { to: '/rekah-admin/bantu', label: 'Bantu', tema: 'bantu', jenis: 'bantu_situasi', ket: 'Situasi & respons momen sulit' },
   { to: '/rekah-admin/tracker', label: 'Tracker Konten', tema: 'tracker', ket: 'Kesegaran sumber & modul' },
 ];

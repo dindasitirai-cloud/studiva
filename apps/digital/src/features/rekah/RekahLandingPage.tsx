@@ -319,7 +319,7 @@ const HTML = `<!-- ===================== NAV ===================== -->
   <div class="sec-head">
     <div class="eyebrow">yang bisa kamu buka di Rekah</div>
     <h2>Empat ruang, satu alur yang tenang</h2>
-    <p class="lead">Bekal untuk tahu, Kelola untuk menata, Temani untuk menjalani, dan Bantu saat butuh pegangan.</p>
+    <p class="lead">Bekal untuk tahu, Kelola untuk menata, dan Bantu saat butuh pegangan.</p>
   </div>
   <div class="feats">
 
@@ -345,17 +345,6 @@ const HTML = `<!-- ===================== NAV ===================== -->
         <div class="s"><b>Jurnal.</b> Catat cerita, foto, dan hal baru yang terlihat dari si kecil.</div>
         <div class="s"><b>Perjalanan.</b> Pilih nilai fokus pekan ini dan tinjau minggumu dengan lembut.</div>
         <div class="s"><b>Kehidupan Keluarga.</b> Ceritakan keadaan di rumah, Rekah menyesuaikan sarannya. Ada Lembar Nifas dan Piring Ibu untuk ibu baru.</div>
-      </div>
-    </div>
-
-    <div class="fcard">
-      <div class="ic sway"><svg viewBox="0 0 100 150" style="width:100%;height:100%;display:block;overflow:visible"><g><path d="M22 149 C40 140 52 122 44 100" fill="none" stroke="#6F9E3F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M30 138 C16 134 10 120 14 108 C26 116 30 128 30 138 Z" fill="#A7C63E" stroke="none"></path><path d="M40 118 C55 116 64 104 61 92 C49 100 44 110 40 118 Z" fill="#8FB84A" stroke="none"></path><path d="M44 92 C33 92 30 106 34 116 C37 123 51 123 54 116 C58 106 55 92 44 92 Z" fill="#8FB8F7" stroke="none"></path><circle cx="44" cy="96" r="5" fill="#5F84E6"></circle></g></svg></div>
-      <div class="fhead"><span class="ftag">TEMANI</span></div>
-      <h3>Ditemani menjalani, bukan cuma tahu</h3>
-      <p class="intro">Perjalanan beberapa hari dengan satu langkah kecil setiap hari.</p>
-      <div class="fsub">
-        <div class="s"><b>Perjalanan bertema.</b> Misalnya tidur lebih tenang, makan lebih santai, atau anak lebih mandiri.</div>
-        <div class="s"><b>Progres yang terlihat.</b> Tandai langkah yang sudah dijalani dan lihat sejauh mana kalian melangkah.</div>
       </div>
     </div>
 
@@ -524,7 +513,6 @@ const HTML = `<!-- ===================== NAV ===================== -->
         <div class="h">Fitur</div>
         <a href="#fitur">Bekal</a>
         <a href="#fitur">Kelola</a>
-        <a href="#fitur">Temani</a>
         <a href="#fitur">Bantu</a>
       </div>
       <div class="foot-col">

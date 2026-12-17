@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Bell, Sprout, NotebookPen, CalendarCheck, Wind, Heart, Utensils, LifeBuoy } from 'lucide-react';
+import { Bell, Sprout, NotebookPen, CalendarCheck, Wind, Heart, Utensils, LifeBuoy, AlarmClock } from 'lucide-react';
 import { useAnak } from '../context/AnakContext';
 import { useChildProfile } from '../features/beranda-usia/useChildProfile';
 import { waktuRelatif } from '../features/akar-keluarga/bandUsia';
@@ -15,6 +15,7 @@ import { useNotifikasiBerubah } from '../features/notifikasi/useNotifikasiBeruba
 import ModalYangBerubah from '../features/notifikasi/ModalYangBerubah';
 import { useNotifikasiCoba } from '../features/notifikasi/useNotifikasiCoba';
 import ModalCekSeminggu from '../features/notifikasi/ModalCekSeminggu';
+import { useNotifikasiPengingat } from '../features/notifikasi/pengingatJadwal';
 import type { CobaSeminggu } from '../features/bantu/cobaSeminggu';
 import { useNotifikasiIbu } from '../features/notifikasi/useNotifikasiIbu';
 import { ModalLembarIbu } from '../features/irama-hari/KehidupanKeluarga';
@@ -48,7 +49,8 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
   const [berubahBuka, setBerubahBuka] = useState(false);
   const c = useNotifikasiCoba(idAnak);
   const [cobaBuka, setCobaBuka] = useState<CobaSeminggu | null>(null);
-  const belumDibaca = n.belumDibaca || t.belumDibaca || u.belumDibaca || ib.belumDibaca || c.belumDibaca;
+  const pg = useNotifikasiPengingat(idAnak);
+  const belumDibaca = n.belumDibaca || t.belumDibaca || u.belumDibaca || ib.belumDibaca || c.belumDibaca || pg.belumDibaca;
   const [, blnU, tglU] = u.tanggalTerbit.split('-').map(Number);
   const [, blnT, tglT] = t.tanggalTerbit.split('-').map(Number);
 
@@ -66,6 +68,7 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
     if (!buka && u.belumDibaca) u.tandaiDibaca();
     if (!buka && ib.belumDibaca) ib.tandaiDibaca();
     if (!buka && c.belumDibaca) c.tandaiDibaca();
+    if (!buka && pg.belumDibaca) pg.tandaiDibaca();
   };
   const adaIsi = n.sorotan.length > 0 || n.amatan.length > 0;
 
@@ -88,6 +91,23 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
           <div role="dialog" aria-label={C.judulPanel}
             style={{ position: 'fixed', ...(tombol ? { top: '50%', left: '50%', transform: 'translate(-50%,-50%)' } : { top: 62, right: 12 }), zIndex: 50, width: 'min(360px, calc(100vw - 24px))', maxHeight: 'calc(100vh - 150px)', overflowY: 'auto', background: '#fff', borderRadius: 20, border: '1px solid #F6E6EE', boxShadow: '0 24px 48px -20px rgba(90,50,70,.4)', padding: '14px 14px 12px' }}>
             <div style={{ fontFamily: FREDOKA, fontWeight: 600, fontSize: 17, color: '#6E3B57', padding: '0 2px 10px' }}>{C.judulPanel}</div>
+
+            {/* Phase 62: pengingat dari "Jadwalkan" di Rekomendasi dari Rekah — mulai 15 menit sebelumnya */}
+            {pg.tampil.map(p => (
+              <div key={p.id} style={{ marginBottom: 10, background: '#EEF4FB', borderRadius: 16, padding: '12px 13px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                  <span aria-hidden="true" style={{ width: 32, height: 32, flex: 'none', borderRadius: 10, background: '#fff', color: '#5F84E6', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><AlarmClock style={{ width: 17, height: 17 }} strokeWidth={2} /></span>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontFamily: FREDOKA, fontWeight: 600, fontSize: 15.5, color: '#2F4F86', lineHeight: 1.2 }}>{p.judul}</div>
+                    <div style={{ fontFamily: NUNITO, fontWeight: 700, fontSize: 11.5, color: '#6A7F99' }}>{C.pengingatWaktu(p.sumber, p.jam.replace(':', '.'))}</div>
+                  </div>
+                </div>
+                <button type="button" onClick={() => pg.selesai(p.id)}
+                  style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 7, background: '#5F84E6', color: '#fff', border: 'none', borderRadius: 999, padding: '9px 16px', fontFamily: NUNITO, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
+                  {C.pengingatSelesai}
+                </button>
+              </div>
+            ))}
 
             {/* Lembar Nifas & Piring Ibu — tiap pagi 08.00; hilang setelah semua lembar yang berlaku diisi hari ini */}
             {ib.tampil && (

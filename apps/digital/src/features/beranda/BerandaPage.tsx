@@ -16,12 +16,11 @@ import { useCentangKebiasaan } from '../irama-hari/useCentangKebiasaan';
 import RencanaHariIni from './komponen/RencanaHariIni';
 import { useAgendaRingkas } from '../irama-hari/agendaRingkas';
 import RekomendasiRekah from '../irama-hari/RekomendasiRekah';
-import SampulJurnal from '../temani/SampulJurnal';
+import SampulJurnal from '../jurnal/SampulJurnal';
 import ForumShortcut from './komponen/ForumShortcut';
 import type { ForumPeek } from './komponen/ForumShortcut';
 import KonsultasiOnlineCTA from './komponen/KonsultasiOnlineCTA';
 import YangBaruDiRekah from './komponen/YangBaruDiRekah';
-import AjakanMingguIni from '../bantu/AjakanMingguIni';
 import { plant, Tanaman } from './komponen/plant';
 import { MOCK_PERAN, MOCK_NAMA_ANAK, MOCK_KONSULTASI } from '../../content/beranda-mock';
 import { useRingkasanPapanHari } from '../irama-hari/ringkasanPapanHari';
@@ -74,12 +73,7 @@ export default function BerandaPage() {
   const mekarDari = React.useMemo(() => buatMekar(centang.centangKebiasaan), [centang.centangKebiasaan]);
 
   const keBantu = () => navigate('/dashboard/tier2/bantu');
-  // Phase 46 — satu ajakan kedekatan per minggu (Bantu › Saya ingin… › Lebih dekat dengan anak).
-  const ajakan = (
-    <AjakanMingguIni idAnak={idAnak} nama={namaAnak} usiaBulan={usiaBulan ?? null} nilaiFokus={nilaiFokus ?? []}
-      tanggal={localISO(new Date())} onLihatPanduan={() => navigate('/dashboard/tier2/bantu?situasi=lebih_dekat')}
-      onAmati={() => navigate('/dashboard/tier2/kelola?tab=jurnal&amati=1')} />
-  );
+  // Phase 63: Ajakan minggu ini pindah ke Rekomendasi dari Rekah (halaman "Minggu ini").
   const hrefKonsultasi = `https://wa.me/${MOCK_KONSULTASI.nomorWhatsapp}?text=${encodeURIComponent(MOCK_KONSULTASI.pesanAwal)}`;
 
   return (
@@ -92,7 +86,7 @@ export default function BerandaPage() {
         <BerandaHP
           baris1={sapaan.baris1} namaAnak={namaAnak} usiaTeks={usiaTeks} inisial={inisial}
           idAnak={idAnak} tanggal={localISO(new Date())} rencana={{ items: papan.items, status: papan.status, agenda: agendaRingkas }}
-          bawahRencana={<><KartuSituasional situFokus={situFokus} centangHari={centang.centangKebiasaan[centang.tanggalHariIni] ?? {}} mekarDari={mekarDari} onToggleKeb={centang.toggle} /><div className="mt-4">{ajakan}</div></>}
+          bawahRencana={<><KartuSituasional situFokus={situFokus} centangHari={centang.centangKebiasaan[centang.tanggalHariIni] ?? {}} mekarDari={mekarDari} onToggleKeb={centang.toggle} /></>}
           onKelola={() => navigate('/dashboard/tier2/kelola')}
           onBekal={() => navigate('/dashboard/tier2/bekal?tab=ajak-main')}
           onRekomendasi={() => navigate('/dashboard/tier2/bekal')}
@@ -111,7 +105,6 @@ export default function BerandaPage() {
         <RencanaHariIni items={papan.items} status={papan.status} agenda={agendaRingkas} onBuka={() => navigate('/dashboard/tier2/kelola')} />
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           <RekomendasiRekah idAnak={idAnak} onBuka={(to) => navigate(to)} />
-          {ajakan}
           <button type="button" onClick={() => navigate('/dashboard/tier2/bekal?tab=ajak-main')}
             style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, background: '#C6407F', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 18px', fontFamily: 'Nunito, system-ui, sans-serif', fontWeight: 800, fontSize: 14, cursor: 'pointer' }}>
             <span aria-hidden style={{ width: 7, height: 7, borderRadius: '50%', background: '#FFE29A', display: 'block' }} />{BERANDA_HP.bekal.telusuri}

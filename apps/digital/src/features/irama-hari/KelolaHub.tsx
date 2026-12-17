@@ -30,8 +30,8 @@ import { AgendaKeluarga } from './KehidupanKeluarga';
 import KehidupanKeluarga from './KehidupanKeluarga';
 import type { KonteksAwal } from './KehidupanKeluarga';
 import DaftarDikelola, { type ItemDikelola } from './DaftarDikelola';
-import JurnalTemani from '../temani/JurnalTemani';
-import SampulJurnal from '../temani/SampulJurnal';
+import JurnalTemani from '../jurnal/Jurnal';
+import SampulJurnal from '../jurnal/SampulJurnal';
 import { useTerlihat, labelTerlihat as labelIdTerlihat } from './terlihatData';
 import AmatiModal from './AmatiModal';
 

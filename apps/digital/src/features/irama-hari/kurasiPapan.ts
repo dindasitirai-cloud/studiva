@@ -295,8 +295,9 @@ export function kurasiWawasan(k: KonteksWawasan): SaranPapan[] {
 /** Progres Temani yang disimpan TemaniPage (localStorage `rekah_temani_<idAnak>`). */
 export interface ProgresTemani { slug: string; hari: number; status: 'aktif' | 'selesai'; mulaiTanggal?: string }
 
-export function bacaProgresTemani(idAnak: string): ProgresTemani | null {
-  try { const r = localStorage.getItem(`rekah_temani_${idAnak}`); return r ? (JSON.parse(r) as ProgresTemani) : null; } catch { return null; }
+// Phase 61: Temani dipensiunkan — tidak ada lagi langkah perjalanan di papan.
+export function bacaProgresTemani(_idAnak: string): ProgresTemani | null {
+  return null;
 }
 
 /** Langkah Temani pada tanggal tsb (bila ada perjalanan aktif). */

@@ -27,7 +27,6 @@ import { muatKatalogSikap } from '../../lib/supabase/ajakMain';
 import TautanSumber from '../../components/TautanSumber';
 import PilihDomain from '../../components/PilihDomain';
 import { sumberKebiasaan } from '../irama-hari/iramaKatalog';
-import { useTemaniKatalog, journeyUntukKebiasaan } from '../temani/temaniKatalog';
 import {
   ActivityCard, ActivityModal,
   ToolCard, ToolModal,
@@ -50,6 +49,13 @@ import {
   BEKAL_FOOTER_TAB,
 } from './content';
 import { aktivitasUntukKelompok } from '../../data/learningStrategies';
+
+/** Phase 61 (Temani dipensiunkan): kebiasaan dengan nilai ini mendapat tombol "Coba seminggu" ke panduan Bantu. */
+const PANDUAN_BANTU_NILAI: Partial<Record<NilaiAkar, string>> = { Kemandirian: 'lebih_mandiri', 'Kasih Sayang': 'lebih_dekat', Keberanian: 'membangun_kepercayaan' };
+function panduanUntukSikap(s: ItemSikap): string | null {
+  for (const n of s.nilai) { const slug = PANDUAN_BANTU_NILAI[n]; if (slug) return slug; }
+  return null;
+}
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -307,7 +313,6 @@ function PopupDetailNilai({
   onTambahRutinitas?: (s: ItemSikap) => Promise<void>;
   onTemani?: (s: ItemSikap) => void;
 }) {
-  const katalogTemani = useTemaniKatalog();
   const { templates } = useIramaKatalog();
   // Dua kelompok: rutin (menempel di kegiatan harian) dan kapan saja (situasional).
   const kelompokSikap = [
@@ -429,7 +434,7 @@ function PopupDetailNilai({
                 {g.daftar.map(s => {
                   const kbId = s.kebiasaanId ?? s.id;
                   const ket = keteranganSikap(s);
-                  const adaJourney = !!journeyUntukKebiasaan(katalogTemani, kbId);
+                  const adaJourney = !!panduanUntukSikap(s);
                   return (
                     <li key={s.id} className="rounded-[14px] bg-white" style={{ padding: '12px 14px' }}>
                       <div className="flex items-start gap-2.5">
@@ -466,7 +471,7 @@ function PopupDetailNilai({
                               onClick={() => onTemani(s)}
                               className="rounded-full border border-rekah/30 px-3 py-1 font-nunito text-[11.5px] font-bold text-rekah transition hover:bg-rekah/10"
                             >
-                              Mau ditemani?
+                              Coba seminggu
                             </button>
                           )}
                         </div>
@@ -1146,7 +1151,6 @@ function IsiBekal({
   isDev,
   bekalLabel,
 }: PropsIsiBekal) {
-  const katalogTemani = useTemaniKatalog();
   const navigate = useNavigate();
   const [tabAktif, setTabAktif] = useState<TabId>(tabAwal);
   const [nilaiDibuka, setNilaiDibuka] = useState<NilaiAkar | null>(null);
@@ -1162,10 +1166,9 @@ function IsiBekal({
     });
   }, [anak.id, tanggalHariIni]);
   const handleTemaniKb = useCallback((s: ItemSikap) => {
-    const kbId = s.kebiasaanId ?? s.id;
-    const j = journeyUntukKebiasaan(katalogTemani, kbId);
-    navigate(j ? `/dashboard/tier2/temani?journey=${j.slug}` : '/dashboard/tier2/temani');
-  }, [navigate, katalogTemani]);
+    const slug = panduanUntukSikap(s);
+    navigate(slug ? `/dashboard/tier2/bantu?situasi=${slug}` : '/dashboard/tier2/bantu');
+  }, [navigate]);
 
 
   const nilaiFokusSet = useMemo(() => new Set<string>(nilaiFokus), [nilaiFokus]);

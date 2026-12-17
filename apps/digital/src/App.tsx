@@ -69,7 +69,6 @@ import KnowledgeCardSummary from './pages/DashboardPages/Tier2/KnowledgeCardSumm
 import KnowledgeCardScientific from './pages/DashboardPages/Tier2/KnowledgeCardScientific';
 import IramaHariPage from './pages/DashboardPages/Tier2/IramaHariPage';
 import KelolaPage from './pages/DashboardPages/Tier2/KelolaPage';
-import TemaniPage from './features/temani/TemaniPage'; // Phase 14 — Temani (additive)
 import BantuPage from './features/bantu/BantuPage'; // Phase 14 — Bantu (additive)
 import KompasKeluargaPage from './pages/DashboardPages/Tier2/KompasKeluargaPage';
 import CetakMingguPage from './pages/DashboardPages/Tier2/CetakMingguPage';
@@ -203,7 +202,7 @@ export default function App() {
               <Route path="pengaturan" element={<PengaturanPage />} />
               <Route path="irama-hari" element={<IramaHariPage />} />
               <Route path="kelola" element={<KelolaPage />} />
-              <Route path="temani" element={<TemaniPage />} /> {/* Phase 14 — Temani (additive) */}
+              <Route path="temani" element={<Navigate to="/dashboard/tier2/bantu" replace />} /> {/* Phase 61: Temani dipensiunkan → Bantu */}
               <Route path="bantu" element={<BantuPage />} /> {/* Phase 14 — Bantu (additive) */}
               <Route path="irama-hari/minggu/:tanggalSenin/cetak" element={<CetakMingguPage />} />
               <Route path="akar-keluarga" element={<Navigate to="../irama-hari" replace />} />

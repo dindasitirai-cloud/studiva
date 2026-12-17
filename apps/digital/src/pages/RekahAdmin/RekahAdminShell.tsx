@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, Outlet, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  ClipboardList, BookOpen, Layers, LayoutDashboard, LogOut, PlayCircle, Library, BarChart2, Footprints, LifeBuoy, History, Flower2,
+  ClipboardList, BookOpen, Layers, LayoutDashboard, LogOut, PlayCircle, Library, BarChart2, LifeBuoy, History, Flower2,
 } from 'lucide-react';
 import { muatAntrean } from '../../lib/supabase/pipeline';
 import { namaPeninjau } from './peninjau/BerandaPeninjau';
@@ -20,7 +20,6 @@ const NAV_PENINJAU: ItemNav[] = [
   { to: '/rekah-admin/riwayat',  label: 'Riwayat Tinjauan', Icon: History,       tema: 'antrean' },
   { to: '/rekah-admin/semua',    label: 'Semua Konten',     Icon: BookOpen,      tema: 'semua' },
   { to: '/rekah-admin/sikap',    label: 'Kebiasaan Baik',   Icon: Layers,        tema: 'sikap',  grup: 'Lihat konten' },
-  { to: '/rekah-admin/temani',   label: 'Temani',           Icon: Footprints,    tema: 'temani', grup: 'Lihat konten' },
   { to: '/rekah-admin/bantu',    label: 'Bantu',            Icon: LifeBuoy,      tema: 'bantu',  grup: 'Lihat konten' },
 ];
 
@@ -32,7 +31,6 @@ const NAV: ItemNav[] = [
   { to: '/rekah-admin/ajak-main', label: 'Ajak Main',        Icon: PlayCircle,      tema: 'ajak' },
   { to: '/rekah-admin/wawasan',   label: 'Wawasan Tumbuh',   Icon: Library,         tema: 'wawasan' },
   { to: '/rekah-admin/sikap',     label: 'Kebiasaan Baik',   Icon: Layers,          tema: 'sikap' },
-  { to: '/rekah-admin/temani',    label: 'Temani',           Icon: Footprints,      tema: 'temani' },
   { to: '/rekah-admin/bantu',     label: 'Bantu',            Icon: LifeBuoy,        tema: 'bantu' },
   { to: '/rekah-admin/tracker',   label: 'Tracker Konten',   Icon: BarChart2,       tema: 'tracker' },
   { to: '/rekah-admin/aksi-kondisi', label: 'Aksi per Kondisi', Icon: BarChart2,     tema: 'tracker' },

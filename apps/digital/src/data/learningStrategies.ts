@@ -3,6 +3,7 @@
 
 import type { KontenMetadata } from '../features/irama-hari/kontenMetadata';
 import { AKTIVITAS_MONTESSORI_36 } from './aktivitasMontessori36';
+import { AKTIVITAS_MONTESSORI_BAYI } from './aktivitasMontessoriBayi';
 import { ALAT_EDUKASI_MONTESSORI_36, UNDUHAN_MONTESSORI_36 } from './alatUnduhanMontessori36';
 
 export type DomainKey = 'mk' | 'mh' | 'bhs' | 'kog' | 'sos' | 'sen' | 'fe' | 'mnd';
@@ -1633,6 +1634,8 @@ export const ACTIVITIES: Activity[] = [
   },
   // ── Apendiks The Montessori Child, 3–6 tahun (id 1001+, lihat aktivitasMontessori36.ts) ──
   ...AKTIVITAS_MONTESSORI_36,
+  // ── The Montessori Baby bab 6, 0–12 bulan (id 2001+, lihat aktivitasMontessoriBayi.ts) ──
+  ...AKTIVITAS_MONTESSORI_BAYI,
 ];
 
 export const WEEKLY_PLANS: WeeklyPlan[] = [

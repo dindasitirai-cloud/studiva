@@ -6,9 +6,11 @@
 import { TAG_NILAI_LS } from './tagNilaiLS.generated';
 import { TAG_NILAI_MONTESSORI_36 } from './aktivitasMontessori36';
 import { TAG_NILAI_ALAT_UNDUHAN_MC } from './alatUnduhanMontessori36';
+import { TAG_NILAI_MONTESSORI_BAYI } from './aktivitasMontessoriBayi';
 
 export const TAG_NILAI: typeof TAG_NILAI_LS = {
   ...TAG_NILAI_LS,
   ...TAG_NILAI_MONTESSORI_36,
   ...TAG_NILAI_ALAT_UNDUHAN_MC,
+  ...TAG_NILAI_MONTESSORI_BAYI,
 };

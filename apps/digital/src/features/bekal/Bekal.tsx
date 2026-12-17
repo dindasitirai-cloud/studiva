@@ -936,8 +936,12 @@ function AjakMainPanel({ usiaBulan }: { usiaBulan: number }) {
   const activitiesUsia = useMemo(
     () => {
       const base = publishedActivities.filter(a => aktivitasUntukKelompok(a, ageIdSet));
-      if (!isYearOne) return base;
-      return base.filter(a => aktivitasUntukKelompok(a, subUsia));
+      // Kartu yang kelompok utamanya tahap ini tampil dulu; kartu lintas tahap yang dimulai
+      // di tahap sebelumnya menyusul (urutan katalog tetap di dalam tiap bagian).
+      const urutkan = (daftar: Activity[], utama: (a: Activity) => boolean) =>
+        [...daftar.filter(utama), ...daftar.filter(a => !utama(a))];
+      if (!isYearOne) return urutkan(base, a => ageIdSet.has(a.ageId));
+      return urutkan(base.filter(a => aktivitasUntukKelompok(a, subUsia)), a => a.ageId === subUsia);
     },
     [publishedActivities, ageIdSet, isYearOne, subUsia],
   );

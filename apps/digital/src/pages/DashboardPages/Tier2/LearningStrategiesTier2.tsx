@@ -422,7 +422,7 @@ export function ActivityModal({ activity, onClose, onJadwalkan }: { activity: Ac
           </span>
           <div className="min-w-0 flex-1 pr-8">
             <div className="mb-1.5 flex flex-wrap gap-1.5">
-              <span className="rounded-full px-2.5 py-0.5 font-nunito text-[11px] font-[800]" style={{ background: '#FFE29A', color: '#8A5510' }}>{AGE_RANGES.find(r => r.id === activity.ageId)?.label ?? activity.ageId}</span>
+              <span className="rounded-full px-2.5 py-0.5 font-nunito text-[11px] font-[800]" style={{ background: '#FFE29A', color: '#8A5510' }}>{labelKelompokUsia(idUsiaAktivitas(activity))}</span>
               {activity.domain.map(d => (
                 <span key={d} className="rounded-full bg-white px-2.5 py-0.5 font-nunito text-[11px] font-[800]" style={{ color: STR_DOM[d]?.ink ?? '#6E3B57' }}>{DOMAIN_META[d].label}</span>
               ))}

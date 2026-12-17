@@ -36,4 +36,6 @@ export const MENJADI_CONTOH: ContohPengasuh[] = [
   // Phase 59 — The Montessori Baby bab 8.
   { id: 'ct-jujur-lembut', judul: 'Katakan yang jujur dengan cara yang lembut', dilihatAnak: 'kejujuran bisa disampaikan dengan baik', nilai: ['Kejujuran'] },
   { id: 'ct-rawat-diri', judul: 'Rawat dirimu, lalu ceritakan: "Ibu istirahat sebentar supaya segar lagi."', dilihatAnak: 'merawat diri itu wajar', nilai: ['Kasih Sayang'] },
+  // Phase 60 — The Montessori Baby bab 9.
+  { id: 'ct-dengar-pengasuh', judul: 'Dengarkan cara pengasuh lain sebelum mengoreksi', dilihatAnak: 'setiap orang punya cara, dan perbedaan bisa dihargai', nilai: ['Hormat pada Sesama'] },
 ];

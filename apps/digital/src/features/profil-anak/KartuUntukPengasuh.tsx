@@ -115,7 +115,7 @@ export function ModalKartuPengasuh({ idAnak, nama, usiaTeks, input, kontakStore,
           <div className="flex min-w-0 flex-col gap-3.5">
             <p className="font-nunito text-[12px] font-extrabold tracking-[1.2px] text-[#9A7A2C]">{R.modalDibagikan}</p>
             <div className="flex flex-wrap gap-2">
-              {URUTAN_BAGIAN.map(k => {
+              {URUTAN_BAGIAN.filter(k => k !== 'pesan' || !kosong(k)).map(k => {
                 const on = dipilih[k];
                 const perluIsi = kosong(k);
                 return (
@@ -173,7 +173,9 @@ export function ModalKartuPengasuh({ idAnak, nama, usiaTeks, input, kontakStore,
                 return (
                   <div key={b.kunci} className={alert ? 'rounded-[14px] bg-[#FFEDEF] px-3.5 py-3' : ''}>
                     <p className={`font-nunito text-[11px] font-extrabold tracking-[1.1px] ${alert ? 'text-[#C8404F]' : 'text-[#B48DA3]'}`}>{R.pratinjauLabel[b.kunci]}</p>
-                    {b.kunci === 'darurat'
+                    {b.kunci === 'pesan'
+                      ? <ul className="mt-1 flex list-disc flex-col gap-1 pl-4">{b.baris.map((x, i) => <li key={i} className="font-nunito text-[13px] font-semibold leading-snug text-pekat">{x}</li>)}</ul>
+                      : b.kunci === 'darurat'
                       ? b.baris.map((x, i) => <p key={i} className="mt-0.5 font-nunito text-[14px] font-extrabold text-pekat">{x}</p>)
                       : <p className="mt-0.5 font-nunito text-[14px] font-extrabold text-pekat">{utama}</p>}
                     {catatan.map((x, i) => <p key={i} className="mt-1 font-nunito text-[12.5px] font-semibold leading-snug text-[#9A6F86]">{x}</p>)}

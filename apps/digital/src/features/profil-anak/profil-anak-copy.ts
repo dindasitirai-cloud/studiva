@@ -75,6 +75,7 @@ export const COPY_PROFIL = {
       rewel: 'Saat rewel',
       makan: 'Makan dan kebiasaan',
       cara: 'Cara kita mengasuh',
+      pesan: 'Cara menemaniku',
       khusus: 'Catatan khusus',
       darurat: 'Kontak darurat',
     },
@@ -90,6 +91,16 @@ export const COPY_PROFIL = {
     catatanPrivasi: (nama: string) => `Kartu ini berisi data ${nama}. Kirim hanya ke orang yang menjaganya.`,
     pratinjauKepala: 'Yang menjaga hari ini',
     tidakAdaAlergi: 'Tidak ada alergi yang diketahui',
+    // Phase 60 — pesan dari si kecil untuk yang menjaga (The Montessori Baby bab 9, ditulis ulang). DRAFT.
+    pesanBayi: [
+      'Beri tahu aku sebelum menggendong, lalu tunggu sebentar sampai aku siap.',
+      'Ceritakan apa yang sedang kamu lakukan saat mengganti popok, memandikan, atau menyuapiku.',
+      'Ajak aku bicara seperti biasa. Kalau aku bersuara, tirukan aku.',
+      'Saat aku asyik bermain, biarkan aku tanpa disela.',
+      'Saat aku jatuh, tunggu sebentar dan lihat reaksiku. Kalau aku menangis, peluk aku tanpa bilang "jangan nangis".',
+      'Tangisanku punya arti: mungkin aku lapar, lelah, popokku basah, atau suasananya terlalu ramai.',
+      'Aku lebih suka diajak ke luar dan bermain benda sederhana daripada menonton layar.',
+    ],
     // [APOTEKER] baris tanda bahaya alergi — DRAFT
     tandaAlergi: 'Bila setelah makan muncul ruam, bengkak di bibir atau wajah, atau sulit bernapas, segera hubungi kontak darurat dan bawa ke fasilitas kesehatan terdekat.',
     kaki: (tgl: string) => `Disusun ${tgl} dari Rekah`,
@@ -187,9 +198,9 @@ export const COPY_REDESIGN = {
   modalIsiDulu: '· isi dulu',
   modalTutup: 'Tutup',
   modalPrivasi: (nama: string) => `Kirim hanya ke orang yang menjaga ${nama}`,
-  opsi: { alergi: 'Alergi', rewel: 'Saat rewel', makan: 'Makan', cara: 'Cara mengasuh', khusus: 'Catatan khusus', darurat: 'Kontak darurat' },
+  opsi: { alergi: 'Alergi', rewel: 'Saat rewel', makan: 'Makan', cara: 'Cara mengasuh', pesan: 'Cara menemaniku', khusus: 'Catatan khusus', darurat: 'Kontak darurat' },
   pratinjauLabel: {
-    alergi: 'ALERGI DAN PANTANGAN', rewel: 'SAAT REWEL', makan: 'MAKAN', cara: 'CARA KITA MENGASUH', khusus: 'CATATAN KHUSUS', darurat: 'KONTAK DARURAT',
+    alergi: 'ALERGI DAN PANTANGAN', rewel: 'SAAT REWEL', makan: 'MAKAN', cara: 'CARA KITA MENGASUH', pesan: 'CARA MENEMANIKU', khusus: 'CATATAN KHUSUS', darurat: 'KONTAK DARURAT',
   },
   ubahData: 'Ubah data diri',
 } as const;

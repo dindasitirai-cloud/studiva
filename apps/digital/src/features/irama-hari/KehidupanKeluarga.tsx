@@ -46,6 +46,8 @@ import { PersiapanRumahRuang } from './PersiapanRumahRuang';
 import MenjadiContoh from './MenjadiContoh';
 import IsiTangki from './IsiTangki';
 import MenyiapkanDiri from './MenyiapkanDiri';
+import { MengasuhSendiri, NgobrolMingguan, PilihPengasuh } from './KerjaBersama';
+import { KUNCI_BAHAN_OBROLAN, KUNCI_CEK_PENGASUH } from './kerjaBersamaData';
 import KesepakatanRumahKartu from './KesepakatanRumahKartu';
 import { KUNCI_KESEPAKATAN } from './kesepakatanRumahData';
 
@@ -1322,10 +1324,15 @@ export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwa
             {/* Belum ada caregiver berperan ibu di Profil Anak → lembar ibu ditaruh di sini. */}
             {idxIbu < 0 && lembarIbu}
           </KartuJawaban>
+          {/* Phase 60: kartu kecil bila mengasuh sendiri / berjauhan (jawaban c_dukungan). */}
+          {(peta.jawaban['c_dukungan'] ?? []).includes('Mengasuh sendiri / LDM') && <MengasuhSendiri />}
           {/* Phase 59: merawat diri orang tua (Montessori Baby bab 8), semua usia. */}
           <IsiTangki idAnak={idAnak} usiaBulan={usiaBulan ?? null} />
           {/* Phase 44: kebiasaan orang dewasa yang dicontoh anak (Montessori Child), semua usia. */}
           <MenjadiContoh idAnak={idAnak} usiaBulan={usiaBulan ?? null} />
+          {/* Phase 60: bekerja bersama (Montessori Baby bab 9). Disimpan di Peta (awalan c_ → semua anak). */}
+          <NgobrolMingguan bahan={peta.jawaban[KUNCI_BAHAN_OBROLAN]} onAtur={v => peta.atur(KUNCI_BAHAN_OBROLAN, v)} />
+          <PilihPengasuh centang={peta.jawaban[KUNCI_CEK_PENGASUH]} onAtur={v => peta.atur(KUNCI_CEK_PENGASUH, v)} />
           <MenyiapkanDiri idAnak={idAnak} />
         </>
       )}

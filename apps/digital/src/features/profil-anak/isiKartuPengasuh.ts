@@ -7,10 +7,12 @@
 import { COPY_PROFIL } from './profil-anak-copy';
 import type { KontakDarurat } from './kontakDarurat';
 
-export type KunciBagian = 'alergi' | 'rewel' | 'makan' | 'cara' | 'khusus' | 'darurat';
-export const URUTAN_BAGIAN: KunciBagian[] = ['alergi', 'rewel', 'makan', 'cara', 'khusus', 'darurat'];
+export type KunciBagian = 'alergi' | 'rewel' | 'makan' | 'cara' | 'pesan' | 'khusus' | 'darurat';
+export const URUTAN_BAGIAN: KunciBagian[] = ['alergi', 'rewel', 'makan', 'cara', 'pesan', 'khusus', 'darurat'];
 /** Kebutuhan khusus mati secara bawaan (privat). */
-export const PILIHAN_AWAL: Record<KunciBagian, boolean> = { alergi: true, rewel: true, makan: true, cara: true, khusus: false, darurat: true };
+export const PILIHAN_AWAL: Record<KunciBagian, boolean> = { alergi: true, rewel: true, makan: true, cara: true, pesan: true, khusus: false, darurat: true };
+/** Phase 60: "Cara menemaniku" (pesan dari si kecil) hanya untuk usia ini ke bawah. */
+export const USIA_MAKS_PESAN = 18;
 
 export interface BagianKartu { kunci: KunciBagian; label: string; baris: string[]; tegas?: boolean }
 
@@ -20,6 +22,8 @@ export interface InputKartu {
   catatanKhusus: string;
   kontak: KontakDarurat[];
   faskes: string;
+  /** Phase 60: usia anak (bulan) untuk bagian "Cara menemaniku". */
+  usiaBulan?: number | null;
 }
 
 const gabung = (xs: string[]) => xs.join(', ');
@@ -51,6 +55,9 @@ export function bangunSemuaBagian(input: InputKartu): BagianKartu[] {
   out.push({ kunci: 'makan', label: B.makan, baris: makanBaris });
 
   out.push({ kunci: 'cara', label: B.cara, baris: input.caraKita.slice(0, 2) });
+
+  const pesan = input.usiaBulan != null && input.usiaBulan <= USIA_MAKS_PESAN ? [...COPY_PROFIL.kartu.pesanBayi] : [];
+  out.push({ kunci: 'pesan', label: B.pesan, baris: pesan });
 
   const khusus = input.catatanKhusus.trim();
   out.push({ kunci: 'khusus', label: B.khusus, baris: khusus ? [khusus] : [] });

@@ -384,7 +384,8 @@ export default function ProfilAnakPage() {
     catatanKhusus: kontak.catatanKhusus(idAnak),
     kontak: kontak.kontak,
     faskes: kontak.faskes,
-  }), [j, cara.items, kontak, idAnak]);
+    usiaBulan,
+  }), [j, cara.items, kontak, idAnak, usiaBulan]);
   const tutupModal = useCallback(() => setModalKartu(false), []);
 
   return (

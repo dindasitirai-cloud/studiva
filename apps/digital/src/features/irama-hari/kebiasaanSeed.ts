@@ -147,6 +147,8 @@ export const SUMBER_RUJUKAN = {
   sejarahKeluarga: 'Duke, M. P., Lazarus, A. & Fivush, R. (2008). Knowledge of family history as a clinically useful index of psychological well-being and prognosis. Psychotherapy, 45(2). https://doi.org/10.1037/0033-3204.45.2.268',
   otonomi: 'Bernier, A., Carlson, S. M. & Whipple, N. (2010). From External Regulation to Self-Regulation: Early Parenting Precursors of Young Children\'s Executive Functioning. Child Development, 81(1). https://doi.org/10.1111/j.1467-8624.2009.01397.x',
   montessoriChild: 'Davies, S. & Uzodike, J. (2024). The Montessori Child — bab memupuk kemandirian dan rasa ingin tahu.',
+  // Phase 54 — The Montessori Baby bab aktivitas untuk bayi
+  montessoriBaby: 'Davies, S. & Uzodike, J. (2021). The Montessori Baby — bab aktivitas Montessori untuk bayi.',
 } as const;
 type KunciSumber = keyof typeof SUMBER_RUJUKAN;
 
@@ -174,6 +176,8 @@ export const SUMBER_KEBIASAAN: Record<string, KunciSumber[]> = {
   'kbm-007': ['montessoriChild'],
   'kbm-008': ['montessoriChild'], 'kbm-009': ['otonomi', 'montessoriChild'], 'kbm-010': ['montessoriChild'],
   'kbm-011': ['otonomi', 'montessoriChild'], 'kbm-012': ['montessoriChild'],
+  'kbb-001': ['serve', 'montessoriBaby'], 'kbb-002': ['otonomi', 'montessoriBaby'], 'kbb-003': ['otonomi', 'montessoriBaby'],
+  'kbb-004': ['montessoriBaby'], 'kbb-005': ['montessoriBaby'],
 };
 
 export function sumberUntuk(id: string): string {
@@ -216,7 +220,12 @@ const BAWAAN: Baris[] = [
   { id: 'kbm-009', judul: 'Bantu di awal, lalu biarkan ia melanjutkan', deskripsi: 'Kalau sesuatu terasa sulit, kerjakan bersama dulu. Kali berikutnya, bantu langkah pertamanya saja, lalu biarkan ia melanjutkan sendiri.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat anak belajar hal yang sulit', urutan: 30 },
   { id: 'kbm-010', judul: 'Cari tahu kenapa anak bilang "tidak bisa"', deskripsi: 'Sebelum mengambil alih, cari tahu apa yang menghalanginya, misalnya baju terlalu sempit atau gantungan terlalu tinggi, lalu singkirkan.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat anak bilang "tidak bisa"', urutan: 30 },
   { id: 'kbm-011', judul: 'Ajak anak mencari caranya sendiri', deskripsi: 'Beri anak kendali atas hal kecil dengan bertanya, "Menurutmu bagaimana supaya kita sampai tepat waktu?" Dengarkan idenya dulu.', nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat menyusun rencana bersama', urutan: 30 },
-  { id: 'kbm-012', judul: 'Biarkan ia merasakan akibat yang wajar', deskripsi: 'Kalau pilihannya aman, biarkan anak merasakan akibatnya tanpa kita selamatkan. Misalnya lupa membawa mainan, jadi tidak bisa memainkannya di rumah nenek.', nilai: ['Tanggung Jawab'], kategori: 'situasional', template_key: null, kapan: 'saat anak memilih sendiri', urutan: 30 },
+  { id: 'kbm-012', judul: 'Biarkan ia merasakan akibat yang wajar', deskripsi: 'Kalau pilihannya aman, biarkan anak merasakan akibatnya tanpa kita selamatkan. Misalnya lupa membawa mainan, jadi tidak bisa memainkannya di rumah nenek.', nilai: ['Tanggung Jawab'], kategori: 'situasional', template_key: null, kapan: 'saat anak memilih sendiri', urutan: 30 },  // Phase 54: The Montessori Baby — kebiasaan orang tua yang menanam nilai sejak bayi.
+  { id: 'kbb-001', judul: 'Ceritakan dulu sebelum menggendong atau mengganti popok', deskripsi: "Sebut namanya dan katakan apa yang akan dilakukan, misalnya \"Sekarang kita angkat, ya.\" Tunggu sebentar sampai ia menanggapi dengan tatapan atau gerakan, baru mulai.", nilai: ['Hormat pada Sesama'], kategori: 'situasional', template_key: null, kapan: 'saat menggendong atau mengganti popok', urutan: 25 },
+  { id: 'kbb-002', judul: 'Ajak ia ikut membantu saat berpakaian dan mandi', deskripsi: "Sebutkan tiap langkah dan beri kesempatan ikut serta, misalnya \"Ulurkan tanganmu.\" Lama-lama ia mengulurkan tangan atau mengangkat kaki sendiri.", nilai: ['Kemandirian'], kategori: 'rutin', template_key: 'mandipagi', kapan: null, urutan: 15 },
+  { id: 'kbb-003', judul: 'Amati dulu sebelum menolong', deskripsi: "Saat ia berusaha meraih atau berguling, tunggu dan amati. Bantu bila ia mulai frustrasi, secukupnya saja, misalnya membebaskan tangannya yang tertindih, lalu biarkan ia menyelesaikan sendiri.", nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'saat bayi berusaha melakukan sesuatu', urutan: 25 },
+  { id: 'kbb-004', judul: 'Tetap tenang saat ia jatuh', deskripsi: "Tarik napas, pasang wajah tenang, dan tunggu reaksinya. Sering kali ia bangkit dan lanjut bermain. Bila ia menangis, peluk dan sebut perasaannya: \"Kamu kaget, ya.\"", nilai: ['Keberanian'], kategori: 'situasional', template_key: null, kapan: 'saat anak jatuh', urutan: 25 },
+  { id: 'kbb-005', judul: 'Biarkan ia asyik tanpa disela', deskripsi: "Saat ia sedang menatap, meraih, atau mencoba sesuatu, tahan dulu pujian dan ajakan bicara. Rayakan dalam hati, atau ceritakan nanti kepada keluarga.", nilai: ['Cinta Ilmu'], kategori: 'situasional', template_key: null, kapan: 'saat bayi asyik bermain', urutan: 25 },
 ];
 
 /**
@@ -224,6 +233,7 @@ const BAWAAN: Baris[] = [
  * Tidak tercantum = semua usia. Sama persis dengan UPDATE di migrasi 037.
  */
 const DARI = (id: string) => SEMUA_ID_KELOMPOK.slice(SEMUA_ID_KELOMPOK.indexOf(id));
+const RENTANG = (dari: string, sampai: string) => SEMUA_ID_KELOMPOK.slice(SEMUA_ID_KELOMPOK.indexOf(dari), SEMUA_ID_KELOMPOK.indexOf(sampai) + 1);
 export const KELOMPOK_BAWAAN: Record<string, string[]> = {
   'kbd-sarap-1': DARI('b69'),   // cuci tangan sebelum makan — mulai MPASI, dicucikan dulu
   'kbd-sarap-2': DARI('t1218'), // ucap terima kasih — dicontohkan sejak kata pertama
@@ -252,6 +262,11 @@ export const KELOMPOK_BAWAAN: Record<string, string[]> = {
   'kbm-010': DARI('t1824'),     // cari tahu kenapa anak bilang "tidak bisa"
   'kbm-011': DARI('u34'),       // ajak anak mencari caranya sendiri
   'kbm-012': DARI('u34'),       // biarkan ia merasakan akibat yang wajar
+  'kbb-001': RENTANG('b03', 't1824'), // ceritakan dulu sebelum menggendong
+  'kbb-002': RENTANG('b36', 't1824'), // ajak ikut membantu berpakaian & mandi
+  'kbb-003': RENTANG('b36', 'b912'),  // amati dulu sebelum menolong (12 bln+: kbm-006/009)
+  'kbb-004': RENTANG('b69', 'u23'),   // tetap tenang saat ia jatuh
+  'kbb-005': RENTANG('b03', 'b912'),  // biarkan ia asyik (12 bln+: kbm-008)
 };
 
 function bangunSeed(): KebiasaanKatalog[] {

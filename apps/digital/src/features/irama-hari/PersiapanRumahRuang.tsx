@@ -41,15 +41,14 @@ const GAYA = `
 .rk-ruang-latar{position:fixed;inset:0;z-index:70;background:rgba(60,30,50,.34)}
 .rk-ruang-layar{position:fixed;inset:0;z-index:71;display:flex;flex-direction:column;overflow:hidden;animation:rkRuangTumbuh .3s cubic-bezier(.2,.8,.2,1)}
 .rk-ruang-panel{animation:rkRuangNaik .36s cubic-bezier(.2,.8,.2,1)}
-.rk-pr-tata{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"tab" "mulai" "kamar" "ruang" "tambah" "suasana"}
+.rk-pr-tata{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);grid-template-areas:"tab" "mulai" "ruang" "tambah" "suasana"}
 .rk-pr-tata[data-tab=riwayat]{grid-template-areas:"tab" "mulai"}
-.rk-pr-tata[data-tab=riwayat] .rk-pr-kamar{display:none!important}
 .rk-pr-tata[data-tab=riwayat] .rk-pr-ruangwrap{display:none!important}
 .rk-pr-ruangwrap{margin:0 -18px}.rk-pr-ruangkepala{padding:0 18px}
 .rk-pr-geser{display:flex;gap:12px;overflow-x:auto;padding:2px 18px 10px;scroll-snap-type:x mandatory;scrollbar-width:none}.rk-pr-geser::-webkit-scrollbar{display:none}
 .rk-pr-kartu{width:150px;height:212px}.rk-pr-kartu-judul{font-size:18px}
 @media (min-width:900px){
-.rk-pr-tata{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"tab ruang" "mulai ruang" "kamar ruang" "tambah ruang" "suasana ruang";column-gap:28px;row-gap:16px;align-items:start}
+.rk-pr-tata{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"tab ruang" "mulai ruang" "tambah ruang" "suasana ruang";column-gap:28px;row-gap:16px;align-items:start}
 .rk-pr-tata[data-tab=riwayat]{grid-template-rows:auto 1fr;grid-template-areas:"tab ruang" "mulai ruang"}
 .rk-pr-tata[data-tab=riwayat] .rk-pr-ruangwrap{display:flex!important}
 .rk-pr-ruangwrap{margin:0}.rk-pr-ruangkepala{padding:0}.rk-pr-geserinfo{display:none}
@@ -294,12 +293,6 @@ export function PersiapanRumahRuang({ items, usiaBulan, stageLabel, onTambah, su
             ))}
             </div>
             {riwayat.length > 4 && tombolLengkap(lengkapRiwayat, () => setLengkapRiwayat(v => !v))}
-          </div>
-        )}
-
-        {tab === 'daftar' && tahapKamar(usiaBulan) && (
-          <div className="rk-pr-kamar" style={{ gridArea: 'kamar', minWidth: 0 }}>
-            <KartuTataKamar tahap={tahapKamar(usiaBulan)!} bisaDibuka={id => semua.some(it => it.id === id)} onBuka={id => { const it = semua.find(x => x.id === id); if (it) bukaButir(it, false); }} />
           </div>
         )}
 

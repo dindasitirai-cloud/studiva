@@ -33,4 +33,7 @@ export const MENJADI_CONTOH: ContohPengasuh[] = [
     kebiasaanAnak: { id: 'sit-3', judul: 'Minta maaf saat berbuat salah', usiaMinBulan: 24 },
   },
   { id: 'ct-belajar', judul: 'Tunjukkan senang belajar', dilihatAnak: 'belajar itu menyenangkan', nilai: ['Cinta Ilmu'] },
+  // Phase 59 — The Montessori Baby bab 8.
+  { id: 'ct-jujur-lembut', judul: 'Katakan yang jujur dengan cara yang lembut', dilihatAnak: 'kejujuran bisa disampaikan dengan baik', nilai: ['Kejujuran'] },
+  { id: 'ct-rawat-diri', judul: 'Rawat dirimu, lalu ceritakan: "Ibu istirahat sebentar supaya segar lagi."', dilihatAnak: 'merawat diri itu wajar', nilai: ['Kasih Sayang'] },
 ];

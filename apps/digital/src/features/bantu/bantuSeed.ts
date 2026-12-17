@@ -114,9 +114,29 @@ const SITUASI_DASAR: BantuSituasi[] = [
     clarify: [{ pertanyaan: 'Saat ini kamu merasa...', opsi: ['Masih sangat terpancing', 'Sudah agak reda'] }],
     respons: {
       validasi: 'Merasa kehilangan sabar bukan berarti kamu orang tua yang buruk — itu tanda kamu sedang kelelahan & butuh sejenak. Kamu sudah baik dengan mengakuinya.',
-      langkah: ['Pastikan anak aman, lalu beri dirimu jeda singkat (menjauh beberapa langkah, tarik napas beberapa kali).', 'Turunkan tuntutan sesaat — tak semua harus selesai sekarang.', 'Bila sudah lebih tenang, sambung kembali dengan anak dengan lembut.', 'Bila ini sering terjadi & terasa berat, pertimbangkan bicara dengan pasangan/orang tepercaya atau tenaga profesional.'],
+      langkah: ['Pastikan anak aman, lalu beri dirimu jeda singkat (menjauh beberapa langkah, tarik napas beberapa kali).', 'Hitung mundur dari lima dalam hati sebelum merespons.', 'Lihat dari sudut pandang anak: "Ia masih kecil, mungkin lapar atau lelah."', 'Turunkan tuntutan sesaat — tak semua perlu selesai sekarang.', 'Bila sudah lebih tenang, sambung kembali dengan anak dengan lembut.', 'Setelah reda, catat apa yang memicu reaksimu hari ini, supaya lain kali lebih mudah dikenali.', 'Bila ini sering terjadi & terasa berat, pertimbangkan bicara dengan pasangan/orang tepercaya atau tenaga profesional.'],
       yangDiamati: 'Apakah jeda singkat membantumu kembali lebih tenang?',
       kenapaSederhana: 'Menenangkan diri dulu membuat kita bisa merespons, bukan bereaksi.',
+      kenapaSumber: null,
+    },
+  },
+  // Phase 59 — The Montessori Baby bab 8 (persiapan orang dewasa). DRAFT, review Psikolog Fitri Effendy.
+  {
+    slug: 'merasa_terkuras', label: 'Aku merasa terkuras', ringkas: 'Lelah, kosong, dan butuh mengisi tenaga', kategori: 'caregiver', sensitifKeselamatan: true, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Yang paling terasa sekarang...', opsi: ['Lelah dan jarang tidur nyenyak', 'Merasa sendirian', 'Merasa tidak dihargai', 'Masih sangat terpancing'] }],
+    respons: {
+      validasi: 'Merawat anak itu melelahkan, apalagi di masa awal. Merasa terkuras bukan tanda kamu orang tua yang buruk. Itu tanda kamu sudah memberi banyak, dan sekarang perlu diisi kembali.',
+      langkah: [
+        'Cek kebutuhan dasarmu dulu: minum, makan sesuatu, dan istirahat saat anak tidur.',
+        'Minta tolong satu orang hari ini, dan terima tawaran bantuan. Meminta bantuan itu wajar.',
+        'Hubungi teman atau sesama orang tua yang anaknya seusia. Banyak masa sulit hanya sementara.',
+        'Lakukan satu hal kecil untuk dirimu sendiri setiap hari, walau hanya sepuluh menit.',
+        'Akui usahamu sendiri. Anak kecil belum bisa berterima kasih, jadi kita yang perlu menghargai diri sendiri.',
+        'Bila rasa sedih, hampa, atau cemas berlangsung lebih dari dua minggu, atau muncul pikiran menyakiti diri atau anak, bicarakan dengan dokter atau psikolog.',
+      ],
+      nilaiLangkah: [null, null, null, null, 'Syukur', null],
+      yangDiamati: 'Hal kecil apa yang paling cepat membuatmu merasa sedikit lebih ringan?',
+      kenapaSederhana: 'Orang tua yang kebutuhannya terpenuhi lebih mudah merespons anak dengan sabar. Seperti di pesawat, kita memasang masker oksigen sendiri dulu.',
       kenapaSumber: null,
     },
   },

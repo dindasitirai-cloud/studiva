@@ -44,6 +44,8 @@ import { saranAgendaUntuk } from './saranAgenda';
 import type { SaranAgenda } from './saranAgenda';
 import { PersiapanRumahRuang } from './PersiapanRumahRuang';
 import MenjadiContoh from './MenjadiContoh';
+import IsiTangki from './IsiTangki';
+import MenyiapkanDiri from './MenyiapkanDiri';
 import KesepakatanRumahKartu from './KesepakatanRumahKartu';
 import { KUNCI_KESEPAKATAN } from './kesepakatanRumahData';
 
@@ -1320,8 +1322,11 @@ export default function KehidupanKeluarga({ onKeInbox, konteksAwal, onKonteksAwa
             {/* Belum ada caregiver berperan ibu di Profil Anak → lembar ibu ditaruh di sini. */}
             {idxIbu < 0 && lembarIbu}
           </KartuJawaban>
+          {/* Phase 59: merawat diri orang tua (Montessori Baby bab 8), semua usia. */}
+          <IsiTangki idAnak={idAnak} usiaBulan={usiaBulan ?? null} />
           {/* Phase 44: kebiasaan orang dewasa yang dicontoh anak (Montessori Child), semua usia. */}
           <MenjadiContoh idAnak={idAnak} usiaBulan={usiaBulan ?? null} />
+          <MenyiapkanDiri idAnak={idAnak} />
         </>
       )}
 

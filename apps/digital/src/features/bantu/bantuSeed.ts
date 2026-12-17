@@ -266,6 +266,64 @@ const SITUASI_DASAR: BantuSituasi[] = [
       kenapaSumber: null,
     },
   },
+  // Phase 58 — The Montessori Baby bab 7, tahap kedua. DRAFT, review Psikolog Fitri Effendy.
+  {
+    slug: 'tumbuh_gigi', label: 'Bayi sedang tumbuh gigi', ringkas: 'Banyak ngiler, suka menggigit, tidur terganggu', kategori: 'perilaku_anak', usiaMinBulan: 4, usiaMaxBulan: 23, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Yang paling terasa sekarang...', opsi: ['Rewel dan sering terbangun malam', 'Menggigit saat menyusu', 'Menggigit benda atau orang', 'Banyak ngiler'] }],
+    respons: {
+      validasi: 'Tumbuh gigi bisa membuat bayi tidak nyaman, dan tidur serta suasana hatinya ikut berubah untuk sementara. Setelah giginya keluar, biasanya iramanya kembali seperti semula.',
+      langkah: [
+        'Beri benda yang aman untuk digigit, misalnya teether yang didinginkan di kulkas (bukan dibekukan) atau lap bersih yang dingin.',
+        'Siapkan lap kecil untuk menyeka dagunya agar kulitnya tidak lecet karena air liur.',
+        'Beri kenyamanan lebih di masa ini: pelukan, gendongan, dan sedikit kelonggaran pada rutinitas tidur.',
+        'Bila ia menggigit saat menyusu, lepaskan pelekatannya dengan menyelipkan jari bersih di sudut mulutnya, lalu katakan dengan tenang, "Menggigit membuat Ibu sakit."',
+        'Begitu gigi pertama muncul, bersihkan dua kali sehari dengan kain lembut atau sikat gigi bayi.',
+        'Hindari gel pereda nyeri tanpa saran dokter, dan jangan pakaikan kalung atau gelang tumbuh gigi karena berisiko tersedak dan terjerat. Bila ia demam tinggi, diare berat, atau tampak sangat sakit, periksakan ke dokter, karena itu bukan tanda tumbuh gigi.',
+      ],
+      nilaiLangkah: [null, null, 'Kasih Sayang', 'Hormat pada Sesama', null, null],
+      yangDiamati: 'Kapan ia paling rewel, dan cara apa yang paling membuatnya nyaman?',
+      kenapaSederhana: 'Saat kita membantu bayi melewati rasa tidak nyaman dengan tenang, ia belajar bahwa tubuhnya dipahami dan ia tidak sendirian.',
+      kenapaSumber: null,
+    },
+  },
+  {
+    slug: 'bayi_menangis_terus', label: 'Bayi menangis terus, aku kewalahan', ringkas: 'Tangisan panjang yang sulit diredakan', kategori: 'caregiver', sensitifKeselamatan: true, usiaMinBulan: 0, usiaMaxBulan: 5, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Saat ini kamu merasa...', opsi: ['Masih sangat terpancing', 'Lelah, tapi masih bisa bertahan', 'Khawatir ada yang sakit'] }],
+    respons: {
+      validasi: 'Mendengar bayi menangis lama itu sangat melelahkan. Merasa kewalahan bukan berarti kamu orang tua yang buruk. Banyak bayi punya masa menangis panjang di bulan-bulan awal, dan biasanya mereda sekitar usia 3–4 bulan.',
+      langkah: [
+        'Bila kamu mulai tidak sabar, letakkan bayi telentang di tempat tidurnya yang aman, lalu menjauh sebentar untuk menarik napas. Bayi yang menangis di tempat aman tidak apa-apa untuk beberapa menit.',
+        'Jangan pernah mengguncang bayi, sekesal apa pun. Guncangan bisa melukai otaknya.',
+        'Cek kebutuhan dasarnya: lapar, popok, terlalu panas atau dingin, atau terlalu banyak rangsangan.',
+        'Coba tenangkan dengan kontak tubuh: gendong tegak di dada, ayun pelan, atau ajak keluar ke udara segar.',
+        'Catat kapan ia menangis, berapa lama, dan apa yang terjadi sebelumnya, lalu bawa catatan ini ke dokter.',
+        'Minta orang lain bergantian menjaga bayi setiap hari, walau hanya sebentar, agar kamu bisa beristirahat.',
+      ],
+      nilaiLangkah: [null, null, null, 'Kasih Sayang', null, null],
+      yangDiamati: 'Adakah pola waktu, makanan, atau suasana yang muncul sebelum tangisan panjang?',
+      kenapaSederhana: 'Bayi tetap aman saat kita mengambil jeda. Orang tua yang sudah sedikit lebih tenang bisa menenangkan bayinya dengan lebih baik.',
+      kenapaSumber: null,
+    },
+  },
+  {
+    slug: 'rewel_kursi_mobil', label: 'Rewel di kursi mobil', ringkas: 'Menangis atau meronta saat dipasang sabuk', kategori: 'perilaku_anak', usiaMinBulan: 0, usiaMaxBulan: 35, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Biasanya ia rewel saat...', opsi: ['Baru dipasang sabuk', 'Perjalanan sudah lama', 'Hampir setiap naik mobil'] }],
+    respons: {
+      validasi: 'Kursi mobil membatasi gerak dan pandangan anak, jadi wajar bila ia protes. Kursi ini tetap wajib dipakai di setiap perjalanan, sedekat apa pun.',
+      langkah: [
+        'Sebelum berangkat, pastikan ia sudah kenyang dan popoknya bersih.',
+        'Beri tahu sebelum mendudukkannya: "Sekarang kita duduk di kursi mobil, ya." Ajak ia ikut membantu, misalnya memasukkan tangannya ke tali.',
+        'Pasang sabuk dengan tangan yang tenang dan yakin. Bayi ikut merasakan bila kita cemas.',
+        'Sediakan sesuatu untuk dilihat atau dipegang, misalnya buku papan atau gambar hitam-putih untuk bayi kecil.',
+        'Putar musik yang tenang, atau ajak bernyanyi bersama.',
+        'Untuk bayi, kursi mobil dipasang menghadap ke belakang dan sabuknya pas di badan. Jangan keluarkan anak dari kursinya selama mobil berjalan.',
+      ],
+      nilaiLangkah: [null, 'Kemandirian', null, null, null, null],
+      yangDiamati: 'Apakah ia lebih tenang bila diajak ikut membantu, atau bila ada sesuatu untuk dilihat?',
+      kenapaSederhana: 'Anak lebih mudah menerima hal yang tidak ia sukai bila ia diberi tahu, diajak terlibat, dan ditemani orang dewasa yang tenang.',
+      kenapaSumber: null,
+    },
+  },
   // Situasi dari apendiks The Montessori Child (3–6 tahun) — lihat bantuMontessori36.ts.
   ...BANTU_MONTESSORI_36,
   {

@@ -136,10 +136,12 @@ export const VARIAN_USIA_BANTU: Record<string, BantuVarianUsia[]> = {
       langkah: [
         'Tahan tangannya dengan lembut: "Pelan-pelan, elus saja."',
         'Tunjukkan gerakan yang lembut dengan tanganmu sendiri.',
-        'Alihkan ke benda yang boleh dipukul atau digigit, seperti gendang atau mainan gigit.',
+        'Coba terjemahkan maksudnya: "Kamu mau lewat?" atau "Kamu mau main itu, ya?"',
+        'Alihkan ke benda yang boleh dipukul atau digigit, seperti bantal, gendang, atau mainan gigit.',
+        'Bila ia sering menggigit menjelang makan, beri camilan yang keras dan aman untuk digigit sebelum ia terlalu lapar.',
         'Tetap tenang; reaksi yang besar bisa membuatnya mengulang untuk melihat responsmu.',
       ],
-      yangDiamati: 'Apakah ia lebih sering memukul saat bersemangat, lelah, atau tumbuh gigi?',
+      yangDiamati: 'Kapan ia memukul atau menggigit: menjelang makan, saat lelah, tumbuh gigi, di tempat ramai, atau saat kita sedang tegang?',
     },
     {
       kelompok: BATITA,
@@ -475,6 +477,13 @@ export const KEBIASAAN_TERKAIT_BANTU: Record<string, Record<string, string[]>> =
   },
   jatuh_terbentur: {
     Keberanian: ['kbb-004'],
+  },
+  // Phase 58
+  tumbuh_gigi: {
+    Kemandirian: ['kbb-009'],
+  },
+  rewel_kursi_mobil: {
+    'Hormat pada Sesama': ['kbb-001'],
   },
   // Phase 57
   tidak_mau_ditinggal: {

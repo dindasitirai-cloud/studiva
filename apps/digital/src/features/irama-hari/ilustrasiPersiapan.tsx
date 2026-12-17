@@ -1609,6 +1609,35 @@ const PelatihanTersedak = () => (
   </Ruang>
 );
 
+const MandiBayi = () => (
+  <Ruang latar="#E8F2FC" label="Bak mandi kecil berisi air sedikit, handuk terbuka, sabun, dan popok yang sudah disiapkan di sebelahnya">
+    <path d="M70 104 H210 L198 156 Q196 164 186 164 H94 Q84 164 82 156 Z" fill="#fff" stroke={BIRU_TUA} strokeWidth={3} />
+    <path d="M78 126 H202 L198 146 H82 Z" fill={BIRU} opacity={0.6} />
+    <BayiBaring x={110} y={128} baju={KULIT} />
+    <path d="M118 104 Q140 90 162 104" stroke={KULIT} strokeWidth={6} fill="none" strokeLinecap="round" />
+    <rect x={226} y={128} width={96} height={30} rx={6} fill={PINK} /><path d="M232 138 H316" stroke="#fff" strokeWidth={2.5} opacity={0.7} />
+    <rect x={236} y={104} width={22} height={22} rx={5} fill={MADU} /><rect x={266} y={108} width={26} height={18} rx={4} fill="#fff" stroke="#D8CCD6" strokeWidth={1.5} />
+    <rect x={298} y={98} width={18} height={28} rx={4} fill={HIJAU} />
+    <path d="M140 60 Q150 46 160 60 Q150 72 140 60" fill={BIRU_TUA} opacity={0.5} />
+  </Ruang>
+);
+const KeranjangMenyusui = () => (
+  <Ruang latar="#EFE9FB" label="Kursi menyusui dan keranjang buku serta mainan kakak di sebelahnya, kakak duduk membaca">
+    <rect x={60} y={70} width={100} height={66} rx={22} fill={UNGU} /><rect x={48} y={108} width={124} height={40} rx={16} fill="#B3A0E6" />
+    <rect x={60} y={148} width={8} height={12} fill={PLUM} /><rect x={152} y={148} width={8} height={12} fill={PLUM} />
+    <Keranjang x={190} y={132} w={60} h={28} />
+    <BukuDepan x={196} y={110} warna={BIRU} w={20} h={24} /><BukuDepan x={220} y={114} warna={PINK} w={18} h={20} />
+    <circle cx={244} cy={124} r={8} fill={MADU} />
+    <g strokeLinecap="round" fill="none">
+      <rect x={272} y={118} width={30} height={34} rx={12} fill={HIJAU} stroke="none" />
+      <circle cx={287} cy={104} r={13} fill={KULIT} stroke="none" />
+      <path d="M276 98 Q287 88 298 98" stroke={PLUM} strokeWidth={4} />
+      <path d="M274 158 H304" stroke={KULIT} strokeWidth={7} />
+    </g>
+    <BukuDepan x={276} y={124} warna={KUNING} w={22} h={18} />
+  </Ruang>
+);
+
 /** id butir → ilustrasi. */
 const ILUSTRASI: Record<string, React.FC> = {
   o1: Taman, o2: Teduh, o3: PerlindunganLuar, o4: Balkon, o5: Lapang, o6: KotakPasir,
@@ -1635,7 +1664,7 @@ const ILUSTRASI: Record<string, React.FC> = {
   p8: GantiPopok, p9: BangkuPakaian, m10: SikatCermin, m11: Pispot, m12: PijakanWastafel,
   r9: GantunganBatita, o12: KainTeduh, o13: AyunanBayi,
   s18: UjiTabung, p10: PakaianBebas, k27: KarpetLembut, k28: SuaraLatar,
-  s19: PelatihanTersedak,
+  s19: PelatihanTersedak, m13: MandiBayi, a6: KeranjangMenyusui,
 };
 
 /** Daftar keamanan Phase 27 (tahap di bawah 3 thn, id x0…): dikenali lewat judulnya. */

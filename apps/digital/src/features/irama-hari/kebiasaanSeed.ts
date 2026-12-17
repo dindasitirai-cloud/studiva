@@ -182,6 +182,7 @@ export const SUMBER_KEBIASAAN: Record<string, KunciSumber[]> = {
   'kbb-004': ['montessoriBaby'], 'kbb-005': ['montessoriBaby'],
   'kbb-006': ['serve', 'montessoriBabyHarian'], 'kbb-007': ['montessoriBabyHarian'], 'kbb-008': ['otonomi', 'montessoriBabyHarian'],
   'kbb-009': ['makanSendiri', 'montessoriBabyHarian'], 'kbb-010': ['tugas', 'menolong', 'montessoriBabyHarian'],
+  'kbb-011': ['perhatian', 'montessoriBabyHarian'], 'kbb-012': ['berbagi', 'montessoriBabyHarian'],
 };
 
 export function sumberUntuk(id: string): string {
@@ -236,6 +237,8 @@ const BAWAAN: Baris[] = [
   { id: 'kbb-008', judul: 'Tawarkan dua pilihan baju', deskripsi: "Angkat dua baju dan tanya, \"Mau yang merah atau yang biru?\" Perhatikan baju mana yang ia lirik atau raih, lalu pakaikan yang itu.", nilai: ['Kemandirian'], kategori: 'rutin', template_key: 'mandipagi', kapan: null, urutan: 16 },
   { id: 'kbb-009', judul: 'Sediakan lap kecil untuk menyeka tangan dan mulutnya', deskripsi: "Letakkan lap kecil yang lembap di dekat piringnya. Setelah makan, contohkan cara menyeka, lalu biarkan ia mencoba sendiri. Sisanya boleh kita rapikan.", nilai: ['Kemandirian'], kategori: 'situasional', template_key: null, kapan: 'setelah makan', urutan: 26 },
   { id: 'kbb-010', judul: 'Ajak ia ikut mengelap meja setelah makan', deskripsi: "Beri ia lap kecil dan ajak mengelap meja bersama. Hasilnya tidak perlu bersih. Yang penting ia merasa ikut membantu keluarga.", nilai: ['Tanggung Jawab'], kategori: 'situasional', template_key: null, kapan: 'setelah makan', urutan: 26 },
+  { id: 'kbb-011', judul: 'Saat ia bosan di luar rumah, ajak melihat sekeliling', deskripsi: "Ganti layar dengan jalan-jalan kecil: lihat orang lewat, kendaraan, atau pohon dari jendela. Bawa juga kantong kecil berisi beberapa benda favoritnya.", nilai: ['Cinta Ilmu'], kategori: 'situasional', template_key: null, kapan: 'saat menunggu di luar rumah', urutan: 26 },
+  { id: 'kbb-012', judul: 'Contohkan bertanya sebelum mengambil mainan teman', deskripsi: "Saat ia meraih mainan anak lain, katakan, \"Kita tanya dulu, ya, sudah selesai belum?\" Bila temannya masih bermain: \"Dia masih memakainya. Nanti giliranmu.\"", nilai: ['Hormat pada Sesama'], kategori: 'situasional', template_key: null, kapan: 'saat bermain dengan anak lain', urutan: 26 },
 ];
 
 /**
@@ -282,6 +285,8 @@ export const KELOMPOK_BAWAAN: Record<string, string[]> = {
   'kbb-008': RENTANG('b69', 't1824'), // dua pilihan baju (18 bln+ juga kbd-mandi-1)
   'kbb-009': RENTANG('b69', 't1824'), // lap kecil untuk menyeka sendiri
   'kbb-010': RENTANG('b912', 't1218'),// ikut mengelap meja (18 bln+: kb-022)
+  'kbb-011': RENTANG('b69', 't1824'), // lihat sekeliling, bukan layar
+  'kbb-012': RENTANG('b912', 't1824'),// bertanya sebelum mengambil mainan (3 thn+: sit-2)
 };
 
 function bangunSeed(): KebiasaanKatalog[] {

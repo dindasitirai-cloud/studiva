@@ -412,6 +412,11 @@ const ITEM_TAMBAHAN: ItemPersiapanRuang[] = [
     kenapa: 'Warna membantu tiap anak mengenali miliknya sendiri.',
     cara: 'Pilih satu warna untuk tiap anak, untuk sikat gigi, gelas, dan handuk.',
     sumber: 'montessori-child' },
+  // Phase 58 — The Montessori Baby bab 7.
+  { id: 'a6', ruangan: 'saudara', kategori: 'penataan', esensial: false, usiaMin: 0, usiaMax: 71, judul: 'Keranjang buku dan mainan kakak di dekat tempat menyusui',
+    kenapa: 'Saat orang tua menyusui adik, kakak punya kegiatan sendiri di dekatnya dan tidak merasa ditinggalkan.',
+    cara: 'Siapkan satu keranjang berisi beberapa buku dan mainan favorit kakak di samping kursi menyusui. Tukar isinya sesekali agar tetap menarik.',
+    sumber: 'montessori-baby' },
   { id: 't8', ruangan: 'tidur', kategori: 'penataan', esensial: false, usiaMin: 24, usiaMax: 71, judul: 'Kasur lipat di pojok kamar orang tua',
     kenapa: 'Saat takut, sakit, atau sulit tidur, anak bisa dekat dengan orang tua tanpa berbagi kasur.',
     cara: 'Siapkan kasur lipat atau matras di pojok kamar orang tua. Sepakati kapan anak boleh tidur di sana.',
@@ -554,6 +559,10 @@ const ITEM_TAMBAHAN: ItemPersiapanRuang[] = [
   { id: 's19', ruangan: 'seluruh', kategori: 'keamanan', esensial: true, usiaMin: 0, judul: 'Ikut pelatihan pertolongan pertama untuk anak tersedak',
     kenapa: 'Saat anak tersedak, menit-menit pertama sangat menentukan. Cara menolong bayi berbeda dengan cara menolong anak yang lebih besar, dan keduanya sulit dipelajari hanya dari membaca.',
     cara: 'Ikuti pelatihan pertolongan pertama dan RJP untuk bayi dan anak, misalnya yang diadakan rumah sakit, puskesmas, atau PMI. Ajak semua orang dewasa yang ikut mengasuh. Simpan nomor darurat dan faskes terdekat di ponsel.',
+    sumber: 'montessori-baby' },
+  { id: 'm13', ruangan: 'mandi', kategori: 'keamanan', esensial: true, usiaMin: 0, usiaMax: 23, judul: 'Siapkan semua perlengkapan mandi sebelum bayi masuk air',
+    kenapa: 'Bayi bisa tenggelam di air yang dangkal hanya dalam hitungan detik. Bila semua sudah siap, kita tidak perlu meninggalkannya.',
+    cara: 'Siapkan sabun, lap, popok, baju, dan handuk terbuka lebih dulu. Isi bak setinggi 5–10 cm dan cek suhu air dengan pergelangan tangan. Pegang bayi terus selama di air. Bila perlu beranjak, bawa bayi bersamamu.',
     sumber: 'montessori-baby' },
 ];
 

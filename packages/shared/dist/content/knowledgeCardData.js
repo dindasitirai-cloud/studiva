@@ -13,6 +13,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CARDS = exports.SUMMARY_LABEL_STYLES = exports.DOMAIN_MAP = exports.AGE_RANGES = exports.getCardContentStatus = exports.kartuUntukUsia = exports.ageKeysKartu = void 0;
 const domains_1 = require("./domains");
 const kartuMontessori36_1 = require("./kartuMontessori36");
+const kartuMontessoriBayi_1 = require("./kartuMontessoriBayi");
 /** Semua rentang usia sebuah kartu (ageKeys bila diisi, selain itu [ageKey]). */
 function ageKeysKartu(c) {
     return c.ageKeys && c.ageKeys.length > 0 ? c.ageKeys : [c.ageKey];
@@ -1700,5 +1701,6 @@ exports.CARDS = [
     // ===================== Wawasan dari apendiks The Montessori Child (3–6 tahun) =====================
     // DRAFT, belum ditinjau Psikolog Fitri. Lihat kartuMontessori36.ts.
     ...kartuMontessori36_1.KARTU_MONTESSORI_36,
+    ...kartuMontessoriBayi_1.KARTU_MONTESSORI_BAYI,
 ];
 //# sourceMappingURL=knowledgeCardData.js.map

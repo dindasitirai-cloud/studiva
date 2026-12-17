@@ -1531,6 +1531,66 @@ const AyunanBayi = () => (
   </Bingkai>
 );
 
+// ── Phase 56 (The Montessori Baby bab 6) ──────────────────────────────────
+const UjiTabung = () => (
+  <Ruang label="Tabung tisu toilet: balok kecil masuk ke tabung, bola besar tidak muat">
+    <rect x={60} y={150} width={240} height={8} rx={3} fill={KAYU} />
+    <g transform="translate(150 70)">
+      <rect x={0} y={0} width={44} height={80} rx={4} fill="#E8D3B5" />
+      <ellipse cx={22} cy={0} rx={22} ry={7} fill="#C9AE8A" /><ellipse cx={22} cy={0} rx={15} ry={4} fill="#8C6E4E" />
+      <path d="M4 26 Q22 32 40 26 M4 52 Q22 58 40 52" stroke="#C9AE8A" strokeWidth={2} fill="none" />
+    </g>
+    <rect x={163} y={44} width={16} height={16} rx={3} fill={PINK} transform="rotate(12 171 52)" />
+    <path d="M171 30 V40" stroke={PLUM} strokeWidth={2.5} strokeLinecap="round" /><path d="M166 36 L171 41 L176 36" stroke={PLUM} strokeWidth={2.5} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx={250} cy={122} r={26} fill={BIRU} /><path d="M232 114 Q250 128 268 114" stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" />
+    <circle cx={100} cy={136} r={8} fill={MADU} /><rect x={80} y={128} width={14} height={14} rx={3} fill={UNGU} />
+    <g stroke="#E0418F" strokeWidth={3} strokeLinecap="round"><path d="M86 112 L100 98" /><path d="M86 98 L100 112" /></g>
+    <path d="M238 84 L246 92 L262 74" stroke={HIJAU_TUA} strokeWidth={4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+  </Ruang>
+);
+const PakaianBebas = () => (
+  <Ruang label="Bayi merangkak dengan celana pendek, lutut dan kaki terbuka">
+    <Karpet x={60} y={164} w={240} h={16} warna="#CDE6D5" />
+    <g strokeLinecap="round" fill="none">
+      <path d="M150 138 L150 160" stroke={KULIT} strokeWidth={7} />
+      <path d="M198 140 L200 160 L222 160" stroke={KULIT} strokeWidth={8} />
+      <ellipse cx={180} cy={136} rx={26} ry={14} fill={KUNING} stroke="none" />
+      <rect x={190} y={128} width={18} height={18} rx={6} fill={BIRU} stroke="none" />
+      <circle cx={136} cy={126} r={13} fill={KULIT} stroke="none" />
+      <path d="M128 116 Q140 110 148 120" stroke={PLUM} strokeWidth={3} />
+    </g>
+    <Bola x={90} y={150} r={10} />
+    <g transform="translate(262 60)"><Baju x={0} y={0} warna={PINK} /></g>
+    <Kait x={262} y={52} />
+  </Ruang>
+);
+const KarpetLembut = () => (
+  <Ruang label="Karpet tebal di area bermain, bayi berdiri berpegangan pada meja rendah">
+    <rect x={40} y={150} width={280} height={14} rx={7} fill={PINK} />
+    <rect x={46} y={154} width={268} height={4} rx={2} fill="#fff" opacity={0.5} />
+    <rect x={170} y={112} width={110} height={10} rx={4} fill={KAYU_TUA} />
+    <rect x={178} y={122} width={10} height={28} rx={3} fill={KAYU_TUA} /><rect x={262} y={122} width={10} height={28} rx={3} fill={KAYU_TUA} />
+    <BayiBerdiri x={144} y={96} tangan={0} />
+    <Balok x={216} y={98} s={14} warna={BIRU} />
+  </Ruang>
+);
+const SuaraLatar = () => (
+  <Ruang label="TV dimatikan, orang tua membacakan buku untuk bayi di karpet">
+    <rect x={226} y={40} width={110} height={68} rx={6} fill={PLUM} /><rect x={232} y={46} width={98} height={56} rx={3} fill="#3E2735" />
+    <rect x={268} y={108} width={26} height={8} fill={PLUM} />
+    <rect x={232} y={116} width={98} height={42} rx={4} fill={KAYU} />
+    <Karpet x={30} y={164} w={190} h={16} warna={UNGU} />
+    <g strokeLinecap="round" fill="none">
+      <rect x={72} y={110} width={36} height={46} rx={14} fill={HIJAU} stroke="none" />
+      <circle cx={90} cy={98} r={14} fill={KULIT} stroke="none" />
+      <path d="M78 92 Q90 82 102 92" stroke={PLUM} strokeWidth={5} />
+      <path d="M104 128 L122 132" stroke={KULIT} strokeWidth={7} />
+    </g>
+    <BukuDepan x={118} y={118} warna={BIRU} w={24} h={28} />
+    <BayiDuduk x={168} y={120} baju={KUNING} />
+  </Ruang>
+);
+
 /** id butir → ilustrasi. */
 const ILUSTRASI: Record<string, React.FC> = {
   o1: Taman, o2: Teduh, o3: PerlindunganLuar, o4: Balkon, o5: Lapang, o6: KotakPasir,
@@ -1556,6 +1616,7 @@ const ILUSTRASI: Record<string, React.FC> = {
   t10: TidurAmanKamar, t11: KasurLantai, t12: KursiMenyusui, t13: RakKamar, t14: KasaNyamuk,
   p8: GantiPopok, p9: BangkuPakaian, m10: SikatCermin, m11: Pispot, m12: PijakanWastafel,
   r9: GantunganBatita, o12: KainTeduh, o13: AyunanBayi,
+  s18: UjiTabung, p10: PakaianBebas, k27: KarpetLembut, k28: SuaraLatar,
 };
 
 /** Daftar keamanan Phase 27 (tahap di bawah 3 thn, id x0…): dikenali lewat judulnya. */

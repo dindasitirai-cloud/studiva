@@ -299,6 +299,59 @@ export const VARIAN_USIA_BANTU: Record<string, BantuVarianUsia[]> = {
     },
   ],
 
+  // Phase 56: "Saya ingin… anak bisa bermain sendiri" (The Montessori Baby bab 6; batita & prasekolah
+  // dari The Montessori Child — kbm-008).
+  bermain_sendiri: [
+    {
+      kelompok: BAYI_AWAL,
+      validasi: 'Bayi kecil pun bisa asyik sendiri: menatap mainan gantung, mengamati tangannya, atau meraih. Dari luar tampak tenang, padahal ia sedang belajar.',
+      langkah: [
+        'Baringkan bayi di alas gerak saat ia segar dan kenyang, dengan satu mainan gantung atau benda menarik di dekatnya.',
+        'Letakkan mainan di dekatnya, bukan di tangannya atau digoyangkan di depan wajahnya.',
+        'Duduk di dekatnya tanpa perlu bicara atau meniup mainannya agar bergerak.',
+        'Selesai saat ia memalingkan wajah, tampak tidak nyaman, atau menangis.',
+      ],
+      nilaiLangkah: [null, 'Kemandirian', 'Cinta Ilmu', null],
+      yangDiamati: 'Berapa lama ia menatap atau meraih sebelum memalingkan wajah?',
+    },
+    {
+      kelompok: BAYI_LANJUT,
+      validasi: 'Bayi yang mulai duduk dan merangkak senang menjelajah sendiri, asal ia tahu kita ada di dekatnya.',
+      langkah: [
+        'Sediakan rak rendah atau keranjang berisi 4–6 pilihan main, dan simpan sisanya untuk ditukar.',
+        'Saat ia asyik, lakukan pekerjaanmu di ruangan yang sama, sambil sesekali menyapanya.',
+        'Bila ia sudah terbiasa digendong terus, berbaringlah di sampingnya dulu, lalu bergeser sedikit demi sedikit.',
+        'Saat pergi sebentar, beri tahu: "Aku ke dapur sebentar, nanti kembali," lalu sapa lagi saat kembali.',
+      ],
+      nilaiLangkah: [null, 'Kemandirian', null, 'Kemandirian'],
+      yangDiamati: 'Apa yang paling lama membuatnya asyik, dan apa yang membuatnya mencari kita?',
+    },
+    {
+      kelompok: BATITA,
+      validasi: 'Batita senang bermain sendiri bila mainannya pas dan ia tahu kita ada di dekatnya.',
+      langkah: [
+        'Pajang sedikit mainan di rak rendah agar ia mudah memilih, dan tukar sesekali.',
+        'Biarkan ia memimpin permainannya. Duduk di dekatnya tanpa mengarahkan.',
+        'Awalnya kerjakan hal lain di ruangan yang sama, lalu lama-lama tinggalkan sebentar dan kembali lagi.',
+        'Bila ia mencari kita, tanggapi dengan hangat lalu ajak kembali ke permainannya.',
+      ],
+      nilaiLangkah: [null, 'Kemandirian', 'Kemandirian', null],
+      yangDiamati: 'Apakah waktu ia bermain sendiri makin panjang dari minggu ke minggu?',
+    },
+    {
+      kelompok: PRASEKOLAH,
+      validasi: 'Anak prasekolah bisa tenggelam lama dalam permainannya sendiri. Waktu bermain bebas tanpa jadwal padat memberinya ruang itu.',
+      langkah: [
+        'Sisihkan waktu bermain bebas setiap hari tanpa layar dan tanpa jadwal.',
+        'Sediakan bahan terbuka seperti balok, kardus, atau bahan seni yang bisa ia ambil sendiri.',
+        'Biarkan ia memimpin. Tanggapi bila ia mengajak, tanpa mengambil alih.',
+        'Bila ia bilang bosan, tunggu sebentar. Bosan sering menjadi awal ide baru.',
+      ],
+      nilaiLangkah: [null, 'Kemandirian', null, 'Cinta Ilmu'],
+      yangDiamati: 'Permainan apa yang ia ciptakan sendiri saat dibiarkan?',
+    },
+  ],
+
   // Phase 49d: "Saya ingin… anak lebih mandiri".
   lebih_mandiri: [
     {
@@ -398,6 +451,14 @@ export const KEBIASAAN_TERKAIT_BANTU: Record<string, Record<string, string[]>> =
   },
   minta_dibantu: {
     Kemandirian: ['kbm-010', 'kbm-009', 'kbm-006', 'kbm-011'],
+  },
+  // Phase 56
+  bermain_sendiri: {
+    Kemandirian: ['kbb-003', 'kbm-008', 'kbm-009'],
+    'Cinta Ilmu': ['kbb-005', 'kb-013'],
+  },
+  jatuh_terbentur: {
+    Keberanian: ['kbb-004'],
   },
 };
 

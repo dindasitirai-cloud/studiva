@@ -175,6 +175,42 @@ const SITUASI_DASAR: BantuSituasi[] = [
       kenapaSumber: null,
     },
   },
+  // Phase 56 — The Montessori Baby bab 6 (aktivitas untuk bayi). Versi per usia di bantuVarianUsia.ts.
+  {
+    slug: 'bermain_sendiri', label: 'Anak bisa bermain sendiri', ringkas: 'Asyik dengan kegiatannya tanpa terus ditemani', kategori: 'relasional', status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Saat ini biasanya ia...', opsi: ['Minta ditemani terus', 'Cepat bosan dan berpindah-pindah', 'Sering kita sela tanpa sadar', 'Belum pernah dicoba'] }],
+    respons: {
+      validasi: 'Bermain sendiri adalah kemampuan yang tumbuh pelan-pelan, sejak bayi. Peran kita menyiapkan tempat dan waktunya, bukan menghibur terus-menerus.',
+      langkah: [
+        'Siapkan sedikit pilihan main yang sesuai usianya di tempat yang aman dan mudah dijangkau.',
+        'Ajak bermain saat ia segar dan kenyang, lalu mundur pelan-pelan dan amati.',
+        'Saat ia asyik, tahan pujian dan pertanyaan. Rayakan dalam hati.',
+        'Mulai dari waktu singkat, lalu perpanjang sedikit demi sedikit.',
+      ],
+      nilaiLangkah: [null, 'Kemandirian', 'Cinta Ilmu', null],
+      yangDiamati: 'Berapa lama ia asyik sebelum mencari kita, dan apa yang membuatnya berhenti?',
+      kenapaSederhana: 'Saat anak memilih sendiri apa, bagaimana, dan berapa lama ia bermain, ia belajar berkonsentrasi dan merasa mampu. Kemampuan ini lebih mudah dibangun sejak bayi.',
+      kenapaSumber: null,
+    },
+  },
+  {
+    slug: 'jatuh_terbentur', label: 'Anak jatuh atau terbentur', ringkas: 'Merespons dengan tenang, dan kapan perlu ke dokter', kategori: 'perilaku_anak', usiaMinBulan: 6, usiaMaxBulan: 35, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Biasanya jatuhnya seperti apa?', opsi: ['Saat belajar duduk atau berdiri', 'Terbentur saat merangkak atau berjalan', 'Jatuh dari tempat yang tinggi', 'Kepalanya terbentur keras'] }],
+    respons: {
+      validasi: 'Melihat anak jatuh memang membuat kaget. Anak yang sedang belajar duduk, berdiri, dan berjalan akan sering jatuh, dan sebagian besar jatuhnya ringan karena tubuhnya dekat dengan lantai.',
+      langkah: [
+        'Tarik napas dan pasang wajah tenang. Tahan diri untuk berteriak atau langsung menyambarnya.',
+        'Tunggu sebentar dan lihat reaksinya. Sering kali ia bangkit dan lanjut bermain.',
+        'Bila ia menangis, peluk dan sebut perasaannya: "Kamu kaget, ya." Hindari "Tidak apa-apa" yang menepis perasaannya.',
+        'Siapkan alas yang empuk di area ia belajar duduk, berdiri, dan berjalan, lalu biarkan ia berlatih.',
+        'Segera ke dokter atau IGD bila setelah jatuh ia pingsan, muntah berulang, sangat mengantuk atau sulit dibangunkan, kejang, menangis tidak berhenti, atau tampak tidak seperti biasanya. Untuk bayi yang belum berusia 1 tahun, periksakan juga bila ia jatuh dari tempat tinggi atau ada benjolan besar di kepala.',
+      ],
+      nilaiLangkah: [null, 'Keberanian', null, 'Keberanian', null],
+      yangDiamati: 'Bagaimana reaksinya saat kita tetap tenang dibanding saat kita kaget?',
+      kenapaSederhana: 'Bayi membaca wajah kita untuk menilai apakah sesuatu berbahaya. Saat kita tenang, ia belajar menghadapi jatuh dengan tenang, bangkit, dan mencoba lagi.',
+      kenapaSumber: null,
+    },
+  },
   // Situasi dari apendiks The Montessori Child (3–6 tahun) — lihat bantuMontessori36.ts.
   ...BANTU_MONTESSORI_36,
   {

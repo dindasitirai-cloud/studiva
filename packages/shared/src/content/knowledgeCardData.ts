@@ -14,6 +14,7 @@
 export type LucideIcon = (props: any) => any;
 import { DOMAIN_CONFIGS } from './domains';
 import { KARTU_MONTESSORI_36 } from './kartuMontessori36';
+import { KARTU_MONTESSORI_BAYI } from './kartuMontessoriBayi';
 import type { DomainCode } from './domains';
 export type { DomainCode } from './domains';
 export type AgeKey =
@@ -1806,4 +1807,5 @@ export const CARDS: KnowledgeCard[] = [
   // ===================== Wawasan dari apendiks The Montessori Child (3–6 tahun) =====================
   // DRAFT, belum ditinjau Psikolog Fitri. Lihat kartuMontessori36.ts.
   ...KARTU_MONTESSORI_36,
+  ...KARTU_MONTESSORI_BAYI,
 ];

@@ -533,6 +533,23 @@ const ITEM_TAMBAHAN: ItemPersiapanRuang[] = [
     kenapa: 'Berayun memberi rasa gerak yang disukai bayi dan melatih keseimbangan.',
     cara: 'Pakai ayunan bayi berpengaman di taman atau di rumah bila ada tempat. Ayun pelan dan selalu dampingi.',
     sumber: 'montessori-baby' },
+  // Phase 56: The Montessori Baby bab 6 (aktivitas) — tambahan keamanan dan penataan.
+  { id: 's18', ruangan: 'seluruh', kategori: 'keamanan', esensial: true, usiaMin: 0, usiaMax: 35, judul: 'Uji benda kecil dengan tabung tisu toilet',
+    kenapa: 'Bayi dan batita memasukkan hampir semua benda ke mulut. Benda yang muat masuk ke tabung tisu toilet cukup kecil untuk membuat anak tersedak.',
+    cara: 'Coba masukkan mainan, tutup botol, atau benda kecil lain ke tabung tisu toilet bekas. Yang muat masuk disimpan di luar jangkauan anak yang belum berusia 3 tahun. Periksa juga bagian mainan yang bisa lepas.',
+    sumber: 'montessori-baby' },
+  { id: 'p10', ruangan: 'pakaian', kategori: 'logistik', esensial: false, usiaMin: 0, usiaMax: 17, judul: 'Pakaian yang leluasa untuk bergerak',
+    kenapa: 'Pakaian yang terlalu sempit atau panjang membatasi gerak bayi. Saat merangkak, lutut dan jari kakinya dipakai untuk menarik badan.',
+    cara: 'Pilih bahan lembut yang tidak terlalu ketat atau terlalu longgar. Saat bayi mulai merangkak, celana pendek atau baju yang membiarkan lutut terbuka lebih nyaman daripada gaun panjang. Biarkan kaki tanpa alas di dalam rumah, dan tangan tidak selalu ditutup sarung.',
+    sumber: 'montessori-baby' },
+  { id: 'k27', ruangan: 'keluarga', kategori: 'keamanan', esensial: false, usiaMin: 6, usiaMax: 17, judul: 'Karpet lembut di area bayi belajar duduk dan berdiri',
+    kenapa: 'Saat belajar duduk, berdiri, dan berjalan, bayi akan sering jatuh. Alas yang empuk mengurangi benturan tanpa menghalangi geraknya.',
+    cara: 'Gelar karpet tebal atau matras tipis yang tidak licin di tempat bayi paling sering bermain. Pastikan tepinya rata agar tidak tersandung.',
+    sumber: 'montessori-baby' },
+  { id: 'k28', ruangan: 'keluarga', kategori: 'penataan', esensial: false, usiaMin: 0, usiaMax: 35, judul: 'Suara latar dikurangi: TV dan musik tidak menyala terus',
+    kenapa: 'Suara latar yang terus-menerus membuat bayi sulit mendengar kata-kata dengan jelas dan bisa membuatnya kewalahan.',
+    cara: 'Matikan TV yang tidak sedang ditonton. Putar musik sebagai kegiatan bersama, lalu matikan setelah selesai.',
+    sumber: 'montessori-baby' },
 ];
 
 /** Phase 50: label usia mulai, mis. "Mulai 18 bln" / "Mulai 2 thn". Null bila tanpa rentang atau sejak lahir. */

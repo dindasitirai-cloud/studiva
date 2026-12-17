@@ -409,7 +409,7 @@ export default function BantuPage() {
           <p className="mt-1 font-nunito text-[14px] font-semibold" style={{ color: '#5E7A58' }}>Ide untuk tumbuh bersama, kapan saja.</p>
           <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {sayaIngin.map(s => (
-              <KartuIngin key={s.slug} judul={s.label} ringkas={s.ringkas} chip="Panduan" warna={s.slug === 'membangun_kepercayaan' ? 'hijau' : s.slug === 'lebih_mandiri' ? 'jingga' : 'pink'} onClick={() => keGuideAtauClarify(s)} />
+              <KartuIngin key={s.slug} judul={s.label} ringkas={s.ringkas} chip="Panduan" warna={s.slug === 'membangun_kepercayaan' ? 'hijau' : s.slug === 'lebih_mandiri' ? 'jingga' : s.slug === 'bermain_sendiri' ? 'biru' : 'pink'} onClick={() => keGuideAtauClarify(s)} />
             ))}
             <KartuIngin judul="Lebih memahami anak" ringkas="Amati 5 menit tanpa menilai, sesuai usianya" chip="Di Jurnal" warna="biru" onClick={() => navigate('/dashboard/tier2/kelola?tab=jurnal&amati=1')} />
             <KartuIngin judul="Menjadi contoh untuk anak" ringkas="Kebiasaan orang dewasa yang ditiru anak" chip="Di Kelola" warna="ungu" onClick={() => navigate('/dashboard/tier2/kelola?tab=keluarga&bagian=caregiver')} />

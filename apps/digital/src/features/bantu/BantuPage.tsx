@@ -30,6 +30,7 @@ import { tambahKebiasaanKePapan } from '../irama-hari/dayPlanData';
 import { cocokKelompokUsia } from '../../lib/kelompokUsia';
 import { useNavigate, useSearchParams } from 'react-router-dom'; // katalog admin (025) → fallback seed
 import type { BantuSituasi } from './bantuSeed';
+import { catatBukaBantu, catatTanyaForum } from '../irama-hari/tangkapData';
 
 type Layar = 'hub' | 'clarify' | 'guide' | 'safety';
 const PLUM = '#8E5FA6';       // aksen sub-alur (Clarify/Guide/Safety)
@@ -185,10 +186,11 @@ export default function BantuPage() {
   // Waktu awal yang paling masuk akal untuk situasinya; orang tua tetap bisa mengganti.
   useEffect(() => {
     if (!pilih) return;
+    catatBukaBantu(idAnak, pilih.slug); // Phase 64: bahan Rekah menangkap (bisa dimatikan di Profil)
     setKebMasuk({});
     setSlotPlanner(pilih.slug === 'sulit_tidur' ? 'malam' : pilih.slug === 'lebih_dekat' ? 'siang' : pilih.slug === 'tidak_mau_makan' || pilih.slug === 'dapur_berantakan' ? 'siang' : 'pagi');
     setRutinPlanner(false);
-  }, [pilih]);
+  }, [pilih]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Phase 46: tautan langsung ke satu panduan (mis. dari Beranda atau Tinjau Minggu): ?situasi=<slug>.
   const navigate = useNavigate();
@@ -230,6 +232,7 @@ export default function BantuPage() {
     if (!judul || !isi) return;
     if (adaSinyalBahaya(`${judul} ${isi}`)) { setLayar('safety'); return; }
     addThread(judul, isi, authorForum, forumMode === 'psikolog', false, privasi);
+    catatTanyaForum(idAnak, `${judul} ${isi}`); // Phase 64: disimpan di perangkat ini saja, untuk Rekah menangkap
     setForumJudul(''); setForumIsi(''); setForumComposerOpen(false); setIsiForumOpen(true);
     setForumMsg(forumMode === 'psikolog'
       ? (privasi === 'privat'

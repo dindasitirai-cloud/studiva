@@ -266,8 +266,8 @@ export interface ParameterPenyesuaian {
 }
 
 /** Selector parameter penyesuaian dari konteks aktif.
- *  TODO(wiring): dibaca oleh Hari Ini & Rencana Minggu untuk menyetir kurasi.
- *  Tahap inti hanya MENAMPILKAN penyesuaian (panel); belum menyetir kurasi. */
+ *  Phase 64: semua parameter kini menyetir kurasi papan (kurasiPapan.saranRekahPerKeg):
+ *  langkahPendek → Ajak Main singkat; utamakanEmbedding/momenPagiMalam → penempatan; kurangiJumlah → satu saran. */
 export function useParameterPenyesuaian(idAnak: string): ParameterPenyesuaian {
   const { aktif } = useKehidupanStore(idAnak);
   const peta = usePetaStore(idAnak);

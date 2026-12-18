@@ -810,7 +810,7 @@ function KartuPanduan({ label, judul, detail, extra, tile, ink }: { label: strin
 // ─── Untukmu hari ini: semua tawaran Rekah berdasarkan keadaan (dipakai tab Kelola & Beranda) ──
 // "Satu langkah hari ini" — dipakai di Untukmu hari ini (Beranda) dan pop-up setelah mengisi
 // "Yang sedang berubah" dari lonceng (Phase 38).
-function BlokLangkah({ idAnak, langkah, onNanti }: { idAnak: string; langkah: NonNullable<ReturnType<typeof langkahHariIni>>; onNanti: () => void }) {
+export function BlokLangkah({ idAnak, langkah, onNanti }: { idAnak: string; langkah: NonNullable<ReturnType<typeof langkahHariIni>>; onNanti: () => void }) {
   const langkahSudahDiHari = (j: string) => { try { const sh = bacaStoreHari(idAnak, localISO(new Date())); const diExtra = Object.values(sh.extra).some(arr => arr.some(it => it.t === j)); const diKeg = Object.values(sh.addedKeg).some(arr => arr.some(k => k.nm === j)); return diExtra || diKeg; } catch { return false; } };
   const [aksi, setAksi] = useState<'idle' | 'tambah'>(() => (langkahSudahDiHari(langkah.judul) ? 'tambah' : 'idle'));
   return (

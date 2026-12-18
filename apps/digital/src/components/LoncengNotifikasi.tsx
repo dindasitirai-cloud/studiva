@@ -20,6 +20,8 @@ import type { CobaSeminggu } from '../features/bantu/cobaSeminggu';
 import { useNotifikasiIbu } from '../features/notifikasi/useNotifikasiIbu';
 import { ModalLembarIbu } from '../features/irama-hari/KehidupanKeluarga';
 import { NOTIFIKASI as C } from '../features/notifikasi/copy';
+import { useTangkapLengkap, COPY_TANGKAP } from '../features/irama-hari/tangkapData';
+import { KartuTangkap, KartuTercatat, LembarDukungan } from '../features/irama-hari/TangkapRekah';
 
 const NUNITO = 'Nunito, system-ui, sans-serif';
 const FREDOKA = 'Fredoka, system-ui, sans-serif';
@@ -50,7 +52,11 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
   const c = useNotifikasiCoba(idAnak);
   const [cobaBuka, setCobaBuka] = useState<CobaSeminggu | null>(null);
   const pg = useNotifikasiPengingat(idAnak);
-  const belumDibaca = n.belumDibaca || t.belumDibaca || u.belumDibaca || ib.belumDibaca || c.belumDibaca || pg.belumDibaca;
+  // Phase 64: Rekah menangkap… (maks. satu pertanyaan per hari) + dukungan bila Jurnal memuat kata keselamatan.
+  const tg = useTangkapLengkap(idAnak);
+  const [amanBuka, setAmanBuka] = useState(false);
+  const tercatatHariIni = tg.jawabanHariIni?.jawab === 'ya' ? tg.jawabanHariIni.tema : null;
+  const belumDibaca = n.belumDibaca || t.belumDibaca || u.belumDibaca || ib.belumDibaca || c.belumDibaca || pg.belumDibaca || !!tg.tanya || !!tg.aman;
   const [, blnU, tglU] = u.tanggalTerbit.split('-').map(Number);
   const [, blnT, tglT] = t.tanggalTerbit.split('-').map(Number);
 
@@ -91,6 +97,34 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
           <div role="dialog" aria-label={C.judulPanel}
             style={{ position: 'fixed', ...(tombol ? { top: '50%', left: '50%', transform: 'translate(-50%,-50%)' } : { top: 62, right: 12 }), zIndex: 50, width: 'min(360px, calc(100vw - 24px))', maxHeight: 'calc(100vh - 150px)', overflowY: 'auto', background: '#fff', borderRadius: 20, border: '1px solid #F6E6EE', boxShadow: '0 24px 48px -20px rgba(90,50,70,.4)', padding: '14px 14px 12px' }}>
             <div style={{ fontFamily: FREDOKA, fontWeight: 600, fontSize: 17, color: '#6E3B57', padding: '0 2px 10px' }}>{C.judulPanel}</div>
+
+            {/* Phase 64: dukungan (kata keselamatan di Jurnal) — tidak disimpan sebagai keadaan */}
+            {tg.aman && (
+              <div style={{ marginBottom: 10, background: '#FDF2F7', borderRadius: 16, padding: '12px 13px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                  <span aria-hidden="true" style={{ width: 32, height: 32, flex: 'none', borderRadius: 10, background: '#fff', color: '#C6407F', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Heart style={{ width: 17, height: 17 }} strokeWidth={2} /></span>
+                  <div style={{ fontFamily: FREDOKA, fontWeight: 600, fontSize: 15.5, color: '#8A3A66', lineHeight: 1.2 }}>{COPY_TANGKAP.aman.lonceng}</div>
+                </div>
+                <p style={{ margin: '10px 0 0', fontFamily: NUNITO, fontWeight: 700, fontSize: 13, lineHeight: 1.45, color: '#3A2530' }}>{COPY_TANGKAP.aman.loncengIsi}</p>
+                <button type="button" onClick={() => { setBuka(false); setAmanBuka(true); }}
+                  style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 7, background: '#C6407F', color: '#fff', border: 'none', borderRadius: 999, padding: '9px 16px', fontFamily: NUNITO, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
+                  {COPY_TANGKAP.aman.lihat}
+                </button>
+              </div>
+            )}
+
+            {/* Phase 64: Rekah menangkap… — Ya, catat / Bukan */}
+            {tg.tanya && (
+              <div style={{ marginBottom: 10 }}>
+                <KartuTangkap tangkapan={tg.tanya} judul={tg.tanya.tema.tanya!(nama)} onYa={() => { tg.jawabYa(); }} onBukan={tg.jawabBukan} />
+              </div>
+            )}
+            {!tg.tanya && tercatatHariIni && (
+              <div style={{ marginBottom: 10 }}>
+                <KartuTercatat idAnak={idAnak} tema={tercatatHariIni} judul={COPY_TANGKAP.tercatat(tercatatHariIni.judulKeadaan ?? tercatatHariIni.label)}
+                  onUbah={() => { setBuka(false); navigate(`/dashboard/tier2/kelola?tab=keluarga&bagian=${tercatatHariIni.bidang === 'rumah' || tercatatHariIni.bidang === 'caregiver' ? tercatatHariIni.bidang : 'anak'}`); }} />
+              </div>
+            )}
 
             {/* Phase 62: pengingat dari "Jadwalkan" di Rekomendasi dari Rekah — mulai 15 menit sebelumnya */}
             {pg.tampil.map(p => (
@@ -233,6 +267,7 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
       )}
 
       {lembarIbu && createPortal(<ModalLembarIbu idAnak={idAnak} jenis={lembarIbu} onTutup={() => setLembarIbu(null)} />, document.body)}
+      {amanBuka && <LembarDukungan onTutup={() => { tg.tutupAman(); setAmanBuka(false); }} onBukaPanduan={() => { setAmanBuka(false); navigate('/dashboard/tier2/bantu?situasi=saya_mudah_marah'); }} />}
       {berubahBuka && createPortal(<ModalYangBerubah idAnak={idAnak} onTutup={() => setBerubahBuka(false)} onDiisi={u.tandaiDiisi} />, document.body)}
       {cobaBuka && createPortal(<ModalCekSeminggu idAnak={idAnak} tanggal={c.hariIni} coba={cobaBuka} onTutup={() => setCobaBuka(null)} onSelesai={c.segarkan} />, document.body)}
       {tinjauBuka && createPortal(<ModalTinjauMinggu idAnak={idAnak} nama={nama} tanggal={tanggalTinjau} onTutup={() => setTinjauBuka(false)} onDiisi={t.tandaiDiisi} />, document.body)}

@@ -36,6 +36,7 @@ import { getJurnalHariRentang, urlFotoJurnal } from '../../lib/supabase/rekah';
 import { COPY_PROFIL, COPY_REDESIGN as R, TENANG_DALAM_KALIMAT } from './profil-anak-copy';
 import { LaciTentangAnak } from './LaciTentangAnak';
 import { ModalKartuPengasuh } from './KartuUntukPengasuh';
+import SaranDariRekah from './SaranDariRekah';
 import type { InputKartu } from './isiKartuPengasuh';
 import TamanMingguIni from '../irama-hari/TamanMingguIni';
 import { useCentangKebiasaan } from '../irama-hari/useCentangKebiasaan';
@@ -537,6 +538,9 @@ export default function ProfilAnakPage() {
           </div>
 
           <MomenDirayakan idAnak={idAnak} />
+
+          {/* Phase 64: izin membaca catatan untuk saran + pilihan yang paling ingin dibantu */}
+          <SaranDariRekah idAnak={idAnak} />
 
           <div className="flex flex-col items-center gap-2">
             <button type="button" onClick={() => setEditTerbuka(true)} className={`${tautan} flex items-center gap-1.5 text-[14px]`}>

@@ -4,6 +4,7 @@ import { AlertTriangle, Send, Save, ArrowLeft } from 'lucide-react';
 import { buatDraf, buatDanAjukan } from '../../lib/supabase/pipeline';
 import { pindaiKata } from '../../lib/pemindaiKata';
 import { HeroAdmin } from './tema/temaAdmin';
+import { KAMUS_TANGKAP } from '../../features/irama-hari/tangkapData';
 
 // Phase 28c/28d — Editor "Aksi per Kondisi" (teks/aksi yang muncul dari kondisi anak/caregiver/rumah).
 // Logika pemicu tetap di kode; admin hanya mengisi TEKS untuk 'kunci' yang dikenali kode.
@@ -26,6 +27,26 @@ const DOMAINS: DomainSpec[] = [
     { v: 'kurang_nyaman', label: 'Anak kurang nyaman' },
     { v: 'transisi', label: 'Perpindahan aktivitas sulit' },
     { v: 'perubahan_ritme', label: 'Ritme keluarga berubah' },
+  ] },
+  // Phase 64: kamus "Rekah menangkap…" — judul = kata kunci dipisah koma (menggantikan kata bawaan tema).
+  { v: 'kamus_kata_kunci', label: 'Kamus kata kunci (Rekah menangkap…)', pakaiMeta: false, kunci: [
+    { v: 'tidur', label: 'Tidur → keadaan Tidur terganggu (tanya dulu)' },
+    { v: 'tidak_enak_badan', label: 'Tidak enak badan → keadaan (tanya dulu)' },
+    { v: 'transisi', label: 'Emosi dan transisi → keadaan (tanya dulu)' },
+    { v: 'energi', label: 'Energi orang tua → keadaan (tanya dulu)' },
+    { v: 'kerja', label: 'Waktu bersama / kerja → keadaan (tanya dulu)' },
+    { v: 'ritme', label: 'Perubahan di rumah → keadaan (tanya dulu)' },
+    { v: 'makan', label: 'Makan → panduan Tidak mau makan (langsung saran)' },
+    { v: 'memukul', label: 'Perilaku → panduan Memukul (langsung saran)' },
+    { v: 'saudara', label: 'Saudara → panduan Konflik saudara (langsung saran)' },
+    { v: 'ditinggal', label: 'Berpisah → panduan Tidak mau ditinggal (langsung saran)' },
+    { v: 'empeng', label: 'Empeng → panduan Berhenti empeng (langsung saran)' },
+    { v: 'minat_musik', label: 'Minat: Musik & suara (diam-diam)' },
+    { v: 'minat_buku', label: 'Minat: Buku & gambar (diam-diam)' },
+    { v: 'minat_air', label: 'Minat: Air (diam-diam)' },
+    { v: 'minat_gerak', label: 'Minat: Gerak fisik (diam-diam)' },
+    { v: 'minat_susun', label: 'Minat: Menyusun (diam-diam)' },
+    { v: 'minat_pura', label: 'Minat: Pura-pura (diam-diam)' },
   ] },
   { v: 'panduan_toilet', label: 'Panduan toilet training', pakaiMeta: false, kunci: [
     { v: 'prasyarat', label: 'Prasyarat (belum waktunya)' },
@@ -156,7 +177,7 @@ export default function EditorAksiKondisi() {
 
         <div>
           <label className="mb-1.5 block text-[13px] font-semibold text-pekat">Judul *</label>
-          <input value={form.judul} onChange={e => atur('judul', e.target.value)} placeholder="cth: Jangkar lemari, rak & TV ke dinding" className={inp} />
+          <input value={form.judul} onChange={e => atur('judul', e.target.value)} placeholder={form.domain === 'kamus_kata_kunci' ? `Kata kunci dipisah koma. Bawaan: ${KAMUS_TANGKAP.find(t => t.id === form.kunci)?.kata.join(', ') ?? ''}` : 'cth: Jangkar lemari, rak & TV ke dinding'} className={inp} />
         </div>
 
         <div>

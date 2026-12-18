@@ -358,10 +358,20 @@ export function saranRekahPerKeg(k: KonteksSaranHari): Record<string, Item[]> {
   const adaMainRekah = semuaExtra.some(e => jenisSaranRekah(e.id) === 'main');
   const adaWawasanRekah = semuaExtra.some(e => jenisSaranRekah(e.id) === 'wawasan');
   const diamati = domainDiamati(k.idObservasi);
+  // Phase 64: parameter penyesuaian kini menyetir penempatan.
+  //   momenPagiMalam (kembali bekerja) → Ajak Main di momen pagi, bacaan orang tua menjelang tidur
+  //   utamakanEmbedding (tidur belum stabil) → Ajak Main diselipkan ke rutinitas mandi pagi
+  //   kurangiJumlah (energi terbatas) → cukup satu saran: Ajak Main saja
+  const p = k.param;
+  const tempatMain: Pick<SaranPapan, 'kegKey' | 'kegCadangan' | 'slot'> = p?.momenPagiMalam
+    ? { kegKey: 'bangun', kegCadangan: 'sarapan', slot: 'pagi' }
+    : p?.utamakanEmbedding ? { kegKey: 'mandipagi', kegCadangan: KEG_SARAN_REKAH, slot: 'pagi' }
+    : { kegKey: KEG_SARAN_REKAH, slot: 'siang' };
   const semua: SaranPapan[] = [
     ...(adaMainRekah ? [] : kurasiMainBersama({ idAnak: k.idAnak, tanggal: k.tanggal, usiaBulan: k.usiaBulan, kegiatan: k.kegiatan, diamati, minat: k.minat, minatLabel: k.minatLabel, hindariAlergen: k.hindariAlergen, dwibahasa: k.dwibahasa, param: k.param, sudahAda, hindari })
-      .map(item => ({ kegKey: KEG_SARAN_REKAH, slot: 'siang' as const, item }))),
-    ...(adaWawasanRekah ? [] : kurasiWawasan({ idAnak: k.idAnak, tanggal: k.tanggal, usiaBulan: k.usiaBulan, kartu: k.kartu, diamati, param: k.param, sudahAda, hindari })),
+      .map(item => ({ ...tempatMain, item }))),
+    ...(adaWawasanRekah || p?.kurangiJumlah ? [] : kurasiWawasan({ idAnak: k.idAnak, tanggal: k.tanggal, usiaBulan: k.usiaBulan, kartu: k.kartu, diamati, param: k.param, sudahAda, hindari })
+      .map(sp => (p?.momenPagiMalam ? { ...sp, kegKey: 'tidur', kegCadangan: undefined, slot: 'malam' as const } : sp))),
     ...kurasiTemani(k.tanggal, k.progresTemani, k.journeys, sudahAda),
   ];
   // Kegiatan tujuan → cadangan → kegiatan pertama di slotnya.

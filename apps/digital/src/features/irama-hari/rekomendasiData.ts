@@ -29,9 +29,13 @@ import { bacaCoba, LAMA_HARI } from '../bantu/cobaSeminggu';
 import { itemPersiapanRuang, mulaiDariSini } from './persiapanRuangan';
 import { useAksiKondisi } from './aksiKondisiStore';
 import { IDE_TENANG } from './rawatDiriData';
+import { useTangkapLengkap, kalimatBukti, COPY_TANGKAP } from './tangkapData';
+import type { Tangkapan, TemaTangkap } from './tangkapData';
+import { bacaButuh } from '../rekah-onboarding/butuh';
+import type { IdButuh } from '../rekah-onboarding/butuh';
 
 export type KunciHalaman = 'keadaan' | 'minggu' | 'bekal' | 'rumah' | 'diri';
-export type JenisKartu = 'bantu' | 'coba' | 'ajakan' | 'rumah' | 'diri' | 'main' | 'wawasan';
+export type JenisKartu = 'bantu' | 'coba' | 'ajakan' | 'rumah' | 'diri' | 'main' | 'wawasan' | 'tangkap' | 'tercatat' | 'aman';
 
 export interface KartuRekom {
   kunci: string;
@@ -47,6 +51,9 @@ export interface KartuRekom {
   planner?: { slot: Waktu; nm: string; detail: string };
   /** Ajak Main / Wawasan: bisa dijadwalkan & diganti. */
   jadwal?: { tipe: 'main' | 'buku'; idSaran: string };
+  /** Rekah menangkap… (Phase 64): kartu tanya Ya/Bukan, konfirmasi setelah "Ya", atau kartu dukungan. */
+  tangkap?: Tangkapan;
+  tercatat?: TemaTangkap;
 }
 
 export interface HalamanRekom { kunci: KunciHalaman; judul: string; sub: string; ringkas: string; kartu: KartuRekom[] }
@@ -70,11 +77,12 @@ export const COPY_REKOM = {
   jadwalkan: 'Jadwalkan',
   halaman: {
     keadaan: { judul: 'Untuk keadaanmu', sub: 'Dari yang kamu catat di Kehidupan Keluarga.' },
+    keadaanTangkap: { judul: 'Untuk keadaanmu', sub: 'Dari yang kamu catat, dan yang Rekah tangkap dari catatanmu.' },
     minggu: { judul: 'Minggu ini', sub: 'Satu ajakan kecil, berganti tiap Senin.' },
     bekal: { judul: 'Dari Bekal', sub: 'Belum ada di rencana hari ini. Tidak cocok? Ketuk Ganti.' },
     rumah: { judul: 'Untuk rumahmu', sub: 'Butir penting yang belum dicentang.' },
     diri: { judul: 'Untuk dirimu', sub: 'Karena energimu sedang terbatas.' },
-  } as Record<KunciHalaman, { judul: string; sub: string }>,
+  } as Record<KunciHalaman | 'keadaanTangkap', { judul: string; sub: string }>,
 };
 
 const BANTU = '/dashboard/tier2/bantu';
@@ -84,9 +92,21 @@ const KELOLA = '/dashboard/tier2/kelola';
 /** Keadaan keluarga → panduan Bantu (dicoba berurutan; dipakai yang cocok usia). */
 const TAG_KE_BANTU: Partial<Record<TagPenyesuaian, string[]>> = {
   tidur: ['sulit_tidur'],
-  kurang_nyaman: ['tumbuh_gigi'],
+  kurang_nyaman: ['tidak_enak_badan', 'tumbuh_gigi'],
   energi_caregiver: ['merasa_terkuras'],
   kembali_kerja: ['tidak_mau_ditinggal', 'lebih_dekat'],
+  // Phase 64: 12–35 bln → Susah berpindah; 3–6 th → Sulit berhenti; bayi → Lebih dekat.
+  transisi: ['susah_berpindah', 'sulit_berhenti', 'lebih_dekat'],
+  perubahan_ritme: ['perubahan_di_rumah'],
+};
+/** Keadaan yang judulnya menyebut gigi → panduan tumbuh gigi lebih dulu. */
+const urutanBantu = (tag: TagPenyesuaian, judul?: string): string[] => {
+  const d = TAG_KE_BANTU[tag] ?? [];
+  return tag === 'kurang_nyaman' && judul && /gigi/i.test(judul) ? ['tumbuh_gigi', ...d.filter(x => x !== 'tumbuh_gigi')] : d;
+};
+/** Pilihan "Yang paling ingin dibantu" (onboarding/Profil) → halaman yang didahulukan. */
+const BUTUH_KE_HALAMAN: Record<IdButuh, KunciHalaman> = {
+  main: 'bekal', wawasan: 'bekal', kebiasaan: 'minggu', planner: 'minggu', jurnal: 'minggu', ibu: 'diri', bimbingan: 'keadaan',
 };
 
 const kunciTutup = (idAnak: string, tgl: string) => `rekah_rekom_tutup_${idAnak}_${tgl}`;
@@ -108,6 +128,8 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
   const aksiPersiapan = useAksiKondisi('persiapan_rumah');
   const idPenyetir = useIdPenyetir(idAnak); // yang terlihat di Jurnal ≤21 hari — sama dengan planner
   const [akar] = useAkarStateSync(idAnak);
+  const tg = useTangkapLengkap(idAnak);
+  const butuh = useMemo(() => bacaButuh(idAnak), [idAnak]);
   const nilaiFokus = (akar.nilai as NilaiAkar[] | undefined) ?? [];
   const hariIni = localISO(new Date());
   const nama = (profile as { namaAnak?: string } | undefined)?.namaAnak || 'si kecil';
@@ -153,7 +175,7 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
     // Ajakan minggu ini sudah membawa "Lebih dekat" → panduan itu tidak diulang di Untuk keadaanmu.
     const sudahSlug = new Set([...keadaan.map(k => k.kunci.split(':')[1]), ...(ajakan ? ['lebih_dekat'] : [])]);
     for (const tag of semuaTag) {
-      for (const slug of TAG_KE_BANTU[tag] ?? []) {
+      for (const slug of urutanBantu(tag, judulTag.get(tag))) {
         if (sudahSlug.has(slug)) break;
         const s = katalogBantu.find(x => x.slug === slug);
         if (!s || !cocokUsiaBantu(s, usiaBulan ?? null)) continue;
@@ -167,8 +189,32 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
         break;
       }
     }
-    const keadaanTampil = keadaan.filter(k => !tutup.includes(k.kunci)).slice(0, 2);
-    if (keadaanTampil.length) out.push({ kunci: 'keadaan', ...COPY_REKOM.halaman.keadaan, ringkas: keadaanTampil.map(k => k.judul).join(' · '), kartu: keadaanTampil });
+    // Phase 64: Rekah menangkap… — dukungan, pertanyaan Ya/Bukan, konfirmasi, dan panduan dari kata kunci.
+    const khusus: KartuRekom[] = [];
+    if (tg.aman) {
+      khusus.push({ kunci: `aman:${tg.aman}`, jenis: 'aman', kicker: COPY_TANGKAP.aman.kicker, judul: COPY_TANGKAP.aman.judul,
+        isi: COPY_TANGKAP.aman.loncengIsi, alasan: 'Dari tulisanmu di Jurnal. Tidak disimpan sebagai keadaan.', cta: { label: COPY_TANGKAP.aman.lihat, to: '' } });
+    }
+    if (tg.tanya) {
+      khusus.push({ kunci: `tangkap:${tg.tanya.tema.id}`, jenis: 'tangkap', kicker: COPY_TANGKAP.kicker, judul: tg.tanya.tema.tanya!(nama),
+        isi: kalimatBukti(tg.tanya.bukti), alasan: '', cta: { label: COPY_TANGKAP.ya, to: '' }, tangkap: tg.tanya });
+    } else if (tg.jawabanHariIni?.jawab === 'ya' && !tutup.includes(`tercatat:${tg.jawabanHariIni.tema.id}`)) {
+      const t = tg.jawabanHariIni.tema;
+      khusus.push({ kunci: `tercatat:${t.id}`, jenis: 'tercatat', kicker: '', judul: COPY_TANGKAP.tercatat(t.judulKeadaan ?? t.label),
+        isi: COPY_TANGKAP.tercatatIsi, alasan: '', cta: { label: COPY_TANGKAP.ubah, to: `${KELOLA}?tab=keluarga&bagian=${t.bidang === 'peristiwa' ? 'anak' : t.bidang ?? 'anak'}` }, tercatat: t });
+    }
+    for (const p of tg.panduan) {
+      const slug = p.tema.panduan!;
+      if (sudahSlug.has(slug)) continue;
+      const s = katalogBantu.find(x => x.slug === slug);
+      if (!s) continue;
+      sudahSlug.add(slug);
+      keadaan.unshift({ kunci: `bantu:${slug}`, jenis: 'bantu', kicker: 'Bantu · panduan', judul: s.label, isi: s.ringkas,
+        alasan: kalimatBukti(p.bukti.slice(0, 1)), cta: { label: 'Buka panduan', to: `${BANTU}?situasi=${slug}` } });
+    }
+    const keadaanTampil = [...khusus.filter(k => !tutup.includes(k.kunci)), ...keadaan.filter(k => !tutup.includes(k.kunci)).slice(0, 2)];
+    const adaTangkap = keadaanTampil.some(k => k.jenis === 'tangkap' || k.jenis === 'tercatat' || k.jenis === 'aman' || k.alasan.startsWith('Kamu '));
+    if (keadaanTampil.length) out.push({ kunci: 'keadaan', ...(adaTangkap ? COPY_REKOM.halaman.keadaanTangkap : COPY_REKOM.halaman.keadaan), ringkas: keadaanTampil.map(k => (k.jenis === 'tangkap' ? COPY_TANGKAP.kicker : k.jenis === 'aman' ? COPY_TANGKAP.aman.kicker : k.judul)).join(' · '), kartu: keadaanTampil });
 
     // ── 1b. Minggu ini (Ajakan minggu ini) ──
     if (ajakan && !tutup.includes(`ajakan:${ajakan.id}`)) {
@@ -188,7 +234,9 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
 
     // ── 2. Dari Bekal ── (pilihan untuk besok, menghindari pilihan papan hari ini)
     if (usiaBulan != null) {
-      const minat = domainMinat(peta.jawaban['a_main'] ?? []);
+      // Phase 64: minat yang tertangkap dari Jurnal/Irama ikut dipakai, tanpa mengubah jawaban Peta.
+      const minatLabel = [...new Set([...(peta.jawaban['a_main'] ?? []), ...tg.minat])];
+      const minat = domainMinat(minatLabel);
       const diamati = domainDiamati(idPenyetir);
       const dasar = { idAnak, usiaBulan, diamati, param };
       // Yang sudah ada di planner hari ini: saran Rekah yang sudah ditandai + judul tambahan pengguna.
@@ -201,10 +249,10 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
       const dwibahasa = bahasaRumahDariPeta(peta.jawaban).dwibahasa;
       const besok = tambahHari(hariIni, 1);
       // Pilihan planner hari ini dihitung dengan masukan yang sama dengan papan, lalu dihindari.
-      const mainHariIni = kurasiMainBersama({ ...dasar, tanggal: hariIni, kegiatan: publishedActivities, minat, minatLabel: peta.jawaban['a_main'] ?? [], hindariAlergen, dwibahasa, sudahAda, hindari: new Set(digantiPapan) })[0];
+      const mainHariIni = kurasiMainBersama({ ...dasar, tanggal: hariIni, kegiatan: publishedActivities, minat, minatLabel, hindariAlergen, dwibahasa, sudahAda, hindari: new Set(digantiPapan) })[0];
       const wtHariIni = kurasiWawasan({ ...dasar, tanggal: hariIni, kartu: publishedCards, sudahAda, hindari: new Set(digantiPapan) })[0];
       const bekal: KartuRekom[] = [];
-      const main = kurasiMainBersama({ ...dasar, tanggal: besok, kegiatan: publishedActivities, minat, minatLabel: peta.jawaban['a_main'] ?? [], hindariAlergen, dwibahasa,
+      const main = kurasiMainBersama({ ...dasar, tanggal: besok, kegiatan: publishedActivities, minat, minatLabel, hindariAlergen, dwibahasa,
         sudahAda, hindari: new Set([...(mainHariIni ? [mainHariIni.id] : []), ...diPapan, ...gantiMain]) })[0];
       if (main && !tutup.includes(`main:${main.id}`)) {
         const a = publishedActivities.find(x => `rk-${x.id}` === main.id);
@@ -246,19 +294,31 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
     const cek = bacaJson<Record<string, string>>(kunciCekDiri(idAnak, hariIni), {});
     const banyakBelum = Object.values(cek).filter(v => v === 'belum').length >= 2;
     const energi = semuaTag.includes('energi_caregiver');
-    if ((energi || banyakBelum) && !tutup.includes('diri:isi-tangki')) {
+    // Phase 64: jawaban Peta (LDM, nifas) dan pilihan "Perhatian untuk ibu" juga membuka halaman ini.
+    const ldm = (peta.jawaban['c_dukungan'] ?? []).includes('Mengasuh sendiri / LDM');
+    const nifas = (peta.jawaban['c_ibu'] ?? []).includes('Sedang nifas');
+    const pilihIbu = butuh.includes('ibu');
+    const alasanDiri = energi ? 'Karena kamu mencatat: energi sedang terbatas.'
+      : banyakBelum ? 'Karena cek diri hari ini banyak yang belum.'
+      : nifas ? 'Karena kamu sedang di masa nifas.'
+      : ldm ? 'Karena kamu mengasuh sendiri atau berjauhan dengan pasangan.'
+      : 'Karena kamu memilih: perhatian untuk ibu.';
+    if ((energi || banyakBelum || ldm || nifas || pilihIbu) && !tutup.includes('diri:isi-tangki')) {
       const ide = IDE_TENANG[(new Date(`${hariIni}T12:00:00`).getDate()) % IDE_TENANG.length];
       out.push({
-        kunci: 'diri', ...COPY_REKOM.halaman.diri, sub: energi ? COPY_REKOM.halaman.diri.sub : 'Dari cek diri hari ini.', ringkas: 'Isi tangkimu dulu',
+        kunci: 'diri', ...COPY_REKOM.halaman.diri, sub: energi ? COPY_REKOM.halaman.diri.sub : banyakBelum ? 'Dari cek diri hari ini.' : 'Merawat diri juga bagian dari mengasuh.', ringkas: 'Isi tangkimu dulu',
         kartu: [{
           kunci: 'diri:isi-tangki', jenis: 'diri', kicker: 'Untuk dirimu', judul: 'Isi tangkimu dulu', isi: `Satu ide hari ini: ${ide.judul.toLowerCase()}. ${ide.ket}`,
-          alasan: energi ? 'Karena kamu mencatat: energi sedang terbatas.' : 'Karena cek diri hari ini banyak yang belum.',
+          alasan: alasanDiri,
           cta: { label: 'Buka di Caregiver', to: `${KELOLA}?tab=keluarga&bagian=caregiver` },
         }],
       });
     }
-    return out;
-  }, [idAnak, hariIni, usiaBulan, publishedActivities, publishedCards, katalogBantu, aksiPersiapan, tutup, gantiMain, gantiWt, kunciAktif, kunciPeta, kunciParam, kunciPenyetir, kunciFokus, nama]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Halaman yang sesuai pilihan "Yang paling ingin dibantu" didahulukan; dukungan & pertanyaan Rekah tetap paling depan.
+    const depan = new Set(butuh.map(b => BUTUH_KE_HALAMAN[b]));
+    const prioritas = (h: HalamanRekom) => (h.kunci === 'keadaan' && h.kartu.some(k => k.jenis === 'aman' || k.jenis === 'tangkap') ? 0 : depan.has(h.kunci) ? 1 : 2);
+    return out.map((h, i) => ({ h, i })).sort((a, b) => prioritas(a.h) - prioritas(b.h) || a.i - b.i).map(x => x.h);
+  }, [idAnak, hariIni, usiaBulan, publishedActivities, publishedCards, katalogBantu, aksiPersiapan, tutup, gantiMain, gantiWt, kunciAktif, kunciPeta, kunciParam, kunciPenyetir, kunciFokus, nama, tg.aman, tg.tanya, tg.jawabanHariIni, tg.panduan, tg.minat, butuh]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ganti = useCallback((k: KartuRekom) => {
     if (!k.jadwal) return;
@@ -267,5 +327,5 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
   }, []);
 
   const jumlah = halaman.reduce((n, h) => n + h.kartu.length, 0);
-  return { halaman, jumlah, nama, tutupKartu, ganti, adaDitutup: tutup.length > 0 };
+  return { halaman, jumlah, nama, tutupKartu, ganti, adaDitutup: tutup.length > 0, jawabYa: tg.jawabYa, jawabBukan: tg.jawabBukan, tutupAman: tg.tutupAman };
 }

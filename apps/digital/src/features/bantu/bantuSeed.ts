@@ -344,6 +344,62 @@ const SITUASI_DASAR: BantuSituasi[] = [
       kenapaSumber: null,
     },
   },
+  // Phase 64 — panduan untuk keadaan yang dicatat (tahap 2 mesin saran). DRAFT, review Psikolog Fitri Effendy.
+  {
+    slug: 'susah_berpindah', label: 'Susah berpindah kegiatan', ringkas: 'Menangis atau menolak saat waktunya pindah', kategori: 'perilaku_anak', usiaMinBulan: 12, usiaMaxBulan: 35, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Paling sulit saat...', opsi: ['Berhenti main', 'Mandi atau ganti baju', 'Bersiap tidur', 'Pergi keluar rumah'] }],
+    respons: {
+      validasi: 'Anak seusia ini sedang asyik dengan apa yang ada di depannya, dan berpindah terasa seperti kehilangan. Menolak saat waktunya pindah adalah hal yang wajar di usia ini.',
+      langkah: [
+        'Beri tanda sebelum pindah: "Dua kali lagi meluncur, lalu kita mandi." Hitung bersama saat waktunya tiba.',
+        'Ajak ia menutup kegiatannya sendiri, misalnya bilang "dadah" pada balok atau menaruh mainan di keranjang.',
+        'Tawarkan dua pilihan kecil: "Mau jalan sendiri atau digendong ke kamar mandi?"',
+        'Jaga urutan yang sama setiap hari, supaya ia tahu apa yang datang berikutnya.',
+        'Bila ia tetap menangis, temani dengan tenang dan namai perasaannya: "Kamu masih ingin main ya." Perpindahan tetap berjalan, pelan-pelan.',
+      ],
+      nilaiLangkah: [null, 'Tanggung Jawab', 'Kemandirian', null, 'Kasih Sayang'],
+      yangDiamati: 'Perpindahan mana yang paling mulus, dan apa yang berbeda di sana?',
+      kenapaSederhana: 'Anak lebih mudah berpindah saat ia tahu apa yang akan terjadi dan merasa ikut memilih.',
+      kenapaSumber: null,
+    },
+  },
+  {
+    slug: 'tidak_enak_badan', label: 'Anak sedang tidak enak badan', ringkas: 'Rewel, lemas, atau ingin digendong terus', kategori: 'perilaku_anak', usiaMinBulan: 0, usiaMaxBulan: 71, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Saat ini...', opsi: ['Baru mulai tidak enak badan', 'Sedang dalam masa pulih', 'Rewel dan ingin digendong terus'] }],
+    respons: {
+      validasi: 'Saat badannya tidak enak, anak butuh rasa aman lebih dulu. Wajar bila ia lebih rewel, lebih lengket, dan rutinitasnya berantakan untuk sementara.',
+      langkah: [
+        'Longgarkan rencana hari ini. Pilih kegiatan tenang seperti membaca, bernyanyi pelan, atau berbaring bersama.',
+        'Tawarkan minum sedikit-sedikit tapi sering.',
+        'Beri kedekatan lebih: pelukan, gendongan, dan suara yang tenang.',
+        'Catat suhu, makan, minum, dan tidurnya, supaya mudah diceritakan bila perlu ke tenaga kesehatan.',
+        'Ikuti saran dokter atau tenaga kesehatan untuk obat dan perawatannya.',
+        'Segera periksakan ke dokter atau fasilitas kesehatan bila bayi yang belum genap 3 bulan demam, anak sulit bernapas, tidak mau minum, sangat lemas atau sulit dibangunkan, atau kejang.',
+      ],
+      nilaiLangkah: [null, null, 'Kasih Sayang', null, null, null],
+      yangDiamati: 'Apa yang paling membuatnya nyaman saat badannya tidak enak?',
+      kenapaSederhana: 'Kenyamanan dan kehadiran yang tenang membantu anak merasa aman saat tubuhnya sedang tidak nyaman.',
+      kenapaSumber: null,
+    },
+  },
+  {
+    slug: 'perubahan_di_rumah', label: 'Ada perubahan di rumah', ringkas: 'Pindah rumah, tamu, pengasuh berganti, atau jadwal berubah', kategori: 'relasional', usiaMinBulan: 0, usiaMaxBulan: 71, status: 'menunggu_review',
+    clarify: [{ pertanyaan: 'Perubahannya...', opsi: ['Pindah rumah', 'Ada yang datang atau pergi', 'Jadwal keluarga berubah', 'Liburan atau bepergian'] }],
+    respons: {
+      validasi: 'Perubahan di rumah bisa membuat anak lebih rewel, lengket, atau sulit tidur untuk sementara. Itu cara anak menyesuaikan diri.',
+      langkah: [
+        'Jaga satu atau dua hal tetap sama, misalnya jam tidur, lagu sebelum tidur, atau cara menyambut pagi.',
+        'Ceritakan perubahannya dengan kalimat pendek sebelum terjadi: "Besok Nenek pulang ke rumahnya. Kita bisa telepon Nenek."',
+        'Bawa benda yang ia kenal, seperti selimut atau boneka, ke tempat atau suasana baru.',
+        'Beri waktu lebih untuk berpelukan dan bermain berdua di hari-hari pertama.',
+        'Bila ada yang pergi, bantu ia tetap terhubung lewat foto atau panggilan video.',
+      ],
+      nilaiLangkah: [null, 'Kejujuran', null, 'Kasih Sayang', 'Kasih Sayang'],
+      yangDiamati: 'Hal apa yang paling membantunya merasa tenang selama perubahan ini?',
+      kenapaSederhana: 'Saat banyak hal berubah, hal kecil yang tetap sama menjadi jangkar rasa aman bagi anak.',
+      kenapaSumber: null,
+    },
+  },
   // Situasi dari apendiks The Montessori Child (3–6 tahun) — lihat bantuMontessori36.ts.
   ...BANTU_MONTESSORI_36,
   {

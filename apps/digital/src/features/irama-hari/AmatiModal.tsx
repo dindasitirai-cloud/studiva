@@ -9,6 +9,7 @@ import { usePetaStore } from './kehidupanData';
 import { tambahPanduanKePapan } from './dayPlanData';
 import type { Waktu } from './dayPlanData';
 import { localISO } from './rencanaData';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const PLUM = '#6E3B57';
 const PINK = '#E0418F';
@@ -25,6 +26,7 @@ const mmss = (d: number) => `${Math.floor(d / 60)}:${String(d % 60).padStart(2, 
 export default function AmatiModal({ idAnak, nama, usiaBulan, onTutup, onTersimpan }: {
   idAnak: string; nama: string; usiaBulan: number | null; onTutup: () => void; onTersimpan?: () => void;
 }) {
+  useTandaiFitur('amati'); // Phase 65: Kenali Rekah
   const band = bandAmati(usiaBulan);
   const peta = usePetaStore(idAnak);
   const [langkah, setLangkah] = useState<1 | 2 | 3>(1);

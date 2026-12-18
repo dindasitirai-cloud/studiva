@@ -34,6 +34,8 @@ import JurnalTemani from '../jurnal/Jurnal';
 import SampulJurnal from '../jurnal/SampulJurnal';
 import { useTerlihat, labelTerlihat as labelIdTerlihat } from './terlihatData';
 import AmatiModal from './AmatiModal';
+import { tandaiFitur } from '../kenali/kenaliData';
+import { useIdAnakAktifOpsional } from '../../context/AnakContext';
 
 interface PropsKelolaHub {
   nilaiFokus?: readonly NilaiAkar[];
@@ -290,6 +292,10 @@ function IramaKeseharian({ nilaiFokus, centangKebiasaan, tanggalHariIni, onCenta
   const hariList = Array.from({ length: 7 }, (_, i) => { const d = new Date(senin); d.setDate(senin.getDate() + i); return d; });
   const hariIniIdx = offset === 0 ? hariIndex(new Date()) : -1;
   const [pilihHari, setPilihHari] = useState<number>(() => hariIndex(new Date()));
+  // Phase 65: membuka hari atau minggu lain = fitur Rencana minggu sudah dibuka (Kenali Rekah).
+  const idAnakTanda = useIdAnakAktifOpsional();
+  useEffect(() => { if (offset !== 0 || pilihHari !== hariIndex(new Date())) tandaiFitur(idAnakTanda, 'rencana-minggu'); }, [offset, pilihHari, idAnakTanda]);
+  useEffect(() => { if (dikelolaTerbuka) tandaiFitur(idAnakTanda, 'untuk-dikelola'); }, [dikelolaTerbuka, idAnakTanda]);
   const tglAktif = hariList[pilihHari];
   const tglAktifISO = localISO(tglAktif);
   const isHariIni = tglAktifISO === tanggalHariIni;
@@ -523,7 +529,7 @@ export default function KelolaHub({ nilaiFokus = [], centangKebiasaan, tanggalHa
           dikelolaTerbuka={dikelolaTerbuka} setDikelolaTerbuka={setDikelolaTerbuka} onKeKeluarga={() => setTab('Kehidupan Keluarga')} onKeJurnal={keJurnal} />
       )}
       {tab === 'Jurnal' && (
-        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-[20px] px-4 py-3" style={{ background: '#FDE9F2', border: '1.5px solid #F6CFE0' }}>
+        <div data-sorot="amati" className="mb-4 flex flex-wrap items-center gap-3 rounded-[20px] px-4 py-3" style={{ background: '#FDE9F2', border: '1.5px solid #F6CFE0' }}>
           <div className="min-w-0 flex-1">
             <p className="font-fredoka text-[17px] font-semibold" style={{ color: '#6E3B57' }}>Amati {profilJurnal.namaAnak || 'si kecil'} 5 menit</p>
             <p className="font-nunito text-[12.5px] font-semibold leading-snug" style={{ color: '#8A5A74' }}>Pilih satu hal, amati tanpa menilai, lalu catat di Jurnal.</p>

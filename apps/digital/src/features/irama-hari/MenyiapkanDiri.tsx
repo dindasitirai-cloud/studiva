@@ -4,6 +4,7 @@ import { BookOpen, Check, ChevronDown } from 'lucide-react';
 import { COPY_MENYIAPKAN as C, MENYIAPKAN_DIRI, SUMBER_RAWAT_DIRI } from './rawatDiriData';
 import { localISO } from './rencanaData';
 import { getJurnalHariRentang, simpanJurnalHari } from '../../lib/supabase/rekah';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const PLUM = '#6E3B57';
 const UNGU = '#7A5CA6';
@@ -11,6 +12,7 @@ const GARIS = 'rgba(110,59,87,.1)';
 const teksS: React.CSSProperties = { fontFamily: 'Nunito, sans-serif', margin: 0 };
 
 export default function MenyiapkanDiri({ idAnak }: { idAnak: string }) {
+  useTandaiFitur('menyiapkan-diri'); // Phase 65: Kenali Rekah
   const [buka, setBuka] = useState(false);
   const [renung, setRenung] = useState('');
   const [status, setStatus] = useState<'isi' | 'menyimpan' | 'tersimpan' | 'gagal'>('isi');

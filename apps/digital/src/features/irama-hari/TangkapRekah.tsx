@@ -15,6 +15,8 @@ import { useAksiKondisi } from './aksiKondisiStore';
 import { BlokLangkah } from './KehidupanKeluarga';
 import { RUJUKAN_KESELAMATAN } from '../bantu/bantuSeed';
 import { MOCK_KONSULTASI } from '../../content/beranda-mock';
+import { tandaiFitur } from '../kenali/kenaliData';
+import { useIdAnakAktifOpsional } from '../../context/AnakContext';
 
 const PLUM = '#6E3B57';
 const NUNITO = 'Nunito, sans-serif';
@@ -79,6 +81,7 @@ export function LembarDukungan({ onTutup, onBukaPanduan }: { onTutup: () => void
     return () => window.removeEventListener('keydown', k);
   }, [onTutup]);
   const nomor = RUJUKAN_KESELAMATAN.filter(r => /SEJIWA|SAPA|Darurat/.test(r.nama));
+  const idAnakTanda = useIdAnakAktifOpsional();
   const hrefWa = `https://wa.me/${MOCK_KONSULTASI.nomorWhatsapp}?text=${encodeURIComponent(A.konsulPesan)}`;
   return createPortal(
     <div onClick={onTutup} style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(58,37,48,.42)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center' }}>
@@ -101,7 +104,7 @@ export function LembarDukungan({ onTutup, onBukaPanduan }: { onTutup: () => void
               <p style={{ margin: '2px 0 0', fontFamily: NUNITO, fontWeight: 600, fontSize: 12, color: '#7A4A64' }}>{A.konsulSub}</p>
             </div>
           </div>
-          <a href={hrefWa} target="_blank" rel="noopener noreferrer"
+          <a href={hrefWa} onClick={() => tandaiFitur(idAnakTanda, 'konsultasi')} target="_blank" rel="noopener noreferrer"
             style={{ minHeight: 44, borderRadius: 999, background: '#3FA76B', color: '#fff', fontFamily: NUNITO, fontWeight: 800, fontSize: 14, textDecoration: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{A.konsulTombol}</a>
           <p style={{ margin: 0, fontFamily: NUNITO, fontWeight: 700, fontSize: 10.5, lineHeight: 1.45, color: '#7A4A64' }}>{A.konsulCatatan}</p>
         </div>

@@ -5,6 +5,7 @@ import Bekal from '../../../features/bekal/Bekal';
 import type { TabId } from '../../../features/bekal/Bekal';
 import { useAkarStateSync } from '../../../features/akar-keluarga/state';
 import type { NilaiAkar } from '../../../features/akar-keluarga/content';
+import { tandaiFitur } from '../../../features/kenali/kenaliData';
 
 function parseTabParam(value: string | null): TabId {
   if (value === 'ajak-main') return 'ajak-main';
@@ -23,6 +24,7 @@ export default function BekalPage() {
   const [akarState, akarDispatch] = useAkarStateSync(anak.id);
 
   function handleTanam(nilai: NilaiAkar) {
+    tandaiFitur(anak.id, 'tanam-nilai'); // Phase 65: Kenali Rekah
     akarDispatch({ type: 'TANAM_NILAI', nilai });
     // Setelah menanam nilai, bawa ke Profil Anak (rumah "Taman minggu ini" sejak Phase 38)
     // agar caregiver melihat nilai tsb kini tertanam.

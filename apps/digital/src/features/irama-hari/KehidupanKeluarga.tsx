@@ -50,6 +50,7 @@ import { MengasuhSendiri, NgobrolMingguan, PilihPengasuh } from './KerjaBersama'
 import { KUNCI_BAHAN_OBROLAN, KUNCI_CEK_PENGASUH } from './kerjaBersamaData';
 import KesepakatanRumahKartu from './KesepakatanRumahKartu';
 import { KUNCI_KESEPAKATAN } from './kesepakatanRumahData';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 
 const PLUM = '#6E3B57';
@@ -287,6 +288,7 @@ export function konfirmasiPeta(qid: string, sel: string[]): string | undefined {
 function KartuNifas({ hari, items, store, onKePiring, onSyncKF }: {
   hari: number | null; items: KFItem[]; store: NifasStore; onKePiring?: () => void; onSyncKF: (it: KFItem, v: NifasJadwal) => void;
 }) {
+  useTandaiFitur('nifas'); // Phase 65: Kenali Rekah
   const [tab, setTab] = useState<'hari' | 'kunjungan' | 'hindari'>('hari');
   const hr = store.hari;
   const moodBerat = hr.mood === 'Sering sedih / cemas' || hr.mood === 'Butuh dukungan';
@@ -433,6 +435,7 @@ function KartuNifas({ hari, items, store, onKePiring, onSyncKF }: {
 
 // Piring Ibu — sheet (Isi Piringku, Buku KIA, DRAFT). Dibungkus ModalBungkus.
 function KartuPiring({ store, usiaBulan }: { store: PiringStore; usiaBulan: number | null }) {
+  useTandaiFitur('piring'); // Phase 65: Kenali Rekah
   const [bukaBahan, setBukaBahan] = useState<string | null>(null);
   const totalTarget = PIRING_PENUHI.reduce((a, b) => a + b.target, 0);
   const totalDone = PIRING_PENUHI.reduce((a, b) => a + Math.min(store.porsi[b.key] ?? 0, b.target), 0);
@@ -564,6 +567,7 @@ function KartuMendatang({ imList, jadwalImun, onKonfirmasiImun, peristiwa, onHap
   peristiwa: Peristiwa[]; onHapusPeristiwa: (id: string) => void;
   onTambahPeristiwa: (judul: string, tanggal: string, jenis: JenisPeristiwa, opts: { waktu?: string; slot?: SlotHari }) => void; hariIni: Date;
 }) {
+  useTandaiFitur('agenda'); // Phase 65: Kenali Rekah
   const [bukaNanti, setBukaNanti] = useState(false);
   const [tambahBuka, setTambahBuka] = useState(false);
   const [awalAgenda, setAwalAgenda] = useState<SaranAgenda | undefined>(undefined);
@@ -797,6 +801,7 @@ function ModalBungkus({ judul, onTutup, children }: { judul: string; onTutup: ()
 }
 
 function KartuPanduan({ label, judul, detail, extra, tile, ink }: { label: string; judul: string; detail: string; extra?: string; tile: string; ink: string }) {
+  useTandaiFitur('panduan-tahap'); // Phase 65: Kenali Rekah
   return (
     <div style={{ background: tile, border: `1px solid ${ink}2E`, borderRadius: 16, padding: '14px 16px' }}>
       <div style={{ fontFamily: 'Nunito, sans-serif', fontWeight: 800, fontSize: 11, color: ink, letterSpacing: '.03em', marginBottom: 4 }}>{label}</div>
@@ -986,6 +991,7 @@ export function YangSedangBerubah({ idAnak, onDitambah, mulaiDenganForm }: {
   /** Dibuka dari notifikasi: langsung menampilkan pertanyaan "Ceritakan yang sedang berubah". */
   mulaiDenganForm?: boolean;
 }) {
+  useTandaiFitur('berubah'); // Phase 65: Kenali Rekah
   const { aktif, tenang, tambah, perbarui, setStatus, hapus } = useKehidupanStore(idAnak);
   const [draft, setDraft] = useState<DraftKonteks | null>(() => (mulaiDenganForm ? { ...DRAFT_BARU } : null));
   const [lihatTenang, setLihatTenang] = useState(false);

@@ -58,6 +58,12 @@ const AWALAN = [
   'rekah_notif_berubah_',       // notifikasi "Yang sedang berubah": terbitan terakhir yang sudah dibaca
   'rekah_notif_ibu_',           // notifikasi Lembar Nifas & Piring Ibu: hari terakhir yang sudah dibaca
   'rekah_notif_tumbuh_',        // notifikasi "Yang mulai tumbuh": terbitan terakhir yang sudah dibaca
+  // Phase 64–65: Rekah menangkap… (setelan & "Bukan"), Kenali Rekah, tur pengguna baru
+  'rekah_tangkap_set_',
+  'rekah_tangkap_bukan_',
+  'rekah_fitur_dicoba_',
+  'rekah_kenali_status_',
+  'rekah_tur_',
 ].sort((a, b) => b.length - a.length);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
 const JEDA_MS = 800;

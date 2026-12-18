@@ -23,6 +23,8 @@ import SidebarRekah from '../../../components/SidebarRekah';
 import HeaderMobileRekah from '../../../components/HeaderMobileRekah';
 import NavigasiBawah from '../../../components/NavigasiBawah';
 import { pasangSinkronKelola, pulihkanSimpananKelola } from '../../../lib/simpananKelola';
+import TurSingkat, { PelacakFitur } from '../../../features/kenali/TurSingkat';
+import SorotFitur from '../../../features/kenali/SorotFitur';
 
 // Rencana mingguan & papan harian Kelola ikut tersimpan di akun (migration 035).
 pasangSinkronKelola();
@@ -137,6 +139,10 @@ export default function DashboardShellTier2() {
                 terbawa dari anak sebelumnya.
               */}
               <Outlet key={anakAktif.id} />
+              {/* Phase 65: fitur yang dibuka (Kenali Rekah), sorotan "Coba sekarang", tur pengguna baru */}
+              <PelacakFitur idAnak={anakAktif.id} jumlahAnak={daftarAnak.length} />
+              <SorotFitur />
+              <TurSingkat idAnak={anakAktif.id} nama={anakAktif.namaAnak || 'si kecil'} />
             </div>
           </main>
         </div>

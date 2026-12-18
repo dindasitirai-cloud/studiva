@@ -31,11 +31,13 @@ import { useAksiKondisi } from './aksiKondisiStore';
 import { IDE_TENANG } from './rawatDiriData';
 import { useTangkapLengkap, kalimatBukti, COPY_TANGKAP } from './tangkapData';
 import type { Tangkapan, TemaTangkap } from './tangkapData';
-import { bacaButuh } from '../rekah-onboarding/butuh';
+import { bacaButuh, OPSI_BUTUH } from '../rekah-onboarding/butuh';
+import { useKenaliRekah, terapkanKenaliAdmin, COPY_KENALI } from '../kenali/kenaliData';
+import type { FiturRekah, KonteksKenali } from '../kenali/kenaliKatalog';
 import type { IdButuh } from '../rekah-onboarding/butuh';
 
-export type KunciHalaman = 'keadaan' | 'minggu' | 'bekal' | 'rumah' | 'diri';
-export type JenisKartu = 'bantu' | 'coba' | 'ajakan' | 'rumah' | 'diri' | 'main' | 'wawasan' | 'tangkap' | 'tercatat' | 'aman';
+export type KunciHalaman = 'keadaan' | 'kenali' | 'minggu' | 'bekal' | 'rumah' | 'diri';
+export type JenisKartu = 'bantu' | 'coba' | 'ajakan' | 'rumah' | 'diri' | 'main' | 'wawasan' | 'tangkap' | 'tercatat' | 'aman' | 'kenali';
 
 export interface KartuRekom {
   kunci: string;
@@ -54,6 +56,8 @@ export interface KartuRekom {
   /** Rekah menangkap… (Phase 64): kartu tanya Ya/Bukan, konfirmasi setelah "Ya", atau kartu dukungan. */
   tangkap?: Tangkapan;
   tercatat?: TemaTangkap;
+  /** Kenali Rekah (Phase 65): fitur yang belum pernah dibuka. */
+  fitur?: FiturRekah;
 }
 
 export interface HalamanRekom { kunci: KunciHalaman; judul: string; sub: string; ringkas: string; kartu: KartuRekom[] }
@@ -77,6 +81,7 @@ export const COPY_REKOM = {
   jadwalkan: 'Jadwalkan',
   halaman: {
     keadaan: { judul: 'Untuk keadaanmu', sub: 'Dari yang kamu catat di Kehidupan Keluarga.' },
+    kenali: COPY_KENALI.halaman,
     keadaanTangkap: { judul: 'Untuk keadaanmu', sub: 'Dari yang kamu catat, dan yang Rekah tangkap dari catatanmu.' },
     minggu: { judul: 'Minggu ini', sub: 'Satu ajakan kecil, berganti tiap Senin.' },
     bekal: { judul: 'Dari Bekal', sub: 'Belum ada di rencana hari ini. Tidak cocok? Ketuk Ganti.' },
@@ -133,6 +138,19 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
   const nilaiFokus = (akar.nilai as NilaiAkar[] | undefined) ?? [];
   const hariIni = localISO(new Date());
   const nama = (profile as { namaAnak?: string } | undefined)?.namaAnak || 'si kecil';
+  // Phase 65: Kenali Rekah — satu fitur yang belum pernah dibuka per hari.
+  const aksiKenali = useAksiKondisi('kenali_fitur');
+  const katalogKenali = useMemo(() => terapkanKenaliAdmin(aksiKenali), [aksiKenali]);
+  const tagKenali = [...new Set([...(aktifProp ?? store.aktif).map(k => k.tag), ...tagsDariPeta(peta.jawaban)])].join(',');
+  const konteksKenali = useMemo<KonteksKenali>(() => ({
+    usiaBulan: usiaBulan ?? null,
+    tags: tagKenali ? (tagKenali.split(',') as TagPenyesuaian[]) : [],
+    nilaiFokus: nilaiFokus as string[],
+    peta: (id, v) => (peta.jawaban[id] ?? []).includes(v),
+    jawaban: id => peta.jawaban[id] ?? [],
+  }), [usiaBulan, tagKenali, nilaiFokus.join(','), JSON.stringify(peta.jawaban)]); // eslint-disable-line react-hooks/exhaustive-deps
+  const labelButuh = useCallback((b: IdButuh) => OPSI_BUTUH.find(o => o.id === b)?.label ?? b, []);
+  const kenali = useKenaliRekah(idAnak, { katalog: katalogKenali, butuh, konteks: konteksKenali, labelButuh });
 
   const [tutup, setTutup] = useState<string[]>(() => bacaJson(kunciTutup(idAnak, hariIni), [] as string[]));
   const tutupKartu = useCallback((kunci: string) => {
@@ -215,6 +233,14 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
     const keadaanTampil = [...khusus.filter(k => !tutup.includes(k.kunci)), ...keadaan.filter(k => !tutup.includes(k.kunci)).slice(0, 2)];
     const adaTangkap = keadaanTampil.some(k => k.jenis === 'tangkap' || k.jenis === 'tercatat' || k.jenis === 'aman' || k.alasan.startsWith('Kamu '));
     if (keadaanTampil.length) out.push({ kunci: 'keadaan', ...(adaTangkap ? COPY_REKOM.halaman.keadaanTangkap : COPY_REKOM.halaman.keadaan), ringkas: keadaanTampil.map(k => (k.jenis === 'tangkap' ? COPY_TANGKAP.kicker : k.jenis === 'aman' ? COPY_TANGKAP.aman.kicker : k.judul)).join(' · '), kartu: keadaanTampil });
+
+    // ── 1a. Kenali Rekah ──
+    const fk = kenali.hariIni;
+    if (fk) {
+      out.push({ kunci: 'kenali', ...COPY_REKOM.halaman.kenali, ringkas: fk.judul,
+        kartu: [{ kunci: `kenali:${fk.id}`, jenis: 'kenali', kicker: COPY_KENALI.kicker(fk.grup), judul: fk.judul, isi: fk.ringkas,
+          alasan: kenali.alasan(fk), cta: { label: COPY_KENALI.cobaSekarang, to: fk.to }, fitur: fk }] });
+    }
 
     // ── 1b. Minggu ini (Ajakan minggu ini) ──
     if (ajakan && !tutup.includes(`ajakan:${ajakan.id}`)) {
@@ -318,7 +344,7 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
     const depan = new Set(butuh.map(b => BUTUH_KE_HALAMAN[b]));
     const prioritas = (h: HalamanRekom) => (h.kunci === 'keadaan' && h.kartu.some(k => k.jenis === 'aman' || k.jenis === 'tangkap') ? 0 : depan.has(h.kunci) ? 1 : 2);
     return out.map((h, i) => ({ h, i })).sort((a, b) => prioritas(a.h) - prioritas(b.h) || a.i - b.i).map(x => x.h);
-  }, [idAnak, hariIni, usiaBulan, publishedActivities, publishedCards, katalogBantu, aksiPersiapan, tutup, gantiMain, gantiWt, kunciAktif, kunciPeta, kunciParam, kunciPenyetir, kunciFokus, nama, tg.aman, tg.tanya, tg.jawabanHariIni, tg.panduan, tg.minat, butuh]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [idAnak, hariIni, usiaBulan, publishedActivities, publishedCards, katalogBantu, aksiPersiapan, tutup, gantiMain, gantiWt, kunciAktif, kunciPeta, kunciParam, kunciPenyetir, kunciFokus, nama, tg.aman, tg.tanya, tg.jawabanHariIni, tg.panduan, tg.minat, butuh, kenali.hariIni, kenali.alasan]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const ganti = useCallback((k: KartuRekom) => {
     if (!k.jadwal) return;
@@ -327,5 +353,5 @@ export function useRekomendasiRekah(idAnak: string, aktifProp?: readonly { tag: 
   }, []);
 
   const jumlah = halaman.reduce((n, h) => n + h.kartu.length, 0);
-  return { halaman, jumlah, nama, tutupKartu, ganti, adaDitutup: tutup.length > 0, jawabYa: tg.jawabYa, jawabBukan: tg.jawabBukan, tutupAman: tg.tutupAman };
+  return { halaman, jumlah, nama, tutupKartu, ganti, adaDitutup: tutup.length > 0, jawabYa: tg.jawabYa, jawabBukan: tg.jawabBukan, tutupAman: tg.tutupAman, kenaliNanti: kenali.nanti, kenaliTahu: kenali.tahu };
 }

@@ -31,6 +31,7 @@ import { cocokKelompokUsia } from '../../lib/kelompokUsia';
 import { useNavigate, useSearchParams } from 'react-router-dom'; // katalog admin (025) → fallback seed
 import type { BantuSituasi } from './bantuSeed';
 import { catatBukaBantu, catatTanyaForum } from '../irama-hari/tangkapData';
+import { tandaiFitur } from '../kenali/kenaliData';
 
 type Layar = 'hub' | 'clarify' | 'guide' | 'safety';
 const PLUM = '#8E5FA6';       // aksen sub-alur (Clarify/Guide/Safety)
@@ -187,6 +188,7 @@ export default function BantuPage() {
   useEffect(() => {
     if (!pilih) return;
     catatBukaBantu(idAnak, pilih.slug); // Phase 64: bahan Rekah menangkap (bisa dimatikan di Profil)
+    tandaiFitur(idAnak, termasukSayaIngin(pilih) ? 'bantu-ingin' : 'bantu-terjadi'); // Phase 65
     setKebMasuk({});
     setSlotPlanner(pilih.slug === 'sulit_tidur' ? 'malam' : pilih.slug === 'lebih_dekat' ? 'siang' : pilih.slug === 'tidak_mau_makan' || pilih.slug === 'dapur_berantakan' ? 'siang' : 'pagi');
     setRutinPlanner(false);
@@ -232,6 +234,7 @@ export default function BantuPage() {
     if (!judul || !isi) return;
     if (adaSinyalBahaya(`${judul} ${isi}`)) { setLayar('safety'); return; }
     addThread(judul, isi, authorForum, forumMode === 'psikolog', false, privasi);
+    tandaiFitur(idAnak, forumMode === 'psikolog' ? 'tanya-psikolog' : 'forum');
     catatTanyaForum(idAnak, `${judul} ${isi}`); // Phase 64: disimpan di perangkat ini saja, untuk Rekah menangkap
     setForumJudul(''); setForumIsi(''); setForumComposerOpen(false); setIsiForumOpen(true);
     setForumMsg(forumMode === 'psikolog'
@@ -271,6 +274,7 @@ export default function BantuPage() {
     const next = [entry, ...bacaTersimpan(idAnak).filter(x => x.slug !== pilih.slug)].slice(0, 50);
     tulisTersimpan(idAnak, next);
     setSavedTick(t => t + 1);
+    tandaiFitur(idAnak, 'tersimpan');
     setToast('Panduan disimpan. Ada di "Panduan tersimpan".');
   };
 

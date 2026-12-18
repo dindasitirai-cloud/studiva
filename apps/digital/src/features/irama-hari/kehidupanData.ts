@@ -10,6 +10,7 @@
 // =============================================================
 import { useEffect, useMemo, useState } from 'react';
 import { useDaftarAnakOpsional } from '../../context/AnakContext';
+import { tandaiFitur } from '../kenali/kenaliData';
 
 export type BidangKehidupan = 'anak' | 'caregiver' | 'rumah' | 'peristiwa';
 export type StatusKonteks = 'aktif' | 'membaik' | 'tenang';
@@ -180,6 +181,7 @@ export function useKehidupanStore(idAnak: string): KehidupanStore {
   const tambah: KehidupanStore['tambah'] = (data) => {
     const judul = data.judul.trim();
     if (!judul) return;
+    tandaiFitur(idAnak, 'berubah'); // Phase 65: Kenali Rekah
     const it: KonteksKehidupan = {
       id: `k-${Date.now().toString(36)}`,
       bidang: data.bidang,
@@ -407,7 +409,7 @@ export function useCaraStore(idAnak: string): CaraStore {
   const simpan = (arr: CaraMengasuh[]) => { setItems(arr); try { localStorage.setItem(kunci, JSON.stringify({ items: arr })); } catch { /* abaikan */ } };
   return {
     items,
-    tambah: (siapa, teks, dibagikan) => { const t = teks.trim(); if (!t) return; simpan([{ id: `c-${Date.now().toString(36)}`, siapa, teks: t, dibagikan }, ...items]); },
+    tambah: (siapa, teks, dibagikan) => { const t = teks.trim(); if (!t) return; tandaiFitur(idAnak, 'cara-mengasuh'); simpan([{ id: `c-${Date.now().toString(36)}`, siapa, teks: t, dibagikan }, ...items]); },
     ubah: (id, patch) => simpan(items.map(c => (c.id === id ? { ...c, ...patch, teks: (patch.teks ?? c.teks).trim() } : c))),
     hapus: (id) => simpan(items.filter(c => c.id !== id)),
   };

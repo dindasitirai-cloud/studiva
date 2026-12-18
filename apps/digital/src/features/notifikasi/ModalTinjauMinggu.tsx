@@ -6,10 +6,12 @@ import { X } from 'lucide-react';
 import { useTinjauMinggu } from '../irama-hari/tinjauData';
 import TinjauMingguKartu from '../irama-hari/TinjauMingguKartu';
 import { NOTIFIKASI as C } from './copy';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const KELOLA = '/dashboard/tier2/kelola';
 
 export default function ModalTinjauMinggu({ idAnak, nama, tanggal, onTutup, onDiisi }: { idAnak: string; nama: string; tanggal: string; onTutup: () => void; onDiisi?: () => void }) {
+  useTandaiFitur('tinjau'); // Phase 65: Kenali Rekah
   const navigate = useNavigate();
   const tinjau = useTinjauMinggu(idAnak, tanggal);
   useEffect(() => {

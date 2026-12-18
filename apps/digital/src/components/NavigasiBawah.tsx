@@ -4,6 +4,9 @@ import { NAV_BAWAH } from '../config/fiturRekah';
 
 const TABS = NAV_BAWAH;
 
+/** Penanda menu untuk tur pengguna baru (Phase 65): beranda · bekal · kelola · bantu · profil-anak. */
+const idTur = (to: string) => { const j = to.split('?')[0].replace(/\/+$/, ''); return j.endsWith('/tier2') ? 'beranda' : j.split('/').pop() ?? ''; };
+
 export default function NavigasiBawah() {
   const { pathname, search } = useLocation();
 
@@ -23,6 +26,7 @@ export default function NavigasiBawah() {
             to={to}
             end={end}
             aria-label={label}
+            data-tur={idTur(to)}
             aria-current={isActive ? 'page' : undefined}
             className="flex flex-1 flex-col items-center justify-center gap-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rekah focus-visible:ring-inset"
             style={{ color: isActive ? '#B4477F' : '#8A5A74' }}

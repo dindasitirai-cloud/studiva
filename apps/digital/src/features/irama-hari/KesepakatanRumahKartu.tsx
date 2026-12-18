@@ -6,6 +6,7 @@ import {
   PILIHAN_KESEPAKATAN, MAKS_KESEPAKATAN, USIA_IKUT_MENYUSUN, SUMBER_KESEPAKATAN,
   bacaKesepakatan, kodeSendiri,
 } from './kesepakatanRumahData';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const PLUM = '#6E3B57';
 const HIJAU = '#3F6A39';
@@ -16,6 +17,7 @@ const isian: React.CSSProperties = { minHeight: 44, border: '1px solid rgba(110,
 export default function KesepakatanRumahKartu({ nama, usiaBulan, nilai, onAtur }: {
   nama: string; usiaBulan: number | null; nilai: string[] | undefined; onAtur: (v: string[]) => void;
 }) {
+  useTandaiFitur('kesepakatan'); // Phase 65: Kenali Rekah
   const daftar = bacaKesepakatan(nilai);
   const kode = daftar.map(k => k.id);
   const [popup, setPopup] = useState(false);
@@ -40,7 +42,7 @@ export default function KesepakatanRumahKartu({ nama, usiaBulan, nilai, onAtur }
   };
 
   return (
-    <section aria-labelledby="judul-kesepakatan" style={{ background: '#fff', border: `1px solid ${GARIS}`, borderRadius: 22, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <section aria-labelledby="judul-kesepakatan" data-sorot="kesepakatan" style={{ background: '#fff', border: `1px solid ${GARIS}`, borderRadius: 22, padding: 18, display: 'flex', flexDirection: 'column', gap: 12 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
         <p style={{ ...t, fontWeight: 800, fontSize: 11, letterSpacing: '1px', textTransform: 'uppercase', color: '#4F7A48' }}>Untuk seluruh keluarga</p>
         <h3 id="judul-kesepakatan" style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 600, fontSize: 19, color: PLUM, margin: 0 }}>Kesepakatan di rumah</h3>

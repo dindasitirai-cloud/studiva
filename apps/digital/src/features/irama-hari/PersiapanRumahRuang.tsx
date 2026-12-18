@@ -15,6 +15,7 @@ import { RUANGAN, SUASANA_RUMAH, COPY_PERSIAPAN as C, mulaiDariSini, dipicuAman,
 import IlustrasiPersiapan from './ilustrasiPersiapan';
 import { KartuTataKamar, DuaPendapatTidur, tahapKamar } from './tataKamarBayi';
 import type { ItemPersiapanRuang, IdRuangan } from './persiapanRuangan';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const PLUM = '#6E3B57';
 const TEKS2 = '#7A5A6C';
@@ -75,6 +76,7 @@ export function PersiapanRumahRuang({ items, usiaBulan, stageLabel, onTambah, su
   /** Ubah "Sudah ada" & "Di Reminder" dalam satu simpan (dua simpan berturut-turut saling menimpa). */
   onKembalikan?: (ada: string[], masuk: string[]) => void;
 }) {
+  useTandaiFitur('persiapan-rumah'); // Phase 65: Kenali Rekah
   const [tab, setTab] = useState<'daftar' | 'riwayat'>('daftar');
   const [teks, setTeks] = useState('');
   const [lengkapDaftar, setLengkapDaftar] = useState(false);

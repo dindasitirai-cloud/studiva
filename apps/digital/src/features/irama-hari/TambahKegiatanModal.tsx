@@ -15,6 +15,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { Waktu } from './dayPlanData';
 import { momenUntukWaktu } from './momenSehariHari';
 import type { IdeMomen, IkonMomen, MomenSehariHari } from './momenSehariHari';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const IKON: Record<IkonMomen, LucideIcon> = {
   belanja: ShoppingCart, jalan: Car, cuci: Shirt, masak: CookingPot, siram: Sprout,
@@ -46,6 +47,7 @@ export default function TambahKegiatanModal({ waktu, labelWaktu, warnaKepala, us
   const { cocok, lain } = momenUntukWaktu(waktu, usiaBulan);
   const adaMomen = cocok.length + lain.length > 0;
   const [tab, setTab] = useState<'momen' | 'sendiri'>(adaMomen ? 'momen' : 'sendiri');
+  useTandaiFitur('momen', tab === 'momen'); // Phase 65: Kenali Rekah
   const [momen, setMomen] = useState<MomenSehariHari | null>(null);
   const [ideTerpilih, setIdeTerpilih] = useState<Set<string>>(new Set());
   const [wk, setWk] = useState('');

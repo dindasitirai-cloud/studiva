@@ -20,6 +20,9 @@ const TEKS = {
 
 // Phase 21: Arah pindah ke Kelola → Perjalanan, entri ARAH_ITEM dilepas dari sidebar (ekspor tetap ada).
 const MENU_BAWAH = [PROFIL_ANAK, LANGGANAN];
+/** Penanda menu untuk tur pengguna baru (Phase 65): beranda · bekal · kelola · bantu · profil-anak. */
+const idTur = (to: string) => { const j = to.split('?')[0].replace(/\/+$/, ''); return j.endsWith('/tier2') ? 'beranda' : j.split('/').pop() ?? ''; };
+
 
 // Warna brand (tidak dihardcode di luar sini — diambil dari desain token Rekah)
 const CLR = {
@@ -161,7 +164,7 @@ export default function SidebarRekah({ melipat, onToggle }: PropsSidebarRekah) {
           }}
         >
           {NAV_UTAMA.map(({ to, label, icon: Icon, end }) => (
-            <li key={to}>
+            <li key={to} data-tur={idTur(to)}>
               <ItemNav
                 to={to}
                 label={label}
@@ -191,7 +194,7 @@ export default function SidebarRekah({ melipat, onToggle }: PropsSidebarRekah) {
           }}
         >
           {MENU_BAWAH.map(({ to, label, icon: Icon, end }) => (
-            <li key={to}>
+            <li key={to} data-tur={idTur(to)}>
               <ItemNav
                 to={to}
                 label={label}

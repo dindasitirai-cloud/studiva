@@ -7,6 +7,7 @@ import { Check, ChevronDown, ClipboardCheck, Heart, MessagesSquare, Plus, Trash2
 import {
   CEK_PENGASUH, COPY_NGOBROL as N, COPY_PILIH_PENGASUH as P, COPY_SENDIRI as S, MAKS_BAHAN_OBROLAN, SUMBER_KERJA_BERSAMA,
 } from './kerjaBersamaData';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const PLUM = '#6E3B57';
 const BIRU = '#3F6FA8';
@@ -15,6 +16,7 @@ const teksS: React.CSSProperties = { fontFamily: 'Nunito, sans-serif', margin: 0
 const kartu: React.CSSProperties = { background: '#fff', border: `1px solid ${GARIS}`, borderRadius: 22, padding: '18px 18px 12px' };
 
 export function NgobrolMingguan({ bahan, onAtur }: { bahan: string[] | undefined; onAtur: (v: string[]) => void }) {
+  useTandaiFitur('ngobrol'); // Phase 65: Kenali Rekah
   const daftar = bahan ?? [];
   const [teks, setTeks] = useState('');
   const penuh = daftar.length >= MAKS_BAHAN_OBROLAN;
@@ -82,6 +84,7 @@ export function NgobrolMingguan({ bahan, onAtur }: { bahan: string[] | undefined
 }
 
 export function PilihPengasuh({ centang, onAtur }: { centang: string[] | undefined; onAtur: (v: string[]) => void }) {
+  useTandaiFitur('pilih-pengasuh'); // Phase 65: Kenali Rekah
   const [buka, setBuka] = useState(false);
   const pilih = centang ?? [];
   const ubah = (id: string) => onAtur(pilih.includes(id) ? pilih.filter(x => x !== id) : [...pilih, id]);
@@ -136,6 +139,7 @@ export function PilihPengasuh({ centang, onAtur }: { centang: string[] | undefin
 }
 
 export function MengasuhSendiri() {
+  useTandaiFitur('mengasuh-sendiri'); // Phase 65: Kenali Rekah
   return (
     <section aria-label={S.judul} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: '#FFF8FB', border: '1px solid #F6E1EC', borderRadius: 16, padding: '10px 12px' }}>
       <Heart size={16} color="#C6407F" aria-hidden style={{ flex: 'none', marginTop: 2 }} />

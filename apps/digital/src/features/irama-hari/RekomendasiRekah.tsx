@@ -8,7 +8,7 @@
 // =============================================================
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BookOpen, CalendarCheck, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Heart, Home, Info, LifeBuoy, RefreshCw, Sparkles, Shapes, X } from 'lucide-react';
+import { BookOpen, CalendarCheck, CalendarDays, CheckCircle2, ChevronLeft, ChevronRight, Compass, Heart, Home, Info, LifeBuoy, RefreshCw, Sparkles, Shapes, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { TagPenyesuaian } from './kehidupanData';
 import { COPY_REKOM as C, useRekomendasiRekah } from './rekomendasiData';
@@ -18,6 +18,9 @@ import type { Waktu } from './dayPlanData';
 import { localISO } from './rencanaData';
 import { tambahPengingat } from '../notifikasi/pengingatJadwal';
 import { KartuTangkap, KartuTercatat, LembarDukungan } from './TangkapRekah';
+import { KartuKenali, TutorialFitur, alamatCoba } from '../kenali/TutorialFitur';
+import type { FiturRekah } from '../kenali/kenaliKatalog';
+import { tandaiFitur } from '../kenali/kenaliData';
 
 const PLUM = '#6E3B57';
 const NUNITO = 'Nunito, sans-serif';
@@ -33,8 +36,9 @@ const WARNA: Record<JenisKartu, { soft: string; ink: string; Ikon: LucideIcon }>
   tangkap: { soft: '#F3EEFC', ink: '#7A5CA6', Ikon: Sparkles },
   tercatat: { soft: '#EAF6EE', ink: '#3F7A57', Ikon: CheckCircle2 },
   aman: { soft: '#FDF2F7', ink: '#C6407F', Ikon: Heart },
+  kenali: { soft: '#F1ECFB', ink: '#7B5BB8', Ikon: Compass },
 };
-const TINTA_HAL: Record<KunciHalaman, string> = { keadaan: '#C6407F', minggu: '#B07A1E', bekal: '#5F84E6', rumah: '#4F7A48', diri: '#2F7D6E' };
+const TINTA_HAL: Record<KunciHalaman, string> = { keadaan: '#C6407F', kenali: '#7B5BB8', minggu: '#B07A1E', bekal: '#5F84E6', rumah: '#4F7A48', diri: '#2F7D6E' };
 
 function useDesktop(): boolean {
   const q = '(min-width: 1024px)';
@@ -127,6 +131,7 @@ function JadwalkanRekom({ idAnak, kartu, desktop, onTutup }: { idAnak: string; k
 
   const simpan = () => {
     jadwalkanKeHari(idAnak, tanggal, { slot, kegKey: null, tipe: kartu.jadwal?.tipe === 'buku' ? 'buku' : 'main', teks: `${jamTitik(jam)} · ${kartu.judul}`, label: 'Dari Rekomendasi' });
+    tandaiFitur(idAnak, 'jadwalkan');
     if (ingatkan) tambahPengingat(idAnak, { tanggal, jam, judul: kartu.judul, sumber: kartu.jenis === 'main' ? 'Ajak Main' : 'Wawasan Tumbuh' });
     setSelesai(true);
   };
@@ -210,10 +215,11 @@ function JadwalkanRekom({ idAnak, kartu, desktop, onTutup }: { idAnak: string; k
 }
 
 // ─── Pop-up per halaman ──────────────────────────────────────────────────────
-function PopupRekom({ idAnak, halaman, mulai, desktop, onTutup, onBuka, tutupKartu, ganti, onJadwal, jawabYa, jawabBukan, onAman }: {
+function PopupRekom({ idAnak, halaman, mulai, desktop, onTutup, onBuka, tutupKartu, ganti, onJadwal, jawabYa, jawabBukan, onAman, onCaranya, onKenaliNanti, onKenaliTahu }: {
   idAnak: string; halaman: HalamanRekom[]; mulai: number; desktop: boolean; onTutup: () => void; onBuka: (to: string) => void;
   tutupKartu: (k: string) => void; ganti: (k: KartuRekom) => void; onJadwal: (k: KartuRekom) => void;
   jawabYa: () => void; jawabBukan: () => void; onAman: () => void;
+  onCaranya: (f: FiturRekah) => void; onKenaliNanti: (id: string) => void; onKenaliTahu: (id: string) => void;
 }) {
   const [idx, setIdx] = useState(Math.min(mulai, Math.max(0, halaman.length - 1)));
   useEffect(() => { if (idx > halaman.length - 1) setIdx(Math.max(0, halaman.length - 1)); }, [halaman.length, idx]);
@@ -271,7 +277,10 @@ function PopupRekom({ idAnak, halaman, mulai, desktop, onTutup, onBuka, tutupKar
         onTouchEnd={e => { const a = geserX.current; geserX.current = null; if (a == null) return; const dx = e.changedTouches[0].clientX - a; if (Math.abs(dx) > 50) ke(idx + (dx < 0 ? 1 : -1)); }}
         style={{ position: 'relative', flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', paddingRight: !desktop && berikut ? 10 : 0 }}>
         <div style={{ display: 'grid', gridTemplateColumns: desktop && h.kartu.length > 1 ? 'repeat(2, minmax(0,1fr))' : 'minmax(0,1fr)', gap: desktop ? 14 : 10, alignItems: 'start' }}>
-          {h.kartu.map(k => k.tangkap ? (
+          {h.kartu.map(k => k.fitur ? (
+            <KartuKenali key={k.kunci} f={k.fitur} alasan={k.alasan} onCaranya={() => onCaranya(k.fitur!)} onCoba={() => buka(alamatCoba(k.fitur!))}
+              onNanti={() => onKenaliNanti(k.fitur!.id)} onTahu={() => onKenaliTahu(k.fitur!.id)} />
+          ) : k.tangkap ? (
             <KartuTangkap key={k.kunci} tangkapan={k.tangkap} judul={k.judul} onYa={jawabYa} onBukan={jawabBukan} />
           ) : k.tercatat ? (
             <KartuTercatat key={k.kunci} idAnak={idAnak} tema={k.tercatat} judul={k.judul} onUbah={() => buka(k.cta.to)} />
@@ -328,8 +337,10 @@ function PopupRekom({ idAnak, halaman, mulai, desktop, onTutup, onBuka, tutupKar
 // ─── Kartu sampul ────────────────────────────────────────────────────────────
 export default function RekomendasiRekah({ idAnak, aktif, onBuka }: { idAnak: string; aktif?: readonly { tag: TagPenyesuaian; judul?: string }[]; onBuka?: (to: string) => void }) {
   const desktop = useDesktop();
-  const { halaman, jumlah, nama, tutupKartu, ganti, adaDitutup, jawabYa, jawabBukan, tutupAman } = useRekomendasiRekah(idAnak, aktif);
-  const [buka, setBuka] = useState<number | null>(null);
+  const { halaman, jumlah, nama, tutupKartu, ganti, adaDitutup, jawabYa, jawabBukan, tutupAman, kenaliNanti, kenaliTahu } = useRekomendasiRekah(idAnak, aktif);
+  const [buka, setBukaState] = useState<number | null>(null);
+  const setBuka = (i: number | null) => { if (i !== null) tandaiFitur(idAnak, 'rekomendasi'); setBukaState(i); };
+  const [tutorial, setTutorial] = useState<FiturRekah | null>(null);
   const [aman, setAman] = useState(false);
   const [jadwal, setJadwal] = useState<KartuRekom | null>(null);
   const pergi = (to: string) => onBuka?.(to);
@@ -352,7 +363,7 @@ export default function RekomendasiRekah({ idAnak, aktif, onBuka }: { idAnak: st
 
   return (
     <>
-      <section aria-labelledby="judul-sampul-rekom" onClick={() => setBuka(0)}
+      <section aria-labelledby="judul-sampul-rekom" data-sorot="rekomendasi" onClick={() => setBuka(0)}
         style={{ position: 'relative', isolation: 'isolate', background: 'linear-gradient(150deg,#FDE3EF,#FFF7FA 60%,#FFF1DC)', border: '2px solid #FBDDEC', borderRadius: 22, padding: '16px 16px 14px', cursor: 'pointer', marginRight: halaman.length > 1 ? 14 : 0 }}>
         {halaman.length > 1 && <>
           <span aria-hidden style={{ position: 'absolute', right: -10, top: 12, bottom: 12, width: 10, borderRadius: '0 16px 16px 0', background: '#FBD7E7', zIndex: -1 }} />
@@ -389,7 +400,12 @@ export default function RekomendasiRekah({ idAnak, aktif, onBuka }: { idAnak: st
       {buka !== null && (
         <PopupRekom idAnak={idAnak} halaman={halaman} mulai={buka} desktop={desktop} onTutup={() => setBuka(null)} onBuka={pergi}
           tutupKartu={tutupKartu} ganti={ganti} onJadwal={k => setJadwal(k)}
-          jawabYa={() => { jawabYa(); }} jawabBukan={jawabBukan} onAman={() => setAman(true)} />
+          jawabYa={() => { jawabYa(); }} jawabBukan={jawabBukan} onAman={() => setAman(true)}
+          onCaranya={f => setTutorial(f)} onKenaliNanti={kenaliNanti} onKenaliTahu={kenaliTahu} />
+      )}
+      {tutorial && (
+        <TutorialFitur f={tutorial} onTutup={() => setTutorial(null)}
+          onCoba={() => { const f = tutorial; setTutorial(null); setBuka(null); pergi(alamatCoba(f)); }} />
       )}
       {aman && (
         <LembarDukungan onTutup={() => { tutupAman(); setAman(false); }}

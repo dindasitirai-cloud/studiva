@@ -22,6 +22,10 @@ import { ModalLembarIbu } from '../features/irama-hari/KehidupanKeluarga';
 import { NOTIFIKASI as C } from '../features/notifikasi/copy';
 import { useTangkapLengkap, COPY_TANGKAP } from '../features/irama-hari/tangkapData';
 import { KartuTangkap, KartuTercatat, LembarDukungan } from '../features/irama-hari/TangkapRekah';
+import { useKenaliLengkap } from '../features/kenali/useKenaliLengkap';
+import { COPY_KENALI, tandaiFitur } from '../features/kenali/kenaliData';
+import { TutorialFitur, alamatCoba } from '../features/kenali/TutorialFitur';
+import type { FiturRekah } from '../features/kenali/kenaliKatalog';
 
 const NUNITO = 'Nunito, system-ui, sans-serif';
 const FREDOKA = 'Fredoka, system-ui, sans-serif';
@@ -56,7 +60,10 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
   const tg = useTangkapLengkap(idAnak);
   const [amanBuka, setAmanBuka] = useState(false);
   const tercatatHariIni = tg.jawabanHariIni?.jawab === 'ya' ? tg.jawabanHariIni.tema : null;
-  const belumDibaca = n.belumDibaca || t.belumDibaca || u.belumDibaca || ib.belumDibaca || c.belumDibaca || pg.belumDibaca || !!tg.tanya || !!tg.aman;
+  // Phase 65: Kenali Rekah — Senin, rangkuman maks. 3 fitur yang belum pernah dibuka.
+  const kn = useKenaliLengkap(idAnak);
+  const [tutorial, setTutorial] = useState<FiturRekah | null>(null);
+  const belumDibaca = n.belumDibaca || t.belumDibaca || u.belumDibaca || ib.belumDibaca || c.belumDibaca || pg.belumDibaca || !!tg.tanya || !!tg.aman || kn.seninTampil;
   const [, blnU, tglU] = u.tanggalTerbit.split('-').map(Number);
   const [, blnT, tglT] = t.tanggalTerbit.split('-').map(Number);
 
@@ -68,6 +75,7 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
   }, [buka]);
 
   const bukaTutup = () => {
+    if (!buka) tandaiFitur(idAnak, 'lonceng');
     setBuka(b => !b);
     if (!buka && n.belumDibaca) n.tandaiDibaca();
     if (!buka && t.belumDibaca) t.tandaiDibaca();
@@ -110,6 +118,31 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
                   style={{ marginTop: 10, display: 'inline-flex', alignItems: 'center', gap: 7, background: '#C6407F', color: '#fff', border: 'none', borderRadius: 999, padding: '9px 16px', fontFamily: NUNITO, fontWeight: 800, fontSize: 13, cursor: 'pointer' }}>
                   {COPY_TANGKAP.aman.lihat}
                 </button>
+              </div>
+            )}
+
+            {/* Phase 65: Kenali Rekah — Senin, fitur yang belum pernah dibuka */}
+            {kn.seninTampil && (
+              <div style={{ marginBottom: 10, background: '#F1ECFB', borderRadius: 16, padding: '12px 13px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                  <span aria-hidden="true" style={{ width: 32, height: 32, flex: 'none', borderRadius: 10, background: '#fff', color: '#7B5BB8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Sprout style={{ width: 17, height: 17 }} strokeWidth={2} /></span>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontFamily: FREDOKA, fontWeight: 600, fontSize: 15.5, color: '#4E3A7A', lineHeight: 1.2 }}>{COPY_KENALI.lonceng.judul}</div>
+                    <div style={{ fontFamily: NUNITO, fontWeight: 700, fontSize: 11.5, color: '#8C7AA8' }}>{COPY_KENALI.lonceng.waktu}</div>
+                  </div>
+                </div>
+                <p style={{ margin: '10px 0 4px', fontFamily: NUNITO, fontWeight: 700, fontSize: 13, lineHeight: 1.45, color: '#3A2530' }}>{COPY_KENALI.lonceng.isi(kn.mingguan.length)}</p>
+                {kn.mingguan.map(f => (
+                  <button key={f.id} type="button" onClick={() => { setBuka(false); setTutorial(f); }}
+                    style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, textAlign: 'left', background: '#fff', border: 'none', borderRadius: 12, padding: '9px 11px', marginTop: 6, cursor: 'pointer' }}>
+                    <span style={{ flex: 1, minWidth: 0 }}>
+                      <span style={{ display: 'block', fontFamily: NUNITO, fontWeight: 800, fontSize: 13.5, color: '#6E3B57' }}>{f.judul}</span>
+                      <span style={{ display: 'block', fontFamily: NUNITO, fontWeight: 600, fontSize: 11.5, lineHeight: 1.35, color: '#8A5A74' }}>{f.ringkas}</span>
+                    </span>
+                    <span style={{ flex: 'none', fontFamily: NUNITO, fontWeight: 800, fontSize: 12, color: '#7B5BB8' }}>{COPY_KENALI.lihatCaranya} ›</span>
+                  </button>
+                ))}
+                <button type="button" onClick={kn.tutupSenin} style={{ marginTop: 8, minHeight: 32, border: 'none', background: 'none', padding: 0, fontFamily: NUNITO, fontWeight: 800, fontSize: 12, color: '#9B7FB8', cursor: 'pointer' }}>Tutup</button>
               </div>
             )}
 
@@ -267,6 +300,7 @@ function Lonceng({ idAnak, nama, tanggalLahir, tombol }: { idAnak: string; nama:
       )}
 
       {lembarIbu && createPortal(<ModalLembarIbu idAnak={idAnak} jenis={lembarIbu} onTutup={() => setLembarIbu(null)} />, document.body)}
+      {tutorial && <TutorialFitur f={tutorial} onTutup={() => setTutorial(null)} onCoba={() => { const f = tutorial; setTutorial(null); navigate(alamatCoba(f)); }} />}
       {amanBuka && <LembarDukungan onTutup={() => { tg.tutupAman(); setAmanBuka(false); }} onBukaPanduan={() => { setAmanBuka(false); navigate('/dashboard/tier2/bantu?situasi=saya_mudah_marah'); }} />}
       {berubahBuka && createPortal(<ModalYangBerubah idAnak={idAnak} onTutup={() => setBerubahBuka(false)} onDiisi={u.tandaiDiisi} />, document.body)}
       {cobaBuka && createPortal(<ModalCekSeminggu idAnak={idAnak} tanggal={c.hariIni} coba={cobaBuka} onTutup={() => setCobaBuka(null)} onSelesai={c.segarkan} />, document.body)}

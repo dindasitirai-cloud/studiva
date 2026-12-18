@@ -1,11 +1,14 @@
 import React from 'react';
 import { KONSULTASI_CTA as C } from '../../../content/beranda-copy';
+import { tandaiFitur } from '../../kenali/kenaliData';
+import { useIdAnakAktifOpsional } from '../../../context/AnakContext';
 
 interface Props { nomorWhatsapp: string; pesanAwal: string; }
 
 /** tinggi: kartu dibuat setinggi ini (Beranda desktop, sejajar sampul Jurnal 320 px), isinya dirapatkan. */
 export default function KonsultasiOnlineCTA({ nomorWhatsapp, pesanAwal, tinggi }: Props & { tinggi?: number }) {
   const r = !!tinggi;
+  const idAnakTanda = useIdAnakAktifOpsional();
   const href = `https://wa.me/${nomorWhatsapp}?text=${encodeURIComponent(pesanAwal)}`;
   return (
     <div style={{ paddingTop: 26, ...(r ? { height: tinggi, boxSizing: 'border-box' as const } : {}) }}>
@@ -15,7 +18,7 @@ export default function KonsultasiOnlineCTA({ nomorWhatsapp, pesanAwal, tinggi }
         </div>
         <div style={{ fontFamily: 'Fredoka, system-ui, sans-serif', fontWeight: 600, fontSize: r ? 20 : 22, color: '#6E3B57', lineHeight: 1.25, textAlign: 'center' }}>{C.judul}</div>
         <p style={{ fontFamily: 'Nunito, system-ui, sans-serif', fontWeight: 600, fontSize: r ? 13 : 13.5, lineHeight: r ? 1.5 : 1.6, color: '#6E3B57', margin: r ? '8px 0 0' : '10px 0 0', textAlign: 'center' }}>{C.pengantar}</p>
-        <a href={href} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: r ? 'auto' : 20, borderRadius: 999, padding: r ? '12px 16px' : '15px 18px', cursor: 'pointer', background: '#3FA76B', textDecoration: 'none', boxShadow: '0 18px 32px -20px rgba(63,167,107,.9)' }}>
+        <a href={href} onClick={() => tandaiFitur(idAnakTanda, 'konsultasi')} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: r ? 'auto' : 20, borderRadius: 999, padding: r ? '12px 16px' : '15px 18px', cursor: 'pointer', background: '#3FA76B', textDecoration: 'none', boxShadow: '0 18px 32px -20px rgba(63,167,107,.9)' }}>
           <span style={{ fontFamily: 'Nunito, system-ui, sans-serif', fontWeight: 800, fontSize: 15, color: '#fff' }}>{C.tombol}</span>
         </a>
         <div style={{ fontFamily: 'Nunito, system-ui, sans-serif', fontWeight: 700, fontSize: r ? 10.5 : 11, lineHeight: r ? 1.45 : 1.55, color: '#7A4A64', marginTop: r ? 10 : 14, textAlign: 'center' }}>{C.disclaimer}</div>

@@ -11,6 +11,7 @@ import type { Waktu } from './dayPlanData';
 import { localISO } from './rencanaData';
 import { RUJUKAN_KESELAMATAN } from '../bantu/bantuSeed';
 import { getJurnalHariRentang, simpanJurnalHari } from '../../lib/supabase/rekah';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const PLUM = '#6E3B57';
 const HIJAU = '#3F7A57';
@@ -76,6 +77,7 @@ function BarisIde({ ide, buka, onBuka, idAnak }: { ide: IdeTenang; buka: boolean
 }
 
 export default function IsiTangki({ idAnak, usiaBulan }: { idAnak: string; usiaBulan: number | null }) {
+  useTandaiFitur('isi-tangki'); // Phase 65: Kenali Rekah
   const navigate = useNavigate();
   const tanggal = localISO(new Date());
   const [cek, setCek] = useState<Record<string, JawabCek>>(() => bacaCek(idAnak, tanggal));
@@ -111,7 +113,7 @@ export default function IsiTangki({ idAnak, usiaBulan }: { idAnak: string; usiaB
   const kotakTeks: React.CSSProperties = { width: '100%', boxSizing: 'border-box', marginTop: 4, border: '1.5px solid #F0DEC7', borderRadius: 14, padding: '9px 11px', fontFamily: 'Nunito, sans-serif', fontSize: 14, color: PLUM, background: '#FFFBF2', resize: 'none' };
 
   return (
-    <section aria-labelledby="judul-isi-tangki" style={{ background: '#fff', border: `1px solid ${GARIS}`, borderRadius: 22, padding: '18px 18px 10px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <section aria-labelledby="judul-isi-tangki" data-sorot="isi-tangki" style={{ background: '#fff', border: `1px solid ${GARIS}`, borderRadius: 22, padding: '18px 18px 10px', display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
         <p style={{ ...teksS, fontWeight: 800, fontSize: 11, letterSpacing: '1px', textTransform: 'uppercase', color: HIJAU }}>{C.label}</p>
         <h3 id="judul-isi-tangki" style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 600, fontSize: 18, color: PLUM, margin: '4px 0 4px' }}>{C.judul}</h3>

@@ -15,6 +15,7 @@ import { getTerlihatRentang, simpanTerlihatHari } from '../../lib/supabase/rekah
 import { useObservasiKompas } from '../../hooks/useObservasiKompas';
 import { localISO, dariISO } from './rencanaData';
 import { promptById } from '../rekah-journey/observation/observationPrompts';
+import { tandaiFitur } from '../kenali/kenaliData';
 
 export type PetaTerlihat = Record<string, string[]>; // tanggal → id prompt
 export const JENDELA_PENYETIR_HARI = 21;
@@ -104,6 +105,7 @@ export function useTerlihat(idAnak: string): TerlihatStore {
   const diHari = useCallback((tanggal: string) => peta[tanggal] ?? [], [peta]);
 
   const toggle = useCallback((tanggal: string, id: string) => {
+    tandaiFitur(idAnak, 'terlihat'); // Phase 65: Kenali Rekah
     const kini = bacaCacheTerlihat(idAnak);
     const set = new Set(kini[tanggal] ?? []);
     if (set.has(id)) set.delete(id); else set.add(id);

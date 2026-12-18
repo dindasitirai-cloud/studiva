@@ -7,6 +7,7 @@ import type { SetelanTangkap } from '../irama-hari/tangkapData';
 import { OPSI_BUTUH, bacaButuh, tulisButuh } from '../rekah-onboarding/butuh';
 import type { IdButuh } from '../rekah-onboarding/butuh';
 import { localISO } from '../irama-hari/rencanaData';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const C = COPY_TANGKAP.setelan;
 const PLUM = '#6E3B57';
@@ -24,6 +25,7 @@ function Sakelar({ nyala, label, onUbah, mati }: { nyala: boolean; label: string
 }
 
 export default function SaranDariRekah({ idAnak }: { idAnak: string }) {
+  useTandaiFitur('saran-rekah'); // Phase 65: Kenali Rekah
   const [st, setSt] = useState<SetelanTangkap>(() => bacaSetelanTangkap(idAnak));
   const [butuh, setButuh] = useState<IdButuh[]>(() => bacaButuh(idAnak));
   const [bukan, setBukan] = useState<Record<string, string>>(() => bacaBukan(idAnak));
@@ -36,7 +38,7 @@ export default function SaranDariRekah({ idAnak }: { idAnak: string }) {
   const daftarBukan = Object.entries(bukan).filter(([, s]) => s >= hariIni);
 
   return (
-    <section aria-labelledby="saran-rekah-judul" className="rounded-[28px] border-[1.5px] border-[#F6E6EE] bg-white px-6 py-[22px]">
+    <section aria-labelledby="saran-rekah-judul" data-sorot="saran-rekah" className="rounded-[28px] border-[1.5px] border-[#F6E6EE] bg-white px-6 py-[22px]">
       <h2 id="saran-rekah-judul" className="font-fredoka text-[19px] font-bold text-pekat">{C.judul}</h2>
 
       <div style={{ marginTop: 12, background: '#FDF2F7', borderRadius: 18, padding: '14px 14px 6px' }}>

@@ -48,6 +48,7 @@ import { TAHAP_MAKS } from '../../lib/mekar';
 import { tanamNilai } from '../../lib/supabase/rekah';
 import { sapaanPendamping } from '../../types/anak';
 import { OPSI_BUTUH, tulisButuh, type IdButuh } from '../rekah-onboarding/butuh';
+import { mulaiTurBaru } from '../kenali/kenaliData';
 
 const HARI_INI = new Date().toISOString().split('T')[0];
 const JUMLAH_LANGKAH = 5;
@@ -1038,7 +1039,7 @@ function salinJawabanKeluarga(daftar: { id: string; namaAnak: string }[]): { jaw
 }
 
 /** Tulis jawaban Peta, tanam nilai, set fokus pekan ini — sebelum anak jadi aktif. */
-async function tulisIsianAwal(idAnak: string, s: State) {
+async function tulisIsianAwal(idAnak: string, s: State, akunBaru = false) {
   const usia = usiaDalamBulan(s.tanggalLahir);
   // Kondisi ibu tidak ditanyakan untuk anak ≥ 1 tahun: jangan ikut tersalin diam-diam.
   const jawaban = Object.fromEntries(
@@ -1049,6 +1050,8 @@ async function tulisIsianAwal(idAnak: string, s: State) {
     if (s.nilai.length) localStorage.setItem(`rekah_fokus_minggu_${idAnak}`, s.nilai[0]);
   } catch { /* penyimpanan lokal tidak tersedia */ }
   if (s.butuh.length) tulisButuh(idAnak, s.butuh);
+  // Phase 65: akun baru → tur singkat 5 bagian, dan "hari ke-n" Kenali Rekah dihitung dari hari ini.
+  if (akunBaru) mulaiTurBaru(idAnak);
   // Berurutan supaya urutan tanam = urutan pilihan (nilai pertama = saran fokus).
   for (const n of s.nilai) {
     try { await tanamNilai(idAnak, n); } catch { /* nilai bisa ditanam ulang dari Bekal */ }
@@ -1099,7 +1102,7 @@ export default function WizardAnak({ mode = 'pertama', onSelesai, onBatal }: Wiz
     try {
       // Jawaban & nilai ditulis sebelum anak jadi aktif; setelah itu dashboard
       // mengambil alih layar (gerbang DashboardShellTier2), jadi tidak ada layar sesudahnya.
-      await tambahAnak(draft, profil => tulisIsianAwal(profil.id, s));
+      await tambahAnak(draft, profil => tulisIsianAwal(profil.id, s, mode !== 'tambah'));
       // Phase 38: selesai onboarding akun baru selalu mendarat di Beranda, apa pun alamat sebelumnya.
       if (mode !== 'tambah') navigate('/dashboard/tier2', { replace: true });
       onSelesai?.();

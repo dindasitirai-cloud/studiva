@@ -3,6 +3,7 @@
 // lalu di hari ke-7 Beranda menanyakan "Bagaimana rasanya minggu ini?".
 // Catatan percobaan disimpan per anak di perangkat (ikut tersimpan di akun lewat simpananKelola).
 import { dariISO, localISO, tambahRencanaTanggal } from '../irama-hari/rencanaData';
+import { tandaiFitur } from '../kenali/kenaliData';
 
 export type RasaSeminggu = 'ringan' | 'sama' | 'berat';
 
@@ -38,6 +39,7 @@ function tulisCoba(idAnak: string, daftar: CobaSeminggu[]): void {
 
 /** Mulai (atau mulai ulang) percobaan seminggu: 7 pengingat di "Untuk dikelola" + satu catatan percobaan. */
 export function mulaiCoba(idAnak: string, slug: string, label: string, mulai: string): void {
+  tandaiFitur(idAnak, 'coba-seminggu'); // Phase 65: Kenali Rekah
   for (let h = 0; h < LAMA_HARI; h += 1) {
     const tgl = geser(mulai, h);
     tambahRencanaTanggal(idAnak, tgl, 'kelola', `Dari Bantu · ${label} (hari ke-${h + 1} dari ${LAMA_HARI})`, `r-bantu-${slug}-${tgl}`);

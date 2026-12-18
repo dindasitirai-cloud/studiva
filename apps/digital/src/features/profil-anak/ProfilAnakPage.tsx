@@ -14,7 +14,7 @@
 // =============================================================
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Pencil, Plus, Share2, ShieldAlert, Trash2 } from 'lucide-react';
+import { Camera, Compass, Pencil, Plus, Share2, ShieldAlert, Trash2 } from 'lucide-react';
 import { useAnak, useAnakAktif, useFotoAnak } from '../../context/AnakContext';
 import { useAuth } from '../../context/AuthContext';
 import { formatUsia, inisialAnak, type ProfilAnak } from '../../types/anak';
@@ -37,10 +37,12 @@ import { COPY_PROFIL, COPY_REDESIGN as R, TENANG_DALAM_KALIMAT } from './profil-
 import { LaciTentangAnak } from './LaciTentangAnak';
 import { ModalKartuPengasuh } from './KartuUntukPengasuh';
 import SaranDariRekah from './SaranDariRekah';
+import { COPY_KENALI, ulangTur } from '../kenali/kenaliData';
 import type { InputKartu } from './isiKartuPengasuh';
 import TamanMingguIni from '../irama-hari/TamanMingguIni';
 import { useCentangKebiasaan } from '../irama-hari/useCentangKebiasaan';
 import { useKontakDaruratStore } from './kontakDarurat';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const KELOLA = '/dashboard/tier2/kelola';
 
@@ -255,6 +257,7 @@ function YangTerlihat({ idAnak }: { idAnak: string }) {
 // ── Momen (foto Jurnal) ──────────────────────────────────────────────────────
 
 function MomenDirayakan({ idAnak }: { idAnak: string }) {
+  useTandaiFitur('momen-dirayakan'); // Phase 65: Kenali Rekah
   const [foto, setFoto] = useState<{ url: string; ket: string; tgl: string }[]>([]);
   useEffect(() => {
     let batal = false;
@@ -449,7 +452,7 @@ export default function ProfilAnakPage() {
               style={{ boxShadow: '0 10px 20px -12px #D2559A' }}>
               {COPY_PROFIL.potret.perbarui(nama)}
             </button>
-            <button type="button" onClick={() => setModalKartu(true)}
+            <button type="button" data-sorot="kartu-pengasuh" onClick={() => setModalKartu(true)}
               className={`flex items-center justify-center gap-2 rounded-full border-[1.5px] border-[#F2C6DA] bg-white px-[18px] py-3 font-nunito text-[15px] font-extrabold text-pekat transition hover:border-rekah ${fokusCincin}`}>
               <Share2 className="h-4 w-4" strokeWidth={2.2} aria-hidden /> {R.kartuPengasuh}
             </button>
@@ -545,6 +548,10 @@ export default function ProfilAnakPage() {
           <div className="flex flex-col items-center gap-2">
             <button type="button" onClick={() => setEditTerbuka(true)} className={`${tautan} flex items-center gap-1.5 text-[14px]`}>
               <Pencil className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden /> {R.ubahData}
+            </button>
+            {/* Phase 65: tur singkat 5 bagian bisa dilihat lagi */}
+            <button type="button" onClick={() => ulangTur(idAnak)} className={`${tautan} flex items-center gap-1.5 text-[14px]`}>
+              <Compass className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden /> {COPY_KENALI.tur.lihatLagi}
             </button>
             <p className="max-w-[70ch] text-center font-nunito text-[12px] font-semibold text-[#9A6F86]">{COPY_PROFIL.footer(nama)}</p>
             <button type="button" onClick={() => setKonfirmasiHapus(true)}

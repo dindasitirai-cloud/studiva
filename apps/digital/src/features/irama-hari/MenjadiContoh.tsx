@@ -10,6 +10,7 @@ import { useCaraStore } from './kehidupanData';
 import { tambahPanduanKePapan } from './dayPlanData';
 import type { Waktu } from './dayPlanData';
 import { localISO } from './rencanaData';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const PLUM = '#6E3B57';
 const UNGU = '#7A5CA6';
@@ -83,6 +84,7 @@ function Baris({ c, buka, onBuka, sudahCara, onCara, usiaBulan, onPlanner }: {
 const JUMLAH_TAMPIL = 5;
 
 export default function MenjadiContoh({ idAnak, usiaBulan }: { idAnak: string; usiaBulan: number | null }) {
+  useTandaiFitur('menjadi-contoh'); // Phase 65: Kenali Rekah
   const cara = useCaraStore(idAnak);
   const [akar] = useAkarStateSync(idAnak);
   const [buka, setBuka] = useState<string | null>(null);
@@ -115,7 +117,7 @@ export default function MenjadiContoh({ idAnak, usiaBulan }: { idAnak: string; u
   );
 
   return (
-    <section aria-labelledby="judul-menjadi-contoh" style={{ background: '#fff', border: `1px solid ${GARIS}`, borderRadius: 22, padding: '18px 18px 8px' }}>
+    <section aria-labelledby="judul-menjadi-contoh" data-sorot="menjadi-contoh" style={{ background: '#fff', border: `1px solid ${GARIS}`, borderRadius: 22, padding: '18px 18px 8px' }}>
       <p style={{ ...teksS, fontWeight: 800, fontSize: 11, letterSpacing: '1px', textTransform: 'uppercase', color: UNGU }}>Untuk semua caregiver</p>
       <h3 id="judul-menjadi-contoh" style={{ fontFamily: 'Fredoka, sans-serif', fontWeight: 600, fontSize: 18, color: PLUM, margin: '4px 0 4px' }}>Menjadi contoh untuk anak</h3>
       <p style={{ ...teksS, fontWeight: 600, fontSize: 13, color: '#8A5A74', lineHeight: 1.45 }}>

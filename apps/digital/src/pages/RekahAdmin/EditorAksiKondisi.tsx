@@ -5,6 +5,7 @@ import { buatDraf, buatDanAjukan } from '../../lib/supabase/pipeline';
 import { pindaiKata } from '../../lib/pemindaiKata';
 import { HeroAdmin } from './tema/temaAdmin';
 import { KAMUS_TANGKAP } from '../../features/irama-hari/tangkapData';
+import { KATALOG_FITUR } from '../../features/kenali/kenaliKatalog';
 
 // Phase 28c/28d — Editor "Aksi per Kondisi" (teks/aksi yang muncul dari kondisi anak/caregiver/rumah).
 // Logika pemicu tetap di kode; admin hanya mengisi TEKS untuk 'kunci' yang dikenali kode.
@@ -28,6 +29,8 @@ const DOMAINS: DomainSpec[] = [
     { v: 'transisi', label: 'Perpindahan aktivitas sulit' },
     { v: 'perubahan_ritme', label: 'Ritme keluarga berubah' },
   ] },
+  // Phase 65: Kenali Rekah — judul = penjelasan singkat, detail = langkah tutorial (satu per baris).
+  { v: 'kenali_fitur', label: 'Kenali fitur (penjelasan & tutorial)', pakaiMeta: false, kunci: KATALOG_FITUR.map(f => ({ v: f.id, label: `${f.grup} · ${f.judul}` })) },
   // Phase 64: kamus "Rekah menangkap…" — judul = kata kunci dipisah koma (menggantikan kata bawaan tema).
   { v: 'kamus_kata_kunci', label: 'Kamus kata kunci (Rekah menangkap…)', pakaiMeta: false, kunci: [
     { v: 'tidur', label: 'Tidur → keadaan Tidur terganggu (tanya dulu)' },
@@ -177,12 +180,12 @@ export default function EditorAksiKondisi() {
 
         <div>
           <label className="mb-1.5 block text-[13px] font-semibold text-pekat">Judul *</label>
-          <input value={form.judul} onChange={e => atur('judul', e.target.value)} placeholder={form.domain === 'kamus_kata_kunci' ? `Kata kunci dipisah koma. Bawaan: ${KAMUS_TANGKAP.find(t => t.id === form.kunci)?.kata.join(', ') ?? ''}` : 'cth: Jangkar lemari, rak & TV ke dinding'} className={inp} />
+          <input value={form.judul} onChange={e => atur('judul', e.target.value)} placeholder={form.domain === 'kenali_fitur' ? `Bawaan: ${KATALOG_FITUR.find(f => f.id === form.kunci)?.ringkas ?? ''}` : form.domain === 'kamus_kata_kunci' ? `Kata kunci dipisah koma. Bawaan: ${KAMUS_TANGKAP.find(t => t.id === form.kunci)?.kata.join(', ') ?? ''}` : 'cth: Jangkar lemari, rak & TV ke dinding'} className={inp} />
         </div>
 
         <div>
           <label className="mb-1.5 block text-[13px] font-semibold text-pekat">Detail <span className="font-normal text-pekat/40">(opsional)</span></label>
-          <textarea value={form.detail} onChange={e => atur('detail', e.target.value)} rows={2} placeholder="Penjelasan singkat bila perlu…" className={inp} />
+          <textarea value={form.detail} onChange={e => atur('detail', e.target.value)} rows={2} placeholder={form.domain === 'kenali_fitur' ? `Satu langkah per baris. Bawaan:\n${KATALOG_FITUR.find(f => f.id === form.kunci)?.langkah.join('\n') ?? ''}` : 'Penjelasan singkat bila perlu…'} className={inp} />
         </div>
 
         {spec.pakaiMeta && (

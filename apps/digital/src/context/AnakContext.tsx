@@ -274,6 +274,11 @@ export function useDaftarAnakOpsional(): ProfilAnak[] {
   return useContext(AnakContext)?.daftarAnak ?? [];
 }
 
+/** id anak aktif, atau null di luar AnakProvider / belum memilih anak (Phase 65: Kenali Rekah). */
+export function useIdAnakAktifOpsional(): string | null {
+  return useContext(AnakContext)?.anakAktif?.id ?? null;
+}
+
 export function useAnak(): AnakContextValue {
   const ctx = useContext(AnakContext);
   if (!ctx) throw new Error('useAnak harus dipakai di dalam AnakProvider');

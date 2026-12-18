@@ -7,6 +7,7 @@
 // =============================================================
 import React from 'react';
 import { ChevronRight, ExternalLink } from 'lucide-react';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const PLUM = '#6E3B57';
 const TEKS2 = '#7A5A6C';
@@ -123,6 +124,7 @@ export function DuaPendapatTidur({ denganNomor = false }: { denganNomor?: boolea
 
 /** Kartu "Contoh tata kamar" untuk tahap usia anak. Baris yang butirnya ada di daftar bisa diketuk. */
 export function KartuTataKamar({ tahap, bisaDibuka, onBuka }: { tahap: TahapKamar; bisaDibuka: (butir: string) => boolean; onBuka: (butir: string) => void }) {
+  useTandaiFitur('tata-kamar'); // Phase 65: Kenali Rekah
   const C = COPY_TATA_KAMAR;
   const k = TATA_KAMAR[tahap];
   return (

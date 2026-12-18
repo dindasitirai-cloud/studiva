@@ -13,6 +13,7 @@ import {
   type KunciBagian, type InputKartu,
 } from './isiKartuPengasuh';
 import { MAKS_KONTAK, nomorValid, type KontakDaruratStore } from './kontakDarurat';
+import { useTandaiFitur } from '../kenali/kenaliData';
 
 const GAYA_INPUT =
   'w-full rounded-xl border border-[#F2DDE7] bg-white px-3 py-2 font-nunito text-[14px] text-pekat focus:border-rekah focus:outline-none focus:ring-2 focus:ring-rekah/20';
@@ -33,6 +34,7 @@ export function ModalKartuPengasuh({ idAnak, nama, usiaTeks, input, kontakStore,
   onIsiAlergi: () => void;
   onTutup: () => void;
 }) {
+  useTandaiFitur('kartu-pengasuh'); // Phase 65: Kenali Rekah
   const C = COPY_PROFIL.kartu;
   const R = COPY_REDESIGN;
   const [dipilih, setDipilih] = useState<Record<KunciBagian, boolean>>(PILIHAN_AWAL);
